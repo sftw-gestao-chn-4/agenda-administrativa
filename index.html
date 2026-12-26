@@ -3861,6 +3861,7 @@ async function aaLogout(){
   var tok=aaToken();
   try{if(tok)await fetch(SB_URL+"/auth/v1/logout",{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+tok}});}catch(e){}
   aaClearSession();try{localStorage.removeItem("aa_bio_sess");}catch(e){}
+  await mqLimpaPacote(); // a maquete baixada sai junto com a sessão
   location.reload();
 }
 
@@ -7836,21 +7837,22 @@ document.getElementById("feriadosbtn").onclick=function(){mDrop.classList.remove
    MAQUETE 3D — ponte dos dados. Cada aba registra uma regra pura (mqRegistrar); a ponte lê o que está SALVO,
    calcula, desenha painel, faixa e ficha em HTML e a barra de Hoje. Nunca grava dado das abas: toda ação abre a
    janela que a aba já tem. Só computador (mqLigado). Desligada, nenhum nó e nenhum estilo entram na página.
-   Aqui não entram placa, nome de prédio ou sala, medida nem coordenada: isso é do pacote privado.
+   Aqui não entram placa, nome de prédio ou sala, medida nem coordenada: isso é do pacote privado, que baixa do
+   Supabase depois do login (mqTrazer) e só com um painel aberto à vista.
    ═══════════════════════════════════════════════════════════ */
-var MQ_VERSAO="B";
+var MQ_VERSAO="C1",MQ_MANIFESTO="93fe9a10feeba71eef527226b1996223b3a6e51172bf4ebeb85eca23b5a913e3"; // pasta do pacote no balde "maquete" e o selo (sha256) do manifesto dela
 var MQ_PADRAO_LIGADO=false; // vira true quando a Garagem 3D for aprovada
 var MQ_PO_ESTAVEL="bom";    // restrição (PO) dentro do prazo conta como em dia, com a sigla à vista
 var MQ_PREF_KEY="aa_mq_v1",MQ_CFG_KEY="aa_mq_cfg_v1"; // do aparelho (localStorage direto) | comum a todos (svs)
 var MQ_TELAS={hoje:"viewHoje",navios:"viewNavios",clg:"viewCLG",horas:"viewHoras",ppss:"viewPpss",garagem:"viewGaragem",obras:"viewObras"};
 var MQ_PIOR=["perigo","alerta","atencao","sem-dado","bom","neutro"];
 var MQ_NIVEL={perigo:["✕","Parado ou inoperante"],alerta:["!","Vencido ou pede ação"],atencao:["◷","Prazo perto"],"sem-dado":["?","Sem dado"],bom:["✓","Em dia"],neutro:["–","Fora de avaliação"]};
-// [código, nome curto, pedaço do nome já sem acento, espaço, ponto e maiúscula, lugar]. O manifesto do pacote passa a dizer o lugar.
+// [código, nome curto, pedaço do nome já sem acento, espaço, ponto e maiúscula, lugar]
 var MQ_MEIOS=[["me-nsampaio","G. Sampaio","sampaio","cais"],["me-castelo","Castelo","castelo","cais"],["me-tocantins","Tocantins","tocantins","cais"],["me-xingu","Xingu","xingu","cais"],
   ["me-rigel","Rígel","rigel","quartel"],["me-guajara1","Guajará I","guajara","quartel"],["me-jari","Jarí","jari","quartel"],
-  ["me-vega","Vega","vega","outro"],["me-denebola","Denébola","denebola","outro"],["me-regulus","Régulus","regulus","outro"],["me-boto","Boto","boto","outro"]];
+  ["me-vega","Vega","vega","cais"],["me-denebola","Denébola","denebola","cais"],["me-regulus","Régulus","regulus","outro"],["me-boto","Boto","boto","outro"]];
 var MQ_COR={perigo:"var(--c-red)",alerta:"color-mix(in srgb,var(--c-red) 50%,var(--c-amber))",atencao:"var(--c-amber)",bom:"var(--c-teal)",neutro:"var(--c-blue)","sem-dado":"var(--border2)"};
-var MQ_LUGARES=[["cais","Cais da BNVC"],["quartel","CHN-4"],["outro","Outro cais da BNVC (ainda não modelado)"]];
+var MQ_LUGARES=[["cais","Cais da BNVC"],["quartel","CHN-4"],["outro","Sem modelo na maquete"]];
 
 /* ── Nome de navio → código. Sem acento, espaço, ponto nem maiúscula. Texto com dois navios não é nome de um: null. ── */
 function mqMeio(nome){
@@ -8074,13 +8076,13 @@ function mqLiga(sim){
 /* ── Painel da aba: contagem, faixa dos objetos e ficha, na raiz sombra (o observador geral do app não vê) ── */
 var mqP={},mqUltHoje=null,mqAberto="";
 function mqDesmonta(){
-  Object.keys(mqP).forEach(function(a){mqP[a].sec.remove();});mqP={};
+  mqFecha3d();Object.keys(mqP).forEach(function(a){mqP[a].sec.remove();});mqP={};
   ["hj_mq","mq-css"].forEach(function(id){var e=document.getElementById(id);if(e)e.remove();});
 }
 function mqEstilo(){
   if(document.getElementById("mq-css"))return;
   var s=document.createElement("style");s.id="mq-css";s.textContent=
-    ".mq-painel{display:block;margin:4px 0 20px}.mq-cab{padding:0 14px 8px;font-size:var(--fs-sm);color:var(--text2);line-height:1.5}"+
+    ".mq-painel{display:block;margin:4px 0 20px}.mq-painel.cheia{position:fixed;inset:0;z-index:690;margin:0;background:var(--solid,var(--surface))}html:has(.mq-painel.cheia){overflow:hidden}html:has(.mq-painel.cheia) #toast-container{z-index:695}.mq-cab{padding:0 14px 8px;font-size:var(--fs-sm);color:var(--text2);line-height:1.5}"+
     "#hj_mq{margin:0 0 12px;padding:8px 14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);font-size:var(--fs-sm);color:var(--text)}"+
     ".mq-hj{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.mq-hj>b{font-size:var(--fs-ui)}.mq-hj>span{color:var(--text2)}"+
     ".mq-lg{display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:4px 12px;border:1px solid var(--border);border-radius:99px;background:var(--c-50);color:var(--text);font:inherit;cursor:pointer}.mq-lg:hover,.mq-lg[aria-expanded=true]{border-color:var(--c-blue)}"+
@@ -8103,6 +8105,12 @@ var MQ_CSS="*{box-sizing:border-box;margin:0}:host{display:block}button{font:inh
   ".br{display:flex;height:7px;border-radius:99px;overflow:hidden;background:var(--border)}.br i{display:block;min-width:3px}.md{position:relative;height:9px;border-radius:99px;background:var(--border)}.md i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--f)}.md i.fa{background:repeating-linear-gradient(90deg,var(--text2) 0 2px,transparent 2px 5px);opacity:.7}.md u{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--text)}"+
   ".f{padding:12px 14px;border-left:1px solid var(--border);overflow-wrap:anywhere}.f h4{font-size:var(--fs-body);display:flex;gap:8px;align-items:center}.f .x{margin-left:auto}.f p{padding:5px 0;border-top:1px solid var(--border)}.f p.s{border:0;color:var(--text2)}.f h5{margin-top:10px;font-size:var(--fs-data);color:var(--text2)}.f .li{display:block;width:100%;padding:5px 0;border:0;border-top:1px solid var(--border);background:none;text-align:left;color:var(--ink-blue)}.f .li:hover{text-decoration:underline}.f .ac{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}"+
   ".lg{display:flex;flex-wrap:wrap;gap:4px 14px;padding:0 14px 10px;color:var(--text2);font-size:var(--fs-data)}.lg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}"+
+  ".pl{position:relative;height:clamp(360px,58vh,680px);border-top:1px solid var(--border);background:#141b20;overflow:hidden}.pl[hidden]{display:none}.pn,.ce,.et{position:absolute;inset:0}.ce{isolation:isolate}.et{overflow:hidden;pointer-events:none}"+
+  ".tg{position:absolute;left:0;top:0;display:flex;gap:6px;align-items:center;padding:3px 9px;border-radius:99px;background:rgba(14,20,26,.82);color:#fff;font-size:var(--fs-data);font-weight:600;white-space:nowrap;will-change:transform}.tg[hidden]{display:none}.tg .sg,.tg .n{color:#fff}"+
+  ".bt{position:absolute;left:10px;right:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;pointer-events:none}.bt.a{top:10px}.bt.z{bottom:10px}.bt .sp{flex:1}.bt button,.mi{pointer-events:auto;min-height:32px;padding:4px 11px;border:1px solid rgba(255,255,255,.2);border-radius:var(--r-md);background:rgba(14,20,26,.72);color:#fff}.mi{border-color:transparent;font-weight:600}.bt button:hover:not(:disabled){border-color:#fff}.bt button:disabled{opacity:.45;cursor:default}.bt button[aria-pressed=true]{background:#fff;color:#141b20}"+
+  ".ms{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:80%;padding:8px 14px;border-radius:var(--r-md);background:rgba(14,20,26,.82);color:#fff;text-align:center;pointer-events:none}.ms:empty{display:none}.ms.b2{top:auto;bottom:56px;transform:translateX(-50%)}"+
+  ".fl{position:absolute;top:0;right:0;bottom:0;width:340px;max-width:60%;overflow:auto;background:var(--solid,var(--surface))}.fl:empty{display:none}.pl.fi .bt{right:350px}.mv{padding:3px 0;font-variant-numeric:tabular-nums}"+
+  ":host(.cheia) .cx{height:100%;display:flex;flex-direction:column;border:0;border-radius:0}:host(.cheia) .pl{flex:1;height:auto;min-height:0}:host(.cheia) [data-r=corpo]{display:none}"+
   "button:focus-visible,summary:focus-visible{outline:2px solid var(--c-blue);outline-offset:2px}";
 function mqIco(n,q){return'<span class="n k '+n+'" title="'+MQ_NIVEL[n][1]+'">'+MQ_NIVEL[n][0]+(q===undefined?"":" "+q)+'</span>';}
 /* Barra do tanque: do zero ao cheio, com as marcas e o que se estima para hoje. */
@@ -8143,31 +8151,38 @@ function mqPintaPainel(aba){
   var r=mqReg[aba],p=mqP[aba],tela=document.getElementById(MQ_TELAS[r.view]),t=mqTempo();if(!tela)return;
   if(!p){
     var ant=Array.from(tela.children).find(function(e){return e.classList.contains("dt-section-head");});if(!ant)return;
-    p=mqP[aba]={sec:document.createElement("section"),sel:null,html:""};
+    p=mqP[aba]={sec:document.createElement("section"),sel:null};
     p.sec.className="mq-painel";p.sec.dataset.aba=aba;p.sec.setAttribute("aria-label","Maquete: "+(r.rotulo||aba));
     p.raiz=p.sec.attachShadow({mode:"open"});
     ["cabecalho","rodape"].forEach(function(k){if(!r[k])return;var e=p[k]=document.createElement("div");e.className="mq-cab";e.slot=k;p.sec.appendChild(e);});
+    p.raiz.innerHTML='<style>'+MQ_CSS+'</style><div class="cx"><div data-r="topo"></div><div class="pl" hidden><div class="fl" data-r="ficha"></div></div><div data-r="corpo"></div></div>';
+    p.pl=p.raiz.querySelector(".pl");p.h={};
     p.raiz.addEventListener("click",function(e){mqClique(aba,e);});
-    p.sec.addEventListener("keydown",function(e){if(e.key==="Escape"&&p.sel&&!document.querySelector(".mbg.open")){e.stopPropagation();mqSeleciona(aba,null);}});
+    p.sec.addEventListener("keydown",function(e){if(e.key==="Escape"&&mqEsc()){e.stopPropagation();e.preventDefault();}});
     p.sec.addEventListener("pointerenter",function(){if(p.sel&&p.preso!==mqPreso())mqPintaPainel(aba);}); // a trava de edição não avisa quando solta
     tela.insertBefore(p.sec,ant);
   }
   var res=mqCalc(aba,"painel"),its=mqItens(aba,res),leg=(res&&res.legenda)||[],ct={},fechado=!!mqPref().recolhido[aba],h="";
   p.itens={};its.forEach(function(x){p.itens[x.id]=x;if(x.grupo!=="lvad"&&!x.a.noFiltro)ct[x.a.nivel]=(ct[x.a.nivel]||0)+1;});
   if(p.sel&&!p.itens[p.sel.split("/")[0]])p.sel=null;
-  h='<style>'+MQ_CSS+'</style><div class="cx"><div class="cb"><h3>Maquete: '+esc(r.rotulo||aba)+'</h3>'+
+  h='<div class="cb"><h3>Maquete: '+esc(r.rotulo||aba)+'</h3>'+
     MQ_PIOR.filter(function(n){return ct[n];}).map(function(n){return mqIco(n,ct[n]);}).join("")+'<span class="sp"></span>'+
     (new Date().toDateString()!==TODAY.toDateString()?'<span class="k atencao">dados de '+mqBr(t.hoje,true)+'</span>':'')+
     '<button type="button" class="b" data-op="menu" aria-expanded="'+!!p.menu+'" title="Opções da maquete" aria-label="Opções da maquete">⚙</button>'+
     '<button type="button" class="b" data-op="recolhe" aria-expanded="'+!fechado+'">'+(fechado?"Abrir":"Recolher")+'</button></div>';
-  if(p.menu)h+='<div class="av"><button type="button" class="b" data-op="desliga">Desligar neste aparelho</button>'+(aaIsAdmin()?' <button type="button" class="b" data-op="freio">Desligar para todos</button>':'')+' Versão '+MQ_VERSAO+'</div>';
+  if(p.menu)h+=mqMenu();
   Object.keys(mqErros).forEach(function(a){h+='<div class="av er" role="status">Camada com erro: '+esc(mqReg[a].rotulo||a)+'</div>';});
   if(!fechado){
     if(dcFailed)h+='<div class="av er">Sem sincronização: dados deste aparelho.</div>';
     if(mqCfg().semCamada.indexOf(aba)>=0)h+='<div class="av">Esta camada está desligada pelo administrador.</div>';
     if(r.cabecalho)h+='<slot name="cabecalho"></slot>';
-    h+='<div class="av">Maquete indisponível agora: a vista 3D entra na próxima etapa.</div>';
-    var fi=p.sel?mqFicha(aba,p):"";
+    if(mqV.estado==="falhou")h+='<div class="av">Maquete indisponível agora. '+esc(mqV.motivo)+' <button type="button" class="b" data-op="tenta">Tentar de novo</button></div>';
+  }
+  mqRegiao(p,"topo",h);h="";
+  mqPoePalco(aba,p,fechado);
+  if(!fechado){
+    var fi=p.sel?mqFicha(aba,p):"",ve=!p.pl.hidden; // com a vista 3D, a ficha fica sobre ela
+    mqRegiao(p,"ficha",ve?fi:"");p.pl.classList.toggle("fi",ve&&!!fi);if(ve){fi="";if(mqV.m)mqV.m.margem(p.pl.lastChild.offsetWidth);}
     h+='<div class="co'+(fi?" fi":"")+'"><div class="gs">';
     MQ_LUGARES.forEach(function(l){
       var g=its.filter(function(x){return x.grupo===l[0];});
@@ -8184,14 +8199,16 @@ function mqPintaPainel(aba){
     if(leg.length)h+='<div class="lg">'+leg.map(function(l){return'<span>'+(MQ_NIVEL[l[0]]&&!l[2]?mqIco(l[0])+" ":'<i style="background:'+(l[2]||"var(--c-blue)")+'"></i>')+esc(l[1])+'</span>';}).join("")+'</div>';
     if(r.rodape)h+='<slot name="rodape"></slot>';
   }
-  h+='</div>';
-  if(h!==p.html){
-    var foco=p.raiz.activeElement,q=foco&&(foco.dataset.id?'[data-id="'+foco.dataset.id+'"]':foco.dataset.op?'[data-op="'+foco.dataset.op+'"]':"");
-    p.html=h;p.raiz.innerHTML=h;
-    if(q&&(foco=p.raiz.querySelector(q)))foco.focus({preventScroll:true});
-    var dt=p.raiz.querySelector("details");if(dt)dt.ontoggle=function(){p.lvad=dt.open;};
-  }
+  mqRegiao(p,"corpo",h);
   if(!fechado)["cabecalho","rodape"].forEach(function(k){if(p[k])try{r[k](p[k],mqDados(r,t),t);}catch(e){p[k].textContent="Resumo indisponível: erro ao ler os dados.";console.error("maquete: "+k+" "+aba,e);}});
+}
+/* Escreve um pedaço do painel só se mudou, sem perder o foco nem mexer no palco. */
+function mqRegiao(p,k,h){
+  if(p.h[k]===h)return;p.h[k]=h;
+  var el=p.raiz.querySelector('[data-r="'+k+'"]'),foco=p.raiz.activeElement,q=foco&&el.contains(foco)&&(foco.dataset.id?'[data-id="'+foco.dataset.id+'"]':foco.dataset.op?'[data-op="'+foco.dataset.op+'"]':"");
+  el.innerHTML=h;
+  if(q&&(foco=el.querySelector(q)))foco.focus({preventScroll:true});
+  var dt=el.querySelector("details");if(dt)dt.ontoggle=function(){p.lvad=dt.open;};
 }
 function mqOrd(x){var i=MQ_MEIOS.findIndex(function(m){return m[0]===x.id;});return i>=0?i:100+MQ_PIOR.indexOf(x.a.nivel);}
 function mqPreso(){return!!(GLOBAL_EDIT_LOCK||uiBusy());}
@@ -8229,7 +8246,7 @@ function mqFicha(aba,p){
 function mqSeleciona(aba,cod){var p=mqP[aba];if(!p)return;p.sel=cod;mqPintaPainel(aba);}
 function mqClique(aba,e){
   var p=mqP[aba],b=e.target.closest("button");if(!b||!p)return;var s=b.dataset;
-  if(s.id){if(s.id.charAt(0)!=="#")mqSeleciona(aba,p.sel===s.id?null:s.id);}
+  if(s.id){if(s.id.charAt(0)!=="#"){mqSeleciona(aba,p.sel===s.id?null:s.id);if(p.sel)mqVoa(p.sel);}}
   else if(s.fn!==undefined){
     if(s.lanca&&mqPreso()){toast("Termine a edição aberta antes.","info");mqPintaPainel(aba);return;}
     var fn=p.fns[+s.fn];if(fn)fn();
@@ -8238,7 +8255,8 @@ function mqClique(aba,e){
   else if(s.op==="menu"){p.menu=!p.menu;mqPintaPainel(aba);}
   else if(s.op==="recolhe"){mqGravaPref(function(x){if(x.recolhido[aba])delete x.recolhido[aba];else x.recolhido[aba]=true;});mqPintaPainel(aba);}
   else if(s.op==="desliga")mqLiga(false);
-  else if(s.op==="freio"&&confirm("Desligar a maquete em todos os aparelhos? Para liberar de novo: Agenda › Ferramentas."))mqFreio(true);
+  else if(s.op==="freio"){if(confirm("Desligar a maquete em todos os aparelhos? Para liberar de novo: Agenda › Ferramentas."))mqFreio(true);}
+  else if(s.op)mqOp3d(s);
 }
 
 /* ── Ir a outra aba: troca a tela, espera o módulo dela carregar e só então segue ── */
@@ -8254,18 +8272,219 @@ function mqIr(aba,cod){
     if(!mqP[aba])mqAtualiza();var p=mqP[aba];if(!p)return;
     if(mqPref().recolhido[aba])mqGravaPref(function(x){delete x.recolhido[aba];});
     p.sel=cod||null;mqPintaPainel(aba);p.sec.scrollIntoView({block:"start"});
-    if(cod)mqDestacar([cod]);
+    if(cod){mqDestacar([cod]);mqVoa(cod);}
   });
 }
-/* Só destaca na faixa. Quando a vista 3D existir, mqFocar também leva a câmera. */
 function mqDestacar(ids){
   var l=(ids||[]).map(function(i){return String(i).split("/")[0];});
   Object.keys(mqP).forEach(function(a){mqP[a].raiz.querySelectorAll(".o").forEach(function(b){b.classList.toggle("hit",l.indexOf(b.dataset.id)>=0);});});
 }
-function mqFocar(ids){mqDestacar([].concat(ids||[]));}
+/* Destaca na faixa e leva a câmera ao primeiro. */
+function mqFocar(ids){ids=[].concat(ids||[]);mqDestacar(ids);if(ids[0])mqVoa(ids[0]);}
 function mqPisca(el){
   if(!el)return false;
   el.scrollIntoView({block:"center"});el.classList.add("hj-flash");setTimeout(function(){el.classList.remove("hj-flash");},2200);return true;
+}
+
+/* ── Pacote privado: manifesto, núcleo, cais e CHN-4. Cada arquivo é conferido pelo selo antes de abrir e fica
+   guardado no aparelho (Cache Storage "mq-<versão>") até sair do sistema ou limpar no menu do painel. ── */
+var mqPac={};
+function mqFalha(motivo,msg){return Object.assign(new Error(msg||motivo),{mq:motivo});}
+async function mqLimpaPacote(menos){
+  try{var ks=await caches.keys();await Promise.all(ks.filter(function(k){return k.indexOf("mq-")===0&&k!==menos;}).map(function(k){return caches.delete(k);}));}catch(e){}
+}
+async function mqSelo(b){return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",b)),function(x){return x.toString(16).padStart(2,"0");}).join("");}
+async function mqArquivo(nome,selo){
+  var url=SB_URL+"/storage/v1/object/authenticated/maquete/"+MQ_VERSAO+"/"+nome,c=null,r=null,b;
+  try{c=await caches.open("mq-"+MQ_VERSAO);r=await c.match(url);}catch(e){}
+  if(r){b=await r.arrayBuffer();if(await mqSelo(b)===selo)return b;await c.delete(url);}
+  if(aaSession&&aaSession.expires_at<Date.now()+5000)await aaRefresh();
+  if(!aaToken())throw mqFalha("Entre no sistema para baixar.");
+  try{r=await fetch(url,{headers:sbHeaders(),cache:"no-store"});}catch(e){throw mqFalha("Sem rede para baixar.",String(e));}
+  if(!r.ok)throw mqFalha(r.status>=500?"O servidor não respondeu.":"O pacote não está liberado para esta conta.",nome+": "+r.status);
+  b=await r.arrayBuffer();
+  if(await mqSelo(b)!==selo)throw mqFalha("O pacote baixado é de outra versão. Recarregue a página.",nome+": selo diferente");
+  if(c&&aaToken())try{await c.put(url,new Response(b));}catch(e){}
+  return b;
+}
+/* Núcleo e cais voltam como endereço de módulo; a planta, como objeto. */
+function mqTrazer(k){
+  return mqPac[k]||(mqPac[k]=(async function(){
+    if(k==="manifesto")return JSON.parse(new TextDecoder().decode(await mqArquivo("manifesto.json",MQ_MANIFESTO)));
+    var a=(await mqTrazer("manifesto")).arquivos[k],b=await mqArquivo(a.arquivo,a.sha256);
+    b=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+    return a.tipo==="application/json"?JSON.parse(new TextDecoder().decode(b)):URL.createObjectURL(new Blob([b],{type:a.tipo}));
+  })().catch(function(e){delete mqPac[k];throw e;}));
+}
+
+/* ── Vista 3D: uma só, movida para o painel da tela em uso ── */
+var mqV={no:null,m:null,estado:"",motivo:"",aba:"",pedido:null,vista:false,sobre:null,aviso:"",medida:"",olho:null};
+function mqLento(){return matchMedia("(prefers-reduced-motion: reduce)").matches||document.documentElement.classList.contains("fx-off");}
+function mqPoePalco(aba,p,fechado){
+  p.pl.hidden=fechado||mqV.estado==="falhou";
+  if(p.pl.hidden){if(mqV.aba===aba&&p.sec.classList.contains("cheia"))mqCheia(false);return;}
+  if(!mqV.no)mqFazPalco();
+  if(mqV.no.parentNode!==p.pl){
+    mqCheia(false);p.pl.insertBefore(mqV.no,p.pl.firstChild);mqV.aba=aba;mqV.sobre=null;
+    var c=mqReg[aba].cena||"cais";
+    if(mqV.m&&!mqV.pedido&&mqV.m.lugar()!==c)mqV.m.irPara(c);
+  }
+  mqBarra3d();if(mqV.vista)mqAbre3d();
+}
+function mqFazPalco(){
+  var no=mqV.no=document.createElement("div");no.className="pn";
+  no.innerHTML='<div class="ce"></div><div class="et" aria-hidden="true"><div class="tg" hidden></div><div class="tg" hidden></div></div><div class="bt a"></div><div class="bt z"></div><div class="ms" role="status"></div>';
+  no.addEventListener("pointerdown",function(e){if(e.target.tagName==="CANVAS")e.target.focus({preventScroll:true});});
+  mqV.olho=new IntersectionObserver(function(l){
+    mqV.vista=l[l.length-1].isIntersecting;
+    if(mqV.m)mqV.m.visivel(mqV.vista);
+    if(mqV.vista)mqAbre3d();
+  },{threshold:.05});
+  mqV.olho.observe(no);
+}
+async function mqAbre3d(){
+  if(mqV.estado)return;
+  mqV.estado="abrindo";mqV.motivo="";mqDiz("Carregando a maquete…");var m=null,no=mqV.no;
+  try{
+    if(!window.WebGL2RenderingContext||!window.DecompressionStream||!window.caches)throw mqFalha("Este navegador não abre a vista 3D.");
+    mqLimpaPacote("mq-"+MQ_VERSAO);
+    var eu=await mqTrazer("nucleo"),N=await import(eu);
+    if(mqV.no!==no)return;
+    if(N.VERSAO!==MQ_VERSAO)throw mqFalha("O pacote baixado é de outra versão. Recarregue a página.");
+    var f=mqPref(),pd=mqV.pedido||{lugar:mqReg[mqV.aba].cena||"cais"};mqV.pedido=null;
+    m=mqV.m=N.criarMaquete({eu:eu,palco:no.querySelector(".ce"),trazer:mqTrazer,roda:mqRoda,
+      preferencias:{qualidade:f.qualidade,agua:f.agua,movimentoReduzido:mqLento},
+      eventos:{aoMudar:mqBarra3d,aoPassar:function(a){mqV.sobre=a;mqEtiquetas();},aoTocar:mqToque,aoPintar:mqEtiquetas,aoAviso:mqAviso3d}});
+    if(!await m.abrir(pd.lugar,pd.id)||mqV.m!==m)return;
+    mqV.estado="pronta";mqDiz("");m.visivel(mqV.vista);
+    if(mqV.pedido){pd=mqV.pedido;mqV.pedido=null;m.irPara(pd.lugar,pd.id);}
+  }catch(e){
+    if(mqV.no!==no)return;
+    console.warn("maquete: vista 3D",e);
+    if(m){try{m.destruir();}catch(x){}}
+    mqV.m=null;mqV.estado="falhou";mqV.motivo=e&&e.mq||"A vista 3D não abriu neste aparelho.";
+  }
+  mqAtualiza();
+}
+function mqFecha3d(){
+  if(mqV.m)try{mqV.m.destruir();}catch(e){console.warn(e);}
+  if(mqV.olho)mqV.olho.disconnect();if(mqV.no)mqV.no.remove();
+  mqV={no:null,m:null,estado:"",motivo:"",aba:"",pedido:null,vista:false,sobre:null,aviso:"",medida:"",olho:null};
+}
+/* A roda só aproxima com a maquete ativa (clicada), em tela cheia, ou com ⌘ ou Ctrl (a pinça do trackpad chega assim). */
+var mqDica=0;
+function mqRoda(e){
+  var r=mqV.no&&mqV.no.getRootNode();
+  if(e.ctrlKey||e.metaKey||r&&(r.host.classList.contains("cheia")||r.activeElement&&r.activeElement.tagName==="CANVAS"))return true;
+  if(!mqV.aviso&&Date.now()-mqDica>2e4){mqDica=Date.now();mqDiz("Clique na maquete para aproximar com a roda.",true,1800);}
+  return false;
+}
+var mqDizT=0;
+function mqDiz(t,baixo,ms){
+  if(!mqV.no)return;clearTimeout(mqDizT);
+  var e=mqV.no.querySelector(".ms");e.classList.toggle("b2",!!baixo);if(e.textContent!==t)e.textContent=t;
+  mqV.aviso=ms?"":t;if(ms)mqDizT=setTimeout(function(){mqDiz("");},ms);
+}
+function mqAviso3d(a){
+  if(!a)return mqDiz("");
+  var n=a.lugar==="quartel"?"o CHN-4":"o cais";
+  if(a.tipo==="indisponivel")mqDiz(a.lugar==="quartel"?"Maquete do CHN-4 indisponível agora.":"Maquete do cais indisponível agora.",true,5000);
+  else mqDiz(a.tipo==="refazendo"?"Refazendo a imagem…":"Preparando "+n+"…",true);
+}
+/* Caminho, lugares e vistas. Nome de prédio e de vista vem do pacote. */
+function mqBarra3d(){
+  var no=mqV.no,m=mqV.m,p=mqP[mqV.aba];if(!no||!p)return;
+  var a="",z="",e=m&&m.pronta()?m.estado():null,cheia=p.sec.classList.contains("cheia");
+  if(e){
+    var ct={},ln=MQ_LUGARES.find(function(l){return l[0]===e.lugar;})[1],id=e.destino,nm=id&&id!==e.lugar?(mqCurto(id)||m.nome(id)||""):"";
+    Object.keys(p.itens||{}).forEach(function(k){var x=p.itens[k];if(x.grupo!=="lvad")ct[x.grupo]=(ct[x.grupo]||0)+1;});
+    var alvo=e.indo?e.indo.lugar:e.lugar;
+    a='<button type="button" data-op="volta" title="Voltar" aria-label="Voltar"'+(e.podeVoltar?"":" disabled")+'>←</button><span class="mi">'+esc(ln+(nm?" › "+nm:""))+'</span><span class="sp"></span>'+
+      (ct.cais&&ct.quartel||e.lugar!==(mqReg[mqV.aba].cena||"cais")?MQ_LUGARES.slice(0,2).map(function(l){return'<button type="button" data-op="lugar" data-lu="'+l[0]+'" aria-pressed="'+(alvo===l[0])+'">'+esc(l[1])+(ct[l[0]]?" · "+ct[l[0]]:"")+'</button>';}).join(""):"");
+    z=m.vistas().map(function(v){return'<button type="button" data-op="vista" data-lu="'+esc(v.id)+'" aria-pressed="'+(e.destino===v.id&&!e.indo)+'">'+esc(v.nome)+'</button>';}).join("")+
+      '<span class="sp"></span><button type="button" data-op="cheia">'+(cheia?"Sair da tela cheia":"Tela cheia")+'</button>';
+  }
+  [[".a",a],[".z",z]].forEach(function(x){
+    var el=no.querySelector(".bt"+x[0]);if(el._h===x[1])return;
+    var f=el.getRootNode().activeElement,q=f&&el.contains(f)?'[data-op="'+f.dataset.op+'"]'+(f.dataset.lu?'[data-lu="'+f.dataset.lu+'"]':""):"";
+    el._h=x[1];el.innerHTML=x[1];if(q&&(f=el.querySelector(q)))f.focus({preventScroll:true});
+  });
+  mqEtiquetas();
+}
+/* Duas etiquetas: a do objeto escolhido e a do que está sob o cursor. */
+function mqEtiquetas(){
+  var no=mqV.no,m=mqV.m,p=mqP[mqV.aba];if(!no||!p)return;
+  var e=m&&m.pronta()?m.estado():null,sel=p.sel&&p.sel.split("/")[0],s=mqV.sobre,l=no.querySelectorAll(".tg");
+  [sel?{id:sel}:null,s&&s.id!==sel?s:null].forEach(function(a,i){
+    var el=l[i],t=a&&e&&e.troca==="parado"?m.tela(a.id):null;
+    if(!t||t.fora||t.atras){el.hidden=true;return;}
+    var x=p.itens&&p.itens[a.id],h=(x?mqIco(x.a.nivel):"")+"<span>"+esc(x?x.nome:mqCurto(a.id)||a.nome||m.nome(a.id)||"")+"</span>"+(x&&x.sigla?'<em class="sg '+esc(x.sigla)+'">'+esc(x.sigla)+"</em>":"");
+    if(el._h!==h){el._h=h;el.innerHTML=h;}
+    el.hidden=false;el.style.transform="translate("+Math.round(t.x)+"px,"+Math.round(t.y)+"px) translate(-50%,-130%)";
+  });
+}
+function mqToque(a){
+  var p=mqP[mqV.aba];if(!a||a.tipo!=="meio"||!p)return;
+  if(p.itens[a.id])mqSeleciona(mqV.aba,a.id);
+  mqV.m.irPara(mqV.m.lugar(),a.id);
+}
+/* Leva a câmera ao objeto. Se a vista ainda não abriu, ela já abre nele. */
+function mqVoa(cod){
+  var id=String(cod).split("/")[0],l=mqLugar(id);
+  if(l==="outro"||mqV.estado==="falhou")return;
+  if(id.indexOf("me-")!==0&&!(mqV.m&&mqV.m.tem(l,id)))return; // viatura e prédio só depois de ligados ao modelo
+  if(mqV.estado==="pronta")mqV.m.irPara(l,id);else mqV.pedido={lugar:l,id:id};
+}
+function mqCheia(sim){
+  var p=mqP[mqV.aba];if(!p||p.sec.classList.contains("cheia")===!!sim)return;
+  p.sec.classList.toggle("cheia",!!sim);mqBarra3d();if(!sim)p.sec.scrollIntoView({block:"nearest"});
+}
+/* Esc: janela do app, ficha, um passo no caminho, tela cheia. Uma coisa por vez. */
+function mqEsc(){
+  var p=mqP[mqV.aba];if(document.querySelector(".mbg.open"))return false;
+  if(!p||p.pl.hidden){p=Object.keys(mqP).map(function(a){return mqP[a];}).find(function(x){return x.sel&&x.sec.offsetParent;});if(p){mqSeleciona(p.sec.dataset.aba,null);return true;}return false;}
+  if(p.sel){mqSeleciona(mqV.aba,null);return true;}
+  if(mqV.estado==="pronta"&&mqV.m.esc())return true;
+  if(p.sec.classList.contains("cheia")){mqCheia(false);return true;}
+  return false;
+}
+document.addEventListener("keydown",function(e){ // em tela cheia, o Esc vale mesmo com o foco fora do painel
+  var p=mqP[mqV.aba];
+  if(e.key==="Escape"&&p&&p.sec.classList.contains("cheia")&&!p.sec.contains(e.target)&&mqEsc()){e.stopPropagation();e.preventDefault();}
+},true);
+function mqOp3d(s){
+  var m=mqV.estado==="pronta"?mqV.m:null;
+  if(s.op==="tenta"){mqV.estado="";mqAtualiza();}
+  else if(s.op==="limpa"){mqLimpaPacote().then(function(){toast("Pacote da maquete apagado deste aparelho. Baixa de novo quando precisar.","ok");});}
+  else if(s.op==="qual"){mqGravaPref(function(p){p.qualidade=s.lu;});if(mqV.m)mqV.m.qualidade(s.lu);mqAtualiza();}
+  else if(s.op==="agua"){mqGravaPref(function(p){p.agua=!p.agua;});if(mqV.m)mqV.m.agua(mqPref().agua);mqAtualiza();}
+  else if(!m)return;
+  else if(s.op==="volta")m.voltar();
+  else if(s.op==="lugar")m.irPara(s.lu);
+  else if(s.op==="vista")m.irPara(m.lugar(),s.lu);
+  else if(s.op==="cheia")mqCheia(!mqP[mqV.aba].sec.classList.contains("cheia"));
+  else if(s.op==="mede")mqMede();
+}
+/* Opções do painel (engrenagem). */
+function mqMenu(){
+  var f=mqPref();
+  function q(v,t){return'<button type="button" class="b" data-op="qual" data-lu="'+v+'" aria-pressed="'+(f.qualidade===v)+'">'+(f.qualidade===v?"✓ ":"")+t+'</button> ';}
+  return'<div class="av">Qualidade: '+q("alto","Alto")+q("economico","Econômico")+
+    '<button type="button" class="b" data-op="agua" aria-pressed="'+!f.agua+'">'+(f.agua?"Parar a água":"Mover a água")+'</button> '+
+    '<button type="button" class="b" data-op="mede"'+(mqV.estado==="pronta"&&mqV.medida!=="…"?"":" disabled")+'>Medir velocidade</button> '+
+    '<button type="button" class="b" data-op="limpa">Limpar pacote baixado</button> '+
+    '<button type="button" class="b" data-op="desliga">Desligar neste aparelho</button>'+(aaIsAdmin()?' <button type="button" class="b" data-op="freio">Desligar para todos</button>':'')+' Versão '+MQ_VERSAO+
+    (mqV.medida?'<div class="mv">'+(mqV.medida==="…"?"Medindo, uns 30 segundos. Não mexa no mouse.":mqV.medida)+'</div>':"")+'</div>';
+}
+async function mqMede(){
+  var m=mqV.m;mqV.medida="…";mqAtualiza();
+  function ms(v){return v.toFixed(1).replace(".",",");}
+  try{
+    var r=await m.medirVelocidade();if(mqV.m!==m)return;mqV.ultima=r;
+    mqV.medida=esc((r.lugar==="cais"?"Cais":"CHN-4")+", "+r.L+" × "+r.A+", resolução "+Math.round(r.escala*100)+"%")+r.vistas.map(function(v){
+      return"<br>"+esc(((m.vistas().find(function(x){return x.id===v.vista;})||{}).nome||v.vista)+": meio "+ms(v.meio)+" ms, piores 5% "+ms(v.p95)+" ms, pior quadro "+ms(v.pior)+" ms");}).join("");
+  }catch(e){console.warn(e);mqV.medida="A medição parou antes do fim.";}
+  mqAtualiza();
 }
 
 /* ── Barra da tela Hoje: por lugar, quantos objetos em cada nível; clicar abre os que têm aviso ── */
@@ -8279,7 +8498,7 @@ function mqPintaHoje(lista){
   if(mqAberto&&!s[mqAberto])mqAberto="";
   function n(k,q){return'<span class="mq-n mq-'+k+'" title="'+MQ_NIVEL[k][1]+'">'+MQ_NIVEL[k][0]+" "+q+'</span>';}
   var h='<div class="mq-hj"><b>Maquete</b>'+MQ_LUGARES.filter(function(l){return s[l[0]];}).map(function(l){var g=s[l[0]];
-    return'<button type="button" class="mq-lg" data-lugar="'+l[0]+'" aria-expanded="'+(mqAberto===l[0])+'">'+esc(l[0]==="outro"?"Outro cais":l[1])+' '+MQ_PIOR.filter(function(k){return g.niveis[k];}).map(function(k){return n(k,g.niveis[k]);}).join(" ")+'</button>';}).join("")+
+    return'<button type="button" class="mq-lg" data-lugar="'+l[0]+'" aria-expanded="'+(mqAberto===l[0])+'">'+esc(l[0]==="outro"?"Sem modelo":l[1])+' '+MQ_PIOR.filter(function(k){return g.niveis[k];}).map(function(k){return n(k,g.niveis[k]);}).join(" ")+'</button>';}).join("")+
     (Object.keys(s).length?"":'<span>Nenhum aviso em objeto da maquete.</span>')+
     (fora===null?"":'<span>Fora da maquete: '+fora+'</span>')+
     Object.keys(mqErros).map(function(a){return'<span class="mq-perigo">Camada com erro: '+esc(mqReg[a].rotulo||a)+'</span>';}).join("")+'</div>';
@@ -8294,9 +8513,9 @@ function mqCliqueHoje(e){
   if(b.dataset.lugar){mqAberto=mqAberto===b.dataset.lugar?"":b.dataset.lugar;mqPintaHoje();var f=document.querySelector('#hj_mq [data-lugar="'+b.dataset.lugar+'"]');if(f)f.focus();}
   else mqIr(b.dataset.aba,b.dataset.id);
 }
-window.aaMq={versao:MQ_VERSAO,ligado:mqLigado,ir:mqIr,focar:mqFocar,cena:function(){return null;},resumo:mqResumo,
+window.aaMq={versao:MQ_VERSAO,ligado:mqLigado,ir:mqIr,focar:mqFocar,cena:function(){return mqV.m;},resumo:mqResumo,
   regras:{meio:mqMeio,lvad:mqLvad,poEstavel:function(){return MQ_PO_ESTAVEL;}},
-  estado:function(){return{ligado:mqLigado(),abas:mqOrdem.slice(),quadros:mqQuadros,calculos:Object.assign({},mqCalculos),erros:Object.assign({},mqErros),paineis:Object.keys(mqP),pacote:null,
+  estado:function(){return{ligado:mqLigado(),abas:mqOrdem.slice(),quadros:mqQuadros,calculos:Object.assign({},mqCalculos),erros:Object.assign({},mqErros),paineis:Object.keys(mqP),pacote:mqV.m?{versao:MQ_VERSAO,lugar:mqV.m.lugar(),tempos:mqV.m.tempos()}:null,vista:mqV.estado,motivo:mqV.motivo,
     semNavio:mqOrdem.reduce(function(l,a){var r=mqRes[a]&&mqRes[a].base;return l.concat(((r&&r.semNavio)||[]).filter(function(n){return l.indexOf(n)<0;}));},[])};}};
 /* FIM MQ-PONTE */
 
