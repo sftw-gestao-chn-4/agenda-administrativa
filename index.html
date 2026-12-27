@@ -8293,14 +8293,15 @@ function mqFicha(aba,p){
   return h+'</div>';
 }
 function mqSeleciona(aba,cod){var p=mqP[aba];if(!p)return;p.sel=cod;mqPintaPainel(aba);}
+function mqFechaFicha(aba){if(mqV.aba===aba&&!mqP[aba].pl.hidden)mqVolta();else mqSeleciona(aba,null);}
 function mqClique(aba,e){
   var p=mqP[aba],b=e.target.closest("button");if(!b||!p)return;var s=b.dataset;
-  if(s.id){if(s.id.charAt(0)!=="#"){mqSeleciona(aba,p.sel===s.id?null:s.id);if(p.sel)mqVoa(p.sel);}}
+  if(s.id){if(s.id.charAt(0)!=="#"){if(p.sel===s.id)mqFechaFicha(aba);else{mqSeleciona(aba,s.id);mqVoa(s.id);}}}
   else if(s.fn!==undefined){
     if(s.lanca&&mqPreso()){toast("Termine a edição aberta antes.","info");mqPintaPainel(aba);return;}
     var fn=p.fns[+s.fn];if(fn)fn();
   }
-  else if(s.op==="fecha")mqSeleciona(aba,null);
+  else if(s.op==="fecha")mqFechaFicha(aba);
   else if(s.op==="menu"){p.menu=!p.menu;mqPintaPainel(aba);}
   else if(s.op==="recolhe"){mqGravaPref(function(x){if(x.recolhido[aba])delete x.recolhido[aba];else x.recolhido[aba]=true;});mqPintaPainel(aba);}
   else if(s.op==="desliga")mqLiga(false);
@@ -8384,12 +8385,34 @@ function mqFazPalco(){
   var no=mqV.no=document.createElement("div");no.className="pn";
   no.innerHTML='<div class="ce"></div><div class="et" aria-hidden="true"><div class="tg" hidden></div><div class="tg" hidden></div></div><div class="bt a"></div><div class="bt z"></div><div class="ms" role="status"></div>';
   no.addEventListener("pointerdown",function(e){if(e.target.tagName==="CANVAS")e.target.focus({preventScroll:true});});
+  mqTrava(no.querySelector(".ce"));
   mqV.olho=new IntersectionObserver(function(l){
     mqV.vista=l[l.length-1].isIntersecting;
     if(mqV.m)mqV.m.visivel(mqV.vista);
     if(mqV.vista)mqAbre3d();
   },{threshold:.05});
   mqV.olho.observe(no);
+}
+/* Câmera fixa: só se anda de vista em vista. O palco deixa passar o cursor e o clique simples; arrasto, roda, clique
+   duplo e teclas de câmera param aqui, antes de chegar à maquete. A página continua rolando com a roda. */
+function mqTrava(ce){
+  var de=null,antes=null;
+  function para(e){e.stopImmediatePropagation();}
+  function andou(e,p){return Math.hypot(e.clientX-p.x,e.clientY-p.y)>5;}
+  ce.addEventListener("pointerdown",function(e){
+    var m=mqV.m,s=m&&m.pronta()?m.estado():null,duplo=antes&&e.timeStamp-antes.t<350&&!andou(e,antes);
+    de=null;
+    if(e.button||e.shiftKey||duplo||!s||s.emMovimento||s.troca!=="parado"){para(e);if(e.target.tagName==="CANVAS")e.target.focus({preventScroll:true});return;}
+    de=antes={x:e.clientX,y:e.clientY,t:e.timeStamp};
+  },true);
+  ce.addEventListener("pointermove",function(e){if(e.buttons)para(e);},true);
+  ce.addEventListener("pointerup",function(e){
+    if(de&&!andou(e,de))return;
+    para(e);if(de)e.target.dispatchEvent(new PointerEvent("pointercancel",{pointerId:e.pointerId,pointerType:e.pointerType,clientX:e.clientX,clientY:e.clientY})); // arrastou: solta sem clicar
+  },true);
+  ce.addEventListener("click",function(e){if(!de||andou(e,de))para(e);de=null;},true);
+  ["dblclick","wheel"].forEach(function(n){ce.addEventListener(n,para,{capture:true,passive:true});});
+  ce.addEventListener("keydown",function(e){if(!e.metaKey&&!e.ctrlKey&&["Escape","Tab"].indexOf(e.key)<0)e.stopPropagation();},true);
 }
 async function mqAbre3d(){
   if(mqV.estado)return;
@@ -8401,7 +8424,7 @@ async function mqAbre3d(){
     if(mqV.no!==no)return;
     if(N.VERSAO!==MQ_VERSAO)throw mqFalha("O pacote baixado é de outra versão. Recarregue a página.");
     var f=mqPref();
-    m=mqV.m=N.criarMaquete({eu:eu,palco:no.querySelector(".ce"),trazer:mqTrazer,roda:mqRoda,
+    m=mqV.m=N.criarMaquete({eu:eu,palco:no.querySelector(".ce"),trazer:mqTrazer,roda:function(){return false;},
       preferencias:{qualidade:f.qualidade,agua:f.agua,movimentoReduzido:mqLento},
       eventos:{aoMudar:mqBarra3d,aoPassar:function(a){mqV.sobre=a;mqEtiquetas();},aoTocar:mqToque,aoPintar:mqEtiquetas,aoAviso:mqAviso3d}});
     await mqEntra();
@@ -8430,14 +8453,6 @@ function mqFecha3d(){
   if(mqV.m)try{mqV.m.destruir();}catch(e){console.warn(e);}
   if(mqV.olho)mqV.olho.disconnect();if(mqV.no)mqV.no.remove();
   mqV={no:null,m:null,estado:"",motivo:"",aba:"",area:"",pedido:null,vista:false,sobre:null,aviso:"",medida:"",olho:null};
-}
-/* A roda só aproxima com a maquete ativa (clicada), em tela cheia, ou com ⌘ ou Ctrl (a pinça do trackpad chega assim). */
-var mqDica=0;
-function mqRoda(e){
-  var r=mqV.no&&mqV.no.getRootNode();
-  if(e.ctrlKey||e.metaKey||r&&(r.host.classList.contains("cheia")||r.activeElement&&r.activeElement.tagName==="CANVAS"))return true;
-  if(!mqV.aviso&&Date.now()-mqDica>2e4){mqDica=Date.now();mqDiz("Clique na maquete para aproximar com a roda.",true,1800);}
-  return false;
 }
 var mqDizT=0;
 function mqDiz(t,baixo,ms){
@@ -8480,7 +8495,7 @@ function mqEtiquetas(){
     if(!t||t.fora||t.atras){el.hidden=true;return;}
     var x=p.itens&&p.itens[a.id],h=(x?mqIco(x.a.nivel):"")+"<span>"+esc(x?x.nome:mqCurto(a.id)||a.nome||m.nome(a.id)||"")+"</span>"+(x&&x.sigla?'<em class="sg '+esc(x.sigla)+'">'+esc(x.sigla)+"</em>":"");
     if(el._h!==h){el._h=h;el.innerHTML=h;}
-    el.hidden=false;el.style.transform="translate("+Math.round(t.x)+"px,"+Math.round(t.y)+"px) translate(-50%,-130%)";
+    el.hidden=false;el.style.transform="translate("+Math.round(t.x)+"px,"+Math.round(Math.max(t.y,82))+"px) translate(-50%,-130%)"; // sem passar por baixo da barra de cima
   });
   mqVagasVazias(e);
 }
@@ -8537,18 +8552,24 @@ function mqCheia(sim){
   var p=mqP[mqV.aba];if(!p||p.sec.classList.contains("cheia")===!!sim)return;
   p.sec.classList.toggle("cheia",!!sim);mqBarra3d();if(!sim)p.sec.scrollIntoView({block:"nearest"});
 }
-/* Esc: janela do app, ficha, um passo no caminho, tela cheia. Uma coisa por vez. */
+/* Uma tela para trás. A viatura ou o navio de perto e a ficha dele são a mesma tela: saem juntos. */
+function mqVolta(){
+  var p=mqP[mqV.aba],m=mqV.estado==="pronta"?mqV.m:null;if(!p)return false;
+  var tr=m&&m.estado().troca;if(m&&tr!=="parado"){m.encerrar();if(tr==="esperando")return true;}
+  if(p.sel){var perto=m&&m.estado().destino===p.sel.split("/")[0];mqSeleciona(mqV.aba,null);if(!perto)return true;}
+  return!!m&&m.voltar();
+}
+/* Esc: janela do app, uma tela para trás, tela cheia. Uma coisa por vez. */
 function mqEsc(){
   var p=mqP[mqV.aba];if(document.querySelector(".mbg.open"))return false;
   if(!p||p.pl.hidden){p=Object.keys(mqP).map(function(a){return mqP[a];}).find(function(x){return x.sel&&x.sec.offsetParent;});if(p){mqSeleciona(p.sec.dataset.aba,null);return true;}return false;}
-  if(p.sel){mqSeleciona(mqV.aba,null);return true;}
-  if(mqV.estado==="pronta"&&mqV.m.esc())return true;
+  if(mqVolta())return true;
   if(p.sec.classList.contains("cheia")){mqCheia(false);return true;}
   return false;
 }
-document.addEventListener("keydown",function(e){ // em tela cheia, o Esc vale mesmo com o foco fora do painel
-  var p=mqP[mqV.aba];
-  if(e.key==="Escape"&&p&&p.sec.classList.contains("cheia")&&!p.sec.contains(e.target)&&mqEsc()){e.stopPropagation();e.preventDefault();}
+document.addEventListener("keydown",function(e){ // com a maquete à vista, o Esc vale também sem foco em nada; em tela cheia, sempre
+  var p=mqP[mqV.aba];if(e.key!=="Escape"||!p||p.sec.contains(e.target))return;
+  if((p.sec.classList.contains("cheia")||e.target===document.body&&mqV.vista&&p.sec.offsetParent&&!mqPreso())&&mqEsc()){e.stopPropagation();e.preventDefault();}
 },true);
 function mqOp3d(s){
   var m=mqV.estado==="pronta"?mqV.m:null;
@@ -8557,9 +8578,9 @@ function mqOp3d(s){
   else if(s.op==="qual"){mqGravaPref(function(p){p.qualidade=s.lu;});if(mqV.m)mqV.m.qualidade(s.lu);mqAtualiza();}
   else if(s.op==="agua"){mqGravaPref(function(p){p.agua=!p.agua;});if(mqV.m)mqV.m.agua(mqPref().agua);mqAtualiza();}
   else if(!m)return;
-  else if(s.op==="volta")m.voltar();
-  else if(s.op==="lugar")m.irPara(s.lu);
-  else if(s.op==="vista")m.irPara(m.lugar(),s.lu);
+  else if(s.op==="volta")mqVolta();
+  else if(s.op==="lugar"){mqSeleciona(mqV.aba,null);m.irPara(s.lu);}
+  else if(s.op==="vista"){mqSeleciona(mqV.aba,null);m.irPara(m.lugar(),s.lu);}
   else if(s.op==="cheia")mqCheia(!mqP[mqV.aba].sec.classList.contains("cheia"));
   else if(s.op==="mede")mqMede();
 }
