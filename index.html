@@ -878,7 +878,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 .aa-login{display:none;position:fixed;inset:0;z-index:9500;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse 60% 55% at 50% 0%,color-mix(in srgb,var(--header-bg) 55%,transparent),transparent 70%)}
 .aa-login.on{display:flex}
 body.aa-login-open{overflow:hidden!important;height:100dvh}
-body.aa-login-open > :not(#aa_login):not(#app_sea):not(#toast-container):not(script):not(style){visibility:hidden!important}
+body.aa-login-open > :not(#aa_login):not(#app_sea):not(#toast-container):not(script):not(style){visibility:hidden!important;opacity:0!important} /* opacity: a maquete põe visibility:visible direto no elemento e furava só o hidden */
 body.aa-login-open #app_sea{visibility:visible}
 .aa-login{overscroll-behavior:contain}
 .aa-login-card{display:grid;grid-template-columns:1.05fr .95fr;width:100%;max-width:920px;min-height:560px;background:transparent;border:none;border-radius:28px;box-shadow:0 34px 90px rgba(0,10,20,.5),0 10px 28px rgba(0,10,20,.32);overflow:hidden}
@@ -1802,18 +1802,15 @@ tr.hj-flash{box-shadow:none}tr.hj-flash>td{box-shadow:none;background:color-mix(
   </div>
 </div>
 <script>
-/* Splash só depois do login: sem sessão válida (ou app bloqueado/inativo), a tela de
+/* Splash só depois do login: sem sessão válida (ou com mais de 24 h do login), a tela de
    carregamento nem chega a aparecer — vai direto para o login. Após o login o app
    recarrega com sessão salva e o splash roda normalmente. */
 window.aaMob=function(){return matchMedia("(hover:none) and (pointer:coarse)").matches;};
 (function(){try{
   var s=localStorage.getItem("aa_session_v1");
-  var mob=aaMob();
-  var locked=mob&&localStorage.getItem("aa_mob_lock")==="1";
-  var act=+localStorage.getItem("aa_last_activity")||0;
-  var idle=!mob&&act&&(Date.now()-act)>15*60*1000;
-  if(!s||locked||idle){
-    // Sem sessão / travado / inativo: vai DIRETO pro login, sem flash. Reusa o
+  var at=s&&(JSON.parse(s).login_at||+localStorage.getItem("aa_last_activity"))||Date.now();
+  if(!s||Date.now()-at>864e5){ // o mesmo prazo de AA_SESS_MS
+    // Sem sessão / prazo vencido: vai DIRETO pro login, sem flash. Reusa o
     // aa-login-open (esconde TODO conteúdo de topo — nav, views, banner — menos o
     // login e o fundo #app_sea) e já mostra o card de login na 1ª pintura. Só entra
     // aqui quando NÃO autenticado; login/biometria/logout fazem reload (sessão
@@ -3802,27 +3799,29 @@ function bkSynced(){return bk==="supabase";}
    estado atual: enquanto a RLS está aberta, o app funciona anônimo; quando a RLS for
    fechada (sql/02), qualquer leitura anônima recebe 401 e o login vira obrigatório. */
 var AA_SESS_KEY="aa_session_v1";
-var AA_ACTIVITY_KEY="aa_last_activity";
-var AA_IDLE_MS=15*60*1000;        // expira a sessão após 15 min sem interação (desktop)
-var aaSession=null;               // {access_token, refresh_token, expires_at(ms), email, user_id, role}
+var AA_SESS_MS=24*60*60*1000;     // a tela de bloqueio só volta 24 h depois do login (ou ao sair)
+var aaSession=null;               // {access_token, refresh_token, expires_at(ms), login_at(ms), email, user_id, role}
 var aaRefreshTimer=null;
 var aaAuthRequired=false;         // marcado quando o servidor exige login (RLS fechada)
 
-/* ── Expiração por inatividade (Fase 3.6) ── */
-function aaTouchActivity(){if(aaLoggedIn()){try{localStorage.setItem(AA_ACTIVITY_KEY,String(Date.now()));}catch(e){}}}
-function aaIdleExpired(){
-  if(!aaLoggedIn())return false;
-  var last=parseInt(localStorage.getItem(AA_ACTIVITY_KEY)||"0",10)||0;
-  return last>0&&(Date.now()-last)>AA_IDLE_MS;
+/* ── Prazo da sessão: 24 h contadas do login, com ou sem uso ── */
+function aaExpired(){return aaLoggedIn()&&Date.now()-aaSession.login_at>AA_SESS_MS;}
+function aaStartExpiryWatch(){
+  var busy=false;
+  async function check(){
+    if(busy||!aaExpired())return;
+    if((uiBusy()||agTyping())&&Date.now()-mqMexeu<3e5)return; // no meio de uma edição: espera terminar ou 5 min sem mexer
+    busy=true;
+    await aaDrain();aaClearSession();aaAuthRequired=true;aaShowLogin(true);toast("Passaram 24 horas do login. Entre novamente.","info");
+    busy=false;
+  }
+  setInterval(check,60000);
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)check();});
 }
-function aaStartIdleWatch(){
-  ["pointerdown","keydown","visibilitychange"].forEach(function(ev){
-    document.addEventListener(ev,function(){if(document.visibilityState!=="hidden")aaTouchActivity();},{passive:true});
-  });
-  aaTouchActivity();
-  setInterval(function(){
-    if(aaIdleExpired()){aaClearSession();try{localStorage.removeItem(AA_ACTIVITY_KEY);}catch(e){}toast("Sessão expirada por inatividade. Entre novamente.","info");aaAuthRequired=true;aaShowLogin(true);}
-  },60000);
+// Envia o que falta salvar e espera, por no máximo 4 s.
+async function aaDrain(){
+  flushPending();
+  for(var t0=Date.now();(Object.keys(flushTimers).length||Object.keys(flushBusy).length)&&Date.now()-t0<4000;)await new Promise(function(z){setTimeout(z,100);});
 }
 
 function aaToken(){return(aaSession&&aaSession.access_token)?aaSession.access_token:null;}
@@ -3830,7 +3829,7 @@ function aaLoggedIn(){return!!aaToken();}
 function aaIsAdmin(){return!!(aaSession&&aaSession.role==="admin");}
 
 function aaLoadSession(){
-  try{var raw=localStorage.getItem(AA_SESS_KEY);if(!raw)return;var s=JSON.parse(raw);if(s&&s.access_token){aaSession=s;aaScheduleRefresh();}}catch(e){}
+  try{var raw=localStorage.getItem(AA_SESS_KEY);if(!raw)return;var s=JSON.parse(raw);if(s&&s.access_token){if(!s.login_at){s.login_at=+localStorage.getItem("aa_last_activity")||Date.now();localStorage.setItem(AA_SESS_KEY,JSON.stringify(s));}aaSession=s;aaScheduleRefresh();}}catch(e){}
 }
 function aaSaveSession(s){aaSession=s;try{localStorage.setItem(AA_SESS_KEY,JSON.stringify(s));}catch(e){}if(localStorage.getItem("aa_bio_cred")){try{localStorage.setItem("aa_bio_sess",JSON.stringify(s));}catch(e){}}aaScheduleRefresh();aaPaintAuth();}
 function aaClearSession(){aaSession=null;try{localStorage.removeItem(AA_SESS_KEY);}catch(e){}clearTimeout(aaRefreshTimer);aaPaintAuth();}
@@ -3839,10 +3838,12 @@ function aaSessionFromAuth(j){
   var prevEmail=aaSession?aaSession.email:"";
   var prevId=aaSession?aaSession.user_id:"";
   var prevRole=aaSession?aaSession.role:"";
+  var prevLogin=aaSession?aaSession.login_at:0;
   return{
     access_token:j.access_token,
     refresh_token:j.refresh_token,
     expires_at:Date.now()+((j.expires_in||3600)*1000),
+    login_at:prevLogin||Date.now(), // renovar o token não recomeça o prazo
     email:(j.user&&j.user.email)||prevEmail||"",
     user_id:(j.user&&j.user.id)||prevId||"",
     role:prevRole||""
@@ -3863,17 +3864,26 @@ async function aaLogin(email,password){
   catch(e){throw new Error(aaAuthMsgPt("failed to fetch",0));}
   var j={};try{j=await r.json();}catch(e){}
   if(!r.ok)throw new Error(aaAuthMsgPt(j.error_description||j.msg||j.error||j.error_code,r.status));
-  aaSaveSession(aaSessionFromAuth(j));
+  var s=aaSessionFromAuth(j);s.login_at=Date.now();
+  aaSaveSession(s);
   await aaLoadRole();
   return true;
 }
 
-async function aaRefresh(){
+// Uma aba renova por vez e as outras aproveitam: usar um refresh_token que outra aba já trocou derruba a sessão das duas.
+var aaRefreshing=null;
+function aaRefresh(){return aaRefreshing=aaRefreshing||(navigator.locks?navigator.locks.request("aa_refresh",aaRefreshNow):aaRefreshNow()).finally(function(){aaRefreshing=null;});}
+async function aaRefreshNow(){
   if(!aaSession||!aaSession.refresh_token)return false;
+  var s=null;try{s=JSON.parse(localStorage.getItem(AA_SESS_KEY));}catch(e){}
+  if(s&&s.user_id===aaSession.user_id&&s.expires_at>aaSession.expires_at){
+    aaSession=s;
+    if(s.expires_at>Date.now()+60000){aaScheduleRefresh();return true;}
+  }
   var r=null;
   try{r=await fetch(SB_URL+"/auth/v1/token?grant_type=refresh_token",sbTimed({method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:aaSession.refresh_token})}));}catch(e){}
   // Sem rede ou servidor fora (ex.: notebook acordando antes do Wi-Fi): mantém a sessão e tenta de novo.
-  if(!r||r.status>=500){clearTimeout(aaRefreshTimer);aaRefreshTimer=setTimeout(aaRefresh,30000);return false;}
+  if(!r||r.status>=500||r.status===429){clearTimeout(aaRefreshTimer);aaRefreshTimer=setTimeout(aaRefresh,30000);return false;}
   if(!r.ok){aaClearSession();aaAuthRequired=true;aaShowLogin(true);return false;}
   aaSaveSession(aaSessionFromAuth(await r.json()));
   return true;
@@ -3901,8 +3911,7 @@ async function aaLoadRole(){
 }
 
 async function aaLogout(){
-  flushPending();
-  for(var t0=Date.now();(Object.keys(flushTimers).length||Object.keys(flushBusy).length)&&Date.now()-t0<4000;)await new Promise(function(z){setTimeout(z,100);});
+  await aaDrain();
   var tok=aaToken();
   try{if(tok)await fetch(SB_URL+"/auth/v1/logout",{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+tok}});}catch(e){}
   aaClearSession();try{localStorage.removeItem("aa_bio_sess");}catch(e){}
@@ -3911,7 +3920,7 @@ async function aaLogout(){
 }
 
 /* ── UI do login ── */
-function aaShowLogin(force){var el=document.getElementById("aa_login");if(!el)return;el.classList.add("on");try{document.body.classList.add("aa-login-open");document.documentElement.setAttribute("data-theme","dark");window.scrollTo(0,0);}catch(e){}var em=document.getElementById("aa_login_email");if(em)setTimeout(function(){em.focus();},50);}
+function aaShowLogin(force){var el=document.getElementById("aa_login");if(!el)return;try{mqFecha3d();}catch(e){}if(window.aaBioBtnPaint)aaBioBtnPaint();el.classList.add("on");try{document.body.classList.add("aa-login-open");document.documentElement.setAttribute("data-theme","dark");window.scrollTo(0,0);}catch(e){}var em=document.getElementById("aa_login_email");if(em)setTimeout(function(){em.focus();},50);}
 function aaLoginError(msg){var e=document.getElementById("aa_login_err");if(!e)return;if(msg){e.textContent=msg;e.classList.add("on");}else{e.textContent="";e.classList.remove("on");}}
 function aaPaintAuth(){
   // Item ADMIN do menu lateral (ex-lugar da CONFIG OM): só aparece para o administrador.
@@ -3946,13 +3955,9 @@ function aaPaintAuth(){
         if(!pendUid||aaSession.user_id===pendUid){try{await sbFlushFailedNow();}catch(e){}}
         else{sbPendSave();flushFailed={};} // a pendência do usuário anterior fica guardada para ele
         // Sessão válida: recarrega a página já autenticada (boot limpo com token).
-        // aaReloading impede que pagehide/visibilitychange re-armem a trava mobile
-        // (aa_mob_lock) durante ESTE reload — senão o boot limparia a sessão recém
-        // salva e voltaria pro login (loop de login no celular).
-        window.aaReloading=true;try{localStorage.removeItem("aa_mob_lock");}catch(e){}
         location.reload();
         // Só roda se a recarga foi cancelada no aviso do navegador (havia alteração não salva).
-        setTimeout(function(){window.aaReloading=false;btn.disabled=false;btn.textContent="Entrar";aaLoginError("Há alterações ainda sendo salvas. Aguarde alguns segundos e entre de novo.");},1500);
+        setTimeout(function(){btn.disabled=false;btn.textContent="Entrar";aaLoginError("Há alterações ainda sendo salvas. Aguarde alguns segundos e entre de novo.");},1500);
       }catch(e){
         aaLoginError(e.message||"Não foi possível entrar.");
         btn.disabled=false;btn.textContent="Entrar";
@@ -4216,11 +4221,13 @@ function schedFlushKey(k){
 var flushRetryTimers={},flushWarnAt=0,flushWarnAuth=false,flushHeld={}; // flushHeld: conflito já visto, à espera de a edição aberta fechar
 function sbFlushFailed(k,status){
   flushFailed[k]=(flushFailed[k]||0)+1;
-  if(status===401||(status===403&&!pendBack[k])){var lg=document.getElementById("aa_login");if(lg&&!lg.classList.contains("on")){aaAuthRequired=true;aaShowLogin(true);}}
-  var now=Date.now(),auth=status===401||status===403;
+  var renova=status===401&&aaLoggedIn()&&flushFailed[k]<4; // token vencido (computador dormiu): renova e tenta de novo; aaRefresh mostra o login se a sessão acabou
+  if(renova)aaRefresh();
+  else if(status===401||(status===403&&!pendBack[k])){var lg=document.getElementById("aa_login");if(lg&&!lg.classList.contains("on")){aaAuthRequired=true;aaShowLogin(true);}}
+  var now=Date.now(),auth=!renova&&(status===401||status===403);
   if(now-flushWarnAt>15000||auth&&!flushWarnAuth){
     flushWarnAt=now;flushWarnAuth=auth;
-    toast(status===401||status===403?"⚠ Sessão expirada ou sem permissão: a alteração não foi salva. Entre novamente; ela fica guardada nesta aba até lá."
+    toast(auth?"⚠ Sessão expirada ou sem permissão: a alteração não foi salva. Entre novamente; ela fica guardada nesta aba até lá."
       :flushHeld[k]?"⚠ Outra pessoa alterou esta seção. Sua última alteração ainda não foi salva: feche a edição aberta para conferir."
       :flushFailed[k]<4?"⚠ Não foi possível salvar no servidor. Tentando de novo…"
       :"⚠ Alteração ainda não salva no servidor. Verifique a conexão e não feche esta aba.","err");
@@ -4362,7 +4369,7 @@ window.addEventListener("beforeunload",function(e){
 document.addEventListener("visibilitychange",function(){
   if(document.hidden||new Date().toDateString()===TODAY.toDateString()||uiBusy()||!navigator.onLine)return;
   if(Object.keys(flushTimers).length||Object.keys(flushFailed).length)return;
-  window.aaReloading=true;location.reload();
+  location.reload();
 });
 
 async function svs(k,v){
@@ -8062,7 +8069,7 @@ function mqQuadro(){
 function mqRefiltrar(aba){if(mqRes[aba])delete mqRes[aba].painel;mqPedeQuadro();}
 /* Refaz o que está na tela. É chamada na troca de tela, no quadro do gancho, no relógio e no interruptor. */
 function mqAtualiza(){
-  if(!mqPronto)return;
+  if(!mqPronto||document.body.classList.contains("aa-login-open"))return;
   mqItemFerramentas();
   if(!mqLigado()){mqDesmonta();return;}
   mqQuadros++;mqEstilo();
@@ -8084,7 +8091,7 @@ function mqRelogio(){
   clearTimeout(mqTimer);if(!mqLigado())return;
   var agora=new Date(),prox=new Date(agora.getFullYear(),agora.getMonth(),agora.getDate()+1,0,0,2);
   if(agora.toDateString()!==TODAY.toDateString()){
-    if(!document.hidden&&!uiBusy()&&!agTyping()&&navigator.onLine&&!Object.keys(flushTimers).length&&!Object.keys(flushFailed).length&&Date.now()-mqMexeu>12e4){window.aaReloading=true;location.reload();return;}
+    if(!document.hidden&&!uiBusy()&&!agTyping()&&navigator.onLine&&!Object.keys(flushTimers).length&&!Object.keys(flushFailed).length&&Date.now()-mqMexeu>12e4){location.reload();return;}
     prox=new Date(+agora+6e4);
   }
   mqOrdem.forEach(function(a){((mqReg[a].relogio||{}).horas||[]).forEach(function(h){
@@ -8842,9 +8849,10 @@ var SPLASH_MIN_MS=450; // piso só para a animação de entrada não piscar; o r
     // Autenticação (Fase 3): restaura a sessão salva e renova o token se estiver perto de vencer,
     // ANTES da 1ª chamada ao Supabase — assim o health-check já usa o token válido.
     aaLoadSession();
-    if(aaIdleExpired()){aaClearSession();try{localStorage.removeItem(AA_ACTIVITY_KEY);}catch(e){}}
+    if(aaExpired())aaClearSession();
+    try{localStorage.removeItem("aa_last_activity");localStorage.removeItem("aa_mob_lock");}catch(e){} // chaves da trava antiga
     if(aaLoggedIn()&&aaSession.expires_at&&(aaSession.expires_at-Date.now())<60000)await aaRefresh();
-    aaPaintAuth();aaStartIdleWatch();
+    aaPaintAuth();aaStartExpiryWatch();
     splashStep(15,"Conectando ao servidor…");
     if(aaLoggedIn()&&BACKEND_OVERRIDE!=="local"){dcPre=sbLoadFetch();dcPre.then(function(r){dcPreOk=r.ok;},function(){});}
     await initBk();
@@ -19969,24 +19977,8 @@ syncTheme();
     localStorage.setItem("aa_bio_cred",btoa(s));
     if(typeof aaSession!=="undefined"&&aaSession)try{localStorage.setItem("aa_bio_sess",JSON.stringify(aaSession));}catch(e){}
   };
-  var wasLocked=false;
-  if(aaMob()&&localStorage.getItem("aa_mob_lock")==="1"){wasLocked=true;try{localStorage.removeItem("aa_session_v1");localStorage.removeItem("aa_mob_lock");}catch(e){}}
-  function aaBioBtnPaint(){var b=$("aa_bio_btn");if(b){if(aaBioOk()&&localStorage.getItem("aa_bio_cred")&&localStorage.getItem("aa_bio_sess"))b.classList.add("on");else b.classList.remove("on");}}
-  window.aaLockNow=function(){
-    try{localStorage.removeItem("aa_mob_lock");if(!localStorage.getItem("aa_bio_cred"))localStorage.removeItem("aa_bio_sess");}catch(e){}
-    if(typeof aaClearSession==="function")aaClearSession();
-    try{aaAuthRequired=true;}catch(e){}
-    aaBioBtnPaint();
-    if(typeof aaShowLogin==="function")aaShowLogin(true);
-  };
-  document.addEventListener("visibilitychange",function(){
-    if(!aaMob())return;
-    if(document.visibilityState==="hidden"){if(!window.aaReloading){try{localStorage.setItem("aa_mob_lock","1");}catch(e){}}}
-    else if(localStorage.getItem("aa_mob_lock")==="1"){aaLockNow();}
-  });
-  window.addEventListener("pagehide",function(){if(aaMob()&&!window.aaReloading){try{localStorage.setItem("aa_mob_lock","1");}catch(e){}}});
+  window.aaBioBtnPaint=function(){var b=$("aa_bio_btn");if(b){if(aaBioOk()&&localStorage.getItem("aa_bio_cred")&&localStorage.getItem("aa_bio_sess"))b.classList.add("on");else b.classList.remove("on");}};
   document.addEventListener("DOMContentLoaded",function(){
-    if(wasLocked)setTimeout(function(){aaBioBtnPaint();if(typeof aaShowLogin==="function")aaShowLogin(true);},600);
     var eye=$("aa_pw_eye"),pw=$("aa_login_pw");
     if(eye&&pw){
       // Só permite revelar a senha que a pessoa digita agora — nunca uma senha salva/autopreenchida pelo navegador.
@@ -20012,8 +20004,8 @@ syncTheme();
           var id=Uint8Array.from(atob(localStorage.getItem("aa_bio_cred")),function(c){return c.charCodeAt(0);});
           var ch=new Uint8Array(32);crypto.getRandomValues(ch);
           await navigator.credentials.get({publicKey:{challenge:ch,allowCredentials:[{type:"public-key",id:id}],userVerification:"required",timeout:60000}});
-          localStorage.setItem("aa_session_v1",localStorage.getItem("aa_bio_sess"));
-          window.aaReloading=true;try{localStorage.removeItem("aa_mob_lock");}catch(e){}
+          var s=JSON.parse(localStorage.getItem("aa_bio_sess"));s.login_at=Date.now(); // entrar pela biometria também é login
+          localStorage.setItem("aa_session_v1",JSON.stringify(s));
           location.reload();
         }catch(e){if(typeof aaLoginError==="function")aaLoginError("Biometria não reconhecida. Use e-mail e senha.");}
       });
