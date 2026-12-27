@@ -7885,7 +7885,7 @@ document.getElementById("feriadosbtn").onclick=function(){mDrop.classList.remove
    Aqui não entram placa, nome de prédio ou sala, medida nem coordenada: isso é do pacote privado, que baixa do
    Supabase depois do login (mqTrazer) e só com um painel aberto à vista.
    ═══════════════════════════════════════════════════════════ */
-var MQ_VERSAO="C3",MQ_MANIFESTO="41ab6aaedfa24e267f5bede65f46325cfea669a7526ec1b0ff943b08ecea361b"; // pasta do pacote no balde "maquete" e o selo (sha256) do manifesto dela
+var MQ_VERSAO="C4",MQ_MANIFESTO="56e353373dca3155acb004b2c5a7ea76dee02ea51fb89ba63a576089230710c2"; // pasta do pacote no balde "maquete" e o selo (sha256) do manifesto dela
 var MQ_PADRAO_LIGADO=false; // vira true quando a Garagem 3D for aprovada
 var MQ_PO_ESTAVEL="bom";    // restrição (PO) dentro do prazo conta como em dia, com a sigla à vista
 var MQ_PREF_KEY="aa_mq_v1",MQ_CFG_KEY="aa_mq_cfg_v1"; // do aparelho (localStorage direto) | comum a todos (svs)
@@ -8471,6 +8471,7 @@ function mqBarra3d(){
   var no=mqV.no,m=mqV.m,p=mqP[mqV.aba];if(!no||!p)return;
   var a="",z="",e=m&&m.pronta()?m.estado():null,cheia=p.sec.classList.contains("cheia");
   if(e){
+    if(e.lugar==="cais"&&!m.cena("cais").mqAviso)mqPresenca(); // o cais montou depois das lanchas
     var ct={},ln=MQ_LUGARES.find(function(l){return l[0]===e.lugar;})[1],id=e.destino,nm=id&&id!==e.lugar?(mqCurto(id)||m.nome(id)||""):"";
     Object.keys(p.itens||{}).forEach(function(k){var x=p.itens[k];if(x.grupo!=="lvad")ct[x.grupo]=(ct[x.grupo]||0)+1;});
     var alvo=e.indo?e.indo.lugar:e.lugar,so=mqAreas(mqV.aba).filter(function(l,i){return!i||ct[l]||l===e.lugar;}); // só as áreas desta tela, e só as que têm objeto nela
@@ -8491,7 +8492,7 @@ function mqEtiquetas(){
   var no=mqV.no,m=mqV.m,p=mqP[mqV.aba];if(!no||!p)return;
   var e=m&&m.pronta()?m.estado():null,sel=p.sel&&p.sel.split("/")[0],s=mqV.sobre,l=no.querySelectorAll(".tg:not(.vz)");
   [sel?{id:sel}:null,s&&s.id!==sel?s:null].forEach(function(a,i){
-    var el=l[i],t=a&&e&&e.troca==="parado"?m.tela(a.id):null;
+    var el=l[i],c=e&&e.lugar==="cais"?m.cena("cais"):null,t=a&&e&&e.troca==="parado"&&!(c&&(c.mqFora||[]).indexOf(a.id)>=0)?m.tela(a.id):null; // berço vago tem a etiqueta dele
     if(!t||t.fora||t.atras){el.hidden=true;return;}
     var x=p.itens&&p.itens[a.id],h=(x?mqIco(x.a.nivel):"")+"<span>"+esc(x?x.nome:mqCurto(a.id)||a.nome||m.nome(a.id)||"")+"</span>"+(x&&x.sigla?'<em class="sg '+esc(x.sigla)+'">'+esc(x.sigla)+"</em>":"");
     if(el._h!==h){el._h=h;el.innerHTML=h;}
@@ -8499,9 +8500,23 @@ function mqEtiquetas(){
   });
   mqVagasVazias(e);
 }
+/* Cais: navio em comissão sai do berço e o de regresso a confirmar fica translúcido, em toda aba que mostra o cais. */
+function mqPresenca(){
+  var m=mqV.m,c=m&&m.pronta()?m.cena("cais"):null,d={};if(!c||!c.presenca)return;
+  c.mqFora=[];c.mqAviso=[];
+  c.meios().forEach(function(id){
+    var s=mqSinc(id);if(!s.ausente)return;
+    d[id]=s.ausente===true?"fora":"incerto";if(s.ausente===true)c.mqFora.push(id);
+    c.mqAviso.push({id:id,vista:c.berco(id),texto:s.etiqueta[0]||(s.ausente===true?"Em comissão":"Regresso a confirmar")});
+  });
+  if(!c.presenca(d))return;
+  var de=m.lugar()==="cais"?m.estado().destino:"";if(c.mqFora.indexOf(de)>=0)m.irPara("cais",c.berco(de)); // estava olhando para o que saiu
+  mqEtiquetas();
+}
 /* Garagens: a cena segue os lançamentos. Viatura em uso sai da vaga e a impossibilitada fica avermelhada; modelo sem
    viatura ligada fica como está. Vem depois de cada pintura do painel e só mexe na cena quando o resultado muda. */
 function mqFrota(ja){
+  mqPresenca();
   var m=mqV.m,p=mqP[mqV.aba],c=m&&m.pronta()&&m.lugar()==="garagem"?m.cena("garagem"):null;if(!c||!p||!p.itens)return;
   if(!c.mqVagas)c.mqVagas=c.frota.lista().filter(function(v){return v.vaga;}).map(function(v){ // todas presentes: a primeira vez é logo depois de montar
     var x=c.frota.caixa(v.id);return{vaga:v.vaga,id:v.id,vista:v.bloco==="08"?"garagem-2":"garagem-1",p:x?[(x.min[0]+x.max[0])/2,1.2,(x.min[2]+x.max[2])/2]:null};});
@@ -8520,12 +8535,24 @@ function mqFrota(ja){
   c.motor.realce({viaturas:im});mqEtiquetas();
 }
 function mqVagasVazias(e){
+  if(e&&e.lugar==="cais")return mqBercos(e);
   var no=mqV.no,m=mqV.m,p=mqP[mqV.aba],c=e&&e.lugar==="garagem"&&e.troca==="parado"&&e.destino!=="garagem"?m.cena("garagem"):null,l=no.querySelectorAll(".tg.vz"),n=0;
   ((c&&c.mqFora)||[]).forEach(function(v){
     var x=p.itens[v.id],t=x&&v.p&&v.vista===e.destino?c.motor.tela(v.p):null,g=c.motor.livre();if(!t||t.atras||t.x<0||t.y<0||t.x>g.L||t.y>g.A)return;
     var el=l[n++];if(!el){el=document.createElement("div");el.className="tg vz";no.querySelector(".et").appendChild(el);}
     var h="<span>"+esc(x.nome)+"<br>"+esc((x.a.etiqueta.linhas||[])[x.a.lvad?1:0]||"Em uso")+"</span>";if(el._h!==h){el._h=h;el.innerHTML=h;}
     el.hidden=false;el.style.transform="translate("+Math.round(t.x)+"px,"+Math.round(t.y)+"px) translate(-50%,-50%)";
+  });
+  for(;n<l.length;n++)l[n].hidden=true;
+}
+function mqBercos(e){
+  var no=mqV.no,m=mqV.m,c=m.cena("cais"),l=no.querySelectorAll(".tg.vz"),n=0;
+  (e.troca==="parado"&&!e.emMovimento&&c.mqAviso||[]).forEach(function(v){
+    var longe=e.destino==="cais";if(!longe&&v.vista!==e.destino)return;
+    var t=c.tela(v.id),fora=c.mqFora.indexOf(v.id)>=0,vt=/volta [^·]*$/.exec(v.texto);if(!t||t.fora||t.atras)return;
+    var el=l[n++];if(!el){el=document.createElement("div");el.className="tg vz";no.querySelector(".et").appendChild(el);}
+    var h="<span>"+(fora?"":"? ")+esc(mqCurto(v.id)||"")+"<br>"+esc(!longe?v.texto:fora?"em comissão"+(vt?", "+vt[0]:""):"regresso a confirmar")+"</span>";if(el._h!==h){el._h=h;el.innerHTML=h;}
+    el.hidden=false;el.style.transform="translate("+Math.round(t.x)+"px,"+Math.round(t.y)+"px) translate(-50%,"+(!longe?"-50%":v.vista==="cais-interno"?"-150%":"45%")+")"; // de longe, ao lado do berço, sem cobrir os vizinhos
   });
   for(;n<l.length;n++)l[n].hidden=true;
 }
@@ -8548,6 +8575,7 @@ function mqVoa(cod){
   if(mqV.estado==="falhou"||mqAreas(mqV.aba).indexOf(l)<0)return;
   if(id.indexOf("me-")!==0&&!(mqV.m&&mqV.m.tem(l,id)))return; // prédio e viatura sem modelo não têm para onde ir
   var vz=mqV.m&&l==="garagem"&&((mqV.m.cena("garagem")||{}).mqFora||[]).find(function(v){return v.id===id;});if(vz)id=vz.vista; // fora: mostra a vaga vazia
+  var cb=mqV.m&&l==="cais"&&mqV.m.cena("cais");if(cb&&(cb.mqFora||[]).indexOf(id)>=0)id=cb.berco(id);
   if(mqV.estado==="pronta"&&mqV.m.pronta())mqV.m.irPara(l,id);else mqV.pedido={lugar:l,id:id};
 }
 function mqCheia(sim){
