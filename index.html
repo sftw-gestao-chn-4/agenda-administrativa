@@ -8403,7 +8403,7 @@ function mqTrava(ce){
     var m=mqV.m,s=m&&m.pronta()?m.estado():null,duplo=antes&&e.timeStamp-antes.t<350&&!andou(e,antes);
     de=null;
     if(e.button||e.shiftKey||duplo||!s||s.emMovimento||s.troca!=="parado"){para(e);if(e.target.tagName==="CANVAS")e.target.focus({preventScroll:true});return;}
-    de=antes={x:e.clientX,y:e.clientY,t:e.timeStamp};
+    de=antes={x:e.clientX,y:e.clientY,t:e.timeStamp};mqV.saiu=s.destino;
   },true);
   ce.addEventListener("pointermove",function(e){if(e.buttons)para(e);},true);
   ce.addEventListener("pointerup",function(e){
@@ -8532,6 +8532,8 @@ function mqVagasVazias(e){
 function mqToque(a){
   var p=mqP[mqV.aba];if(!a||!p)return;
   if(a.tipo==="viatura"){ // a câmera já vai sozinha
+    var c=mqV.m.cena("garagem"),vg=c&&mqV.saiu==="garagem"&&(c.mqVagas||[]).find(function(v){return v.id===a.id;});
+    if(vg){mqV.m.irPara("garagem",vg.vista);return;} // da vista das duas, primeiro a garagem de frente
     if(p.itens[a.id])mqSeleciona(mqV.aba,a.id);
     else{mqSeleciona(mqV.aba,null);toast("Este modelo ainda não tem viatura ligada. Escolha em Garagem › ficha da viatura › Cadastro.","info");}
     return;
