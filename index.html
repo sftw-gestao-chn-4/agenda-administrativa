@@ -7840,7 +7840,7 @@ document.getElementById("feriadosbtn").onclick=function(){mDrop.classList.remove
    Aqui não entram placa, nome de prédio ou sala, medida nem coordenada: isso é do pacote privado, que baixa do
    Supabase depois do login (mqTrazer) e só com um painel aberto à vista.
    ═══════════════════════════════════════════════════════════ */
-var MQ_VERSAO="C1",MQ_MANIFESTO="93fe9a10feeba71eef527226b1996223b3a6e51172bf4ebeb85eca23b5a913e3"; // pasta do pacote no balde "maquete" e o selo (sha256) do manifesto dela
+var MQ_VERSAO="C2",MQ_MANIFESTO="fb6e664b80d30c4a5b0e35e657be8f52739510b0629d704e7a1ea6c9b57e861b"; // pasta do pacote no balde "maquete" e o selo (sha256) do manifesto dela
 var MQ_PADRAO_LIGADO=false; // vira true quando a Garagem 3D for aprovada
 var MQ_PO_ESTAVEL="bom";    // restrição (PO) dentro do prazo conta como em dia, com a sigla à vista
 var MQ_PREF_KEY="aa_mq_v1",MQ_CFG_KEY="aa_mq_cfg_v1"; // do aparelho (localStorage direto) | comum a todos (svs)
@@ -7849,10 +7849,11 @@ var MQ_PIOR=["perigo","alerta","atencao","sem-dado","bom","neutro"];
 var MQ_NIVEL={perigo:["✕","Parado ou inoperante"],alerta:["!","Vencido ou pede ação"],atencao:["◷","Prazo perto"],"sem-dado":["?","Sem dado"],bom:["✓","Em dia"],neutro:["–","Fora de avaliação"]};
 // [código, nome curto, pedaço do nome já sem acento, espaço, ponto e maiúscula, lugar]
 var MQ_MEIOS=[["me-nsampaio","G. Sampaio","sampaio","cais"],["me-castelo","Castelo","castelo","cais"],["me-tocantins","Tocantins","tocantins","cais"],["me-xingu","Xingu","xingu","cais"],
-  ["me-rigel","Rígel","rigel","quartel"],["me-guajara1","Guajará I","guajara","quartel"],["me-jari","Jarí","jari","quartel"],
+  ["me-rigel","Rígel","rigel","lanchas"],["me-guajara1","Guajará I","guajara","lanchas"],["me-jari","Jarí","jari","lanchas"],
   ["me-vega","Vega","vega","cais"],["me-denebola","Denébola","denebola","cais"],["me-regulus","Régulus","regulus","outro"],["me-boto","Boto","boto","outro"]];
 var MQ_COR={perigo:"var(--c-red)",alerta:"color-mix(in srgb,var(--c-red) 50%,var(--c-amber))",atencao:"var(--c-amber)",bom:"var(--c-teal)",neutro:"var(--c-blue)","sem-dado":"var(--border2)"};
-var MQ_LUGARES=[["cais","Cais da BNVC"],["quartel","CHN-4"],["outro","Sem modelo na maquete"]];
+// Áreas da maquete: cada uma é um arquivo do pacote e cada tela só abre as que registrou em "areas". [código, nome, na frase "Preparando …"]
+var MQ_LUGARES=[["cais","Cais da BNVC","o cais"],["lanchas","Lanchas","as lanchas"],["garagem","Garagens 1 e 2","as garagens"],["quartel","CHN-4","o CHN-4"],["outro","Sem modelo na maquete"]];
 
 /* ── Nome de navio → código. Sem acento, espaço, ponto nem maiúscula. Texto com dois navios não é nome de um: null. ── */
 function mqMeio(nome){
@@ -7861,7 +7862,8 @@ function mqMeio(nome){
   return a.length===1?a[0][0]:null;
 }
 function mqCurto(id){var m=MQ_MEIOS.find(function(x){return x[0]===id;});return m?m[1]:id==="om-chn4"?"CHN-4":null;}
-function mqLugar(id){var m=MQ_MEIOS.find(function(x){return x[0]===id;});return m?m[3]:"quartel";}
+function mqLugar(id){var m=MQ_MEIOS.find(function(x){return x[0]===id;});return m?m[3]:/^vtr?[-:]/.test(id)?"garagem":"quartel";}
+function mqAreas(aba){return(mqReg[aba]||{}).areas||["cais"];}
 function mqNome(){return null;} // nomes de prédio e sala só existem no pacote privado
 /* LVAD: uma regra só, a do CONDEF. true, false ou null (navio sem linha na tabela). */
 function mqLvad(d,me){
@@ -8149,6 +8151,7 @@ function mqItens(aba,res){
 }
 function mqPintaPainel(aba){
   var r=mqReg[aba],p=mqP[aba],tela=document.getElementById(MQ_TELAS[r.view]),t=mqTempo();if(!tela)return;
+  if(mqV.estado==="falhou"&&mqV.area!==mqAreas(aba)[0])mqV.estado=""; // a área de outra tela falhou, não a desta
   if(!p){
     var ant=Array.from(tela.children).find(function(e){return e.classList.contains("dt-section-head");});if(!ant)return;
     p=mqP[aba]={sec:document.createElement("section"),sel:null};
@@ -8171,7 +8174,7 @@ function mqPintaPainel(aba){
     '<button type="button" class="b" data-op="menu" aria-expanded="'+!!p.menu+'" title="Opções da maquete" aria-label="Opções da maquete">⚙</button>'+
     '<button type="button" class="b" data-op="recolhe" aria-expanded="'+!fechado+'">'+(fechado?"Abrir":"Recolher")+'</button></div>';
   if(p.menu)h+=mqMenu();
-  Object.keys(mqErros).forEach(function(a){h+='<div class="av er" role="status">Camada com erro: '+esc(mqReg[a].rotulo||a)+'</div>';});
+  Object.keys(mqErros).filter(function(a){return a===aba||mqReg[a].presenca&&mqAreas(aba)[0]==="cais"||(mqReg[a].dono||[]).indexOf("me-")>=0&&mqAreas(aba)[0]==="cais";}).forEach(function(a){h+='<div class="av er" role="status">Camada com erro: '+esc(mqReg[a].rotulo||a)+'</div>';});
   if(!fechado){
     if(dcFailed)h+='<div class="av er">Sem sincronização: dados deste aparelho.</div>';
     if(mqCfg().semCamada.indexOf(aba)>=0)h+='<div class="av">Esta camada está desligada pelo administrador.</div>';
@@ -8186,7 +8189,7 @@ function mqPintaPainel(aba){
     h+='<div class="co'+(fi?" fi":"")+'"><div class="gs">';
     MQ_LUGARES.forEach(function(l){
       var g=its.filter(function(x){return x.grupo===l[0];});
-      if(l[0]!=="quartel"||r.dono&&r.dono.indexOf("me-")<0)g.sort(function(x,y){return(r.ordem?r.ordem(x.a)-r.ordem(y.a):0)||mqOrd(x)-mqOrd(y);});
+      if(l[0]!=="lanchas")g.sort(function(x,y){return(r.ordem?r.ordem(x.a)-r.ordem(y.a):0)||mqOrd(x)-mqOrd(y);});
       if(g.length)h+='<div class="g"><h4>'+esc(l[1])+'</h4><div class="l">'+g.map(function(x){return mqBotao(x,p,leg);}).join("")+'</div></div>';
     });
     var sl=its.filter(function(x){return x.grupo==="sem";}).concat(((res&&res.semLugar)||[]).filter(function(s){return!s.ficha;}));
@@ -8286,7 +8289,7 @@ function mqPisca(el){
   el.scrollIntoView({block:"center"});el.classList.add("hj-flash");setTimeout(function(){el.classList.remove("hj-flash");},2200);return true;
 }
 
-/* ── Pacote privado: manifesto, núcleo, cais e CHN-4. Cada arquivo é conferido pelo selo antes de abrir e fica
+/* ── Pacote privado: manifesto, núcleo e um arquivo por área (cais, lanchas, garagem). Só baixa o da área aberta. Cada arquivo é conferido pelo selo antes de abrir e fica
    guardado no aparelho (Cache Storage "mq-<versão>") até sair do sistema ou limpar no menu do painel. ── */
 var mqPac={};
 function mqFalha(motivo,msg){return Object.assign(new Error(msg||motivo),{mq:motivo});}
@@ -8307,18 +8310,19 @@ async function mqArquivo(nome,selo){
   if(c&&aaToken())try{await c.put(url,new Response(b));}catch(e){}
   return b;
 }
-/* Núcleo e cais voltam como endereço de módulo; a planta, como objeto. */
+/* Cada parte volta como endereço de módulo. */
 function mqTrazer(k){
   return mqPac[k]||(mqPac[k]=(async function(){
     if(k==="manifesto")return JSON.parse(new TextDecoder().decode(await mqArquivo("manifesto.json",MQ_MANIFESTO)));
-    var a=(await mqTrazer("manifesto")).arquivos[k],b=await mqArquivo(a.arquivo,a.sha256);
+    var a=(await mqTrazer("manifesto")).arquivos[k],b;if(!a)throw mqFalha("Esta área ainda não está no pacote.",k);
+    b=await mqArquivo(a.arquivo,a.sha256);
     b=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
-    return a.tipo==="application/json"?JSON.parse(new TextDecoder().decode(b)):URL.createObjectURL(new Blob([b],{type:a.tipo}));
+    return URL.createObjectURL(new Blob([b],{type:a.tipo}));
   })().catch(function(e){delete mqPac[k];throw e;}));
 }
 
 /* ── Vista 3D: uma só, movida para o painel da tela em uso ── */
-var mqV={no:null,m:null,estado:"",motivo:"",aba:"",pedido:null,vista:false,sobre:null,aviso:"",medida:"",olho:null};
+var mqV={no:null,m:null,estado:"",motivo:"",aba:"",area:"",pedido:null,vista:false,sobre:null,aviso:"",medida:"",olho:null};
 function mqLento(){return matchMedia("(prefers-reduced-motion: reduce)").matches||document.documentElement.classList.contains("fx-off");}
 function mqPoePalco(aba,p,fechado){
   p.pl.hidden=fechado||mqV.estado==="falhou";
@@ -8326,8 +8330,7 @@ function mqPoePalco(aba,p,fechado){
   if(!mqV.no)mqFazPalco();
   if(mqV.no.parentNode!==p.pl){
     mqCheia(false);p.pl.insertBefore(mqV.no,p.pl.firstChild);mqV.aba=aba;mqV.sobre=null;
-    var c=mqReg[aba].cena||"cais";
-    if(mqV.m&&!mqV.pedido&&mqV.m.lugar()!==c)mqV.m.irPara(c);
+    if(mqV.m)mqEntra();
   }
   mqBarra3d();if(mqV.vista)mqAbre3d();
 }
@@ -8344,32 +8347,43 @@ function mqFazPalco(){
 }
 async function mqAbre3d(){
   if(mqV.estado)return;
-  mqV.estado="abrindo";mqV.motivo="";mqDiz("Carregando a maquete…");var m=null,no=mqV.no;
+  mqV.estado="abrindo";mqV.motivo="";mqV.area=mqAreas(mqV.aba)[0];mqDiz("Carregando a maquete…");var m,no=mqV.no;
   try{
     if(!window.WebGL2RenderingContext||!window.DecompressionStream||!window.caches)throw mqFalha("Este navegador não abre a vista 3D.");
     mqLimpaPacote("mq-"+MQ_VERSAO);
     var eu=await mqTrazer("nucleo"),N=await import(eu);
     if(mqV.no!==no)return;
     if(N.VERSAO!==MQ_VERSAO)throw mqFalha("O pacote baixado é de outra versão. Recarregue a página.");
-    var f=mqPref(),pd=mqV.pedido||{lugar:mqReg[mqV.aba].cena||"cais"};mqV.pedido=null;
+    var f=mqPref();
     m=mqV.m=N.criarMaquete({eu:eu,palco:no.querySelector(".ce"),trazer:mqTrazer,roda:mqRoda,
       preferencias:{qualidade:f.qualidade,agua:f.agua,movimentoReduzido:mqLento},
       eventos:{aoMudar:mqBarra3d,aoPassar:function(a){mqV.sobre=a;mqEtiquetas();},aoTocar:mqToque,aoPintar:mqEtiquetas,aoAviso:mqAviso3d}});
-    if(!await m.abrir(pd.lugar,pd.id)||mqV.m!==m)return;
-    mqV.estado="pronta";mqDiz("");m.visivel(mqV.vista);
-    if(mqV.pedido){pd=mqV.pedido;mqV.pedido=null;m.irPara(pd.lugar,pd.id);}
-  }catch(e){
-    if(mqV.no!==no)return;
-    console.warn("maquete: vista 3D",e);
-    if(m){try{m.destruir();}catch(x){}}
-    mqV.m=null;mqV.estado="falhou";mqV.motivo=e&&e.mq||"A vista 3D não abriu neste aparelho.";
-  }
+    await mqEntra();
+  }catch(e){if(mqV.no===no)mqFalhou(e);}
+}
+/* Põe no palco a área da tela em uso e fecha as outras: o que não está em mqAreas não baixa, não monta e não se alcança. */
+async function mqEntra(){
+  var m=mqV.m,so=mqAreas(mqV.aba),p=mqP[mqV.aba],pd=mqV.pedido,sel=p&&p.sel&&p.sel.split("/")[0];
+  if(m.lugar()===so[0]&&m.areas().join()===so.join())return;
+  if(!pd&&sel)pd={lugar:mqLugar(sel),id:sel};
+  if(!pd||so.indexOf(pd.lugar)<0)pd={lugar:so[0]};
+  mqV.pedido=null;mqV.area=so[0];mqDiz("Carregando a maquete…");
+  try{if(!await m.abrir(pd.lugar,pd.id,{so:so})||mqV.m!==m)return;}
+  catch(e){if(mqV.m===m&&so.join()===mqAreas(mqV.aba).join())mqFalhou(e);return;}
+  mqV.estado="pronta";mqDiz("");m.visivel(mqV.vista);
+  if(mqV.pedido){pd=mqV.pedido;mqV.pedido=null;m.irPara(pd.lugar,pd.id);}
+  mqAtualiza();
+}
+function mqFalhou(e){
+  console.warn("maquete: vista 3D",e);
+  if(mqV.m){try{mqV.m.destruir();}catch(x){}}
+  mqV.m=null;mqV.estado="falhou";mqV.motivo=e&&e.mq||"A vista 3D não abriu neste aparelho.";
   mqAtualiza();
 }
 function mqFecha3d(){
   if(mqV.m)try{mqV.m.destruir();}catch(e){console.warn(e);}
   if(mqV.olho)mqV.olho.disconnect();if(mqV.no)mqV.no.remove();
-  mqV={no:null,m:null,estado:"",motivo:"",aba:"",pedido:null,vista:false,sobre:null,aviso:"",medida:"",olho:null};
+  mqV={no:null,m:null,estado:"",motivo:"",aba:"",area:"",pedido:null,vista:false,sobre:null,aviso:"",medida:"",olho:null};
 }
 /* A roda só aproxima com a maquete ativa (clicada), em tela cheia, ou com ⌘ ou Ctrl (a pinça do trackpad chega assim). */
 var mqDica=0;
@@ -8387,9 +8401,9 @@ function mqDiz(t,baixo,ms){
 }
 function mqAviso3d(a){
   if(!a)return mqDiz("");
-  var n=a.lugar==="quartel"?"o CHN-4":"o cais";
-  if(a.tipo==="indisponivel")mqDiz(a.lugar==="quartel"?"Maquete do CHN-4 indisponível agora.":"Maquete do cais indisponível agora.",true,5000);
-  else mqDiz(a.tipo==="refazendo"?"Refazendo a imagem…":"Preparando "+n+"…",true);
+  var l=MQ_LUGARES.find(function(x){return x[0]===a.lugar;})||["","a maquete","a maquete"];
+  if(a.tipo==="indisponivel")mqDiz(l[1]+": maquete indisponível agora.",true,5000);
+  else mqDiz(a.tipo==="refazendo"?"Refazendo a imagem…":"Preparando "+l[2]+"…",true);
 }
 /* Caminho, lugares e vistas. Nome de prédio e de vista vem do pacote. */
 function mqBarra3d(){
@@ -8398,10 +8412,10 @@ function mqBarra3d(){
   if(e){
     var ct={},ln=MQ_LUGARES.find(function(l){return l[0]===e.lugar;})[1],id=e.destino,nm=id&&id!==e.lugar?(mqCurto(id)||m.nome(id)||""):"";
     Object.keys(p.itens||{}).forEach(function(k){var x=p.itens[k];if(x.grupo!=="lvad")ct[x.grupo]=(ct[x.grupo]||0)+1;});
-    var alvo=e.indo?e.indo.lugar:e.lugar;
+    var alvo=e.indo?e.indo.lugar:e.lugar,so=mqAreas(mqV.aba).filter(function(l,i){return!i||ct[l]||l===e.lugar;}); // só as áreas desta tela, e só as que têm objeto nela
     a='<button type="button" data-op="volta" title="Voltar" aria-label="Voltar"'+(e.podeVoltar?"":" disabled")+'>←</button><span class="mi">'+esc(ln+(nm?" › "+nm:""))+'</span><span class="sp"></span>'+
-      (ct.cais&&ct.quartel||e.lugar!==(mqReg[mqV.aba].cena||"cais")?MQ_LUGARES.slice(0,2).map(function(l){return'<button type="button" data-op="lugar" data-lu="'+l[0]+'" aria-pressed="'+(alvo===l[0])+'">'+esc(l[1])+(ct[l[0]]?" · "+ct[l[0]]:"")+'</button>';}).join(""):"");
-    z=m.vistas().map(function(v){return'<button type="button" data-op="vista" data-lu="'+esc(v.id)+'" aria-pressed="'+(e.destino===v.id&&!e.indo)+'">'+esc(v.nome)+'</button>';}).join("")+
+      (so.length>1?so.map(function(l){return'<button type="button" data-op="lugar" data-lu="'+l+'" aria-pressed="'+(alvo===l)+'">'+esc(MQ_LUGARES.find(function(x){return x[0]===l;})[1])+(ct[l]?" · "+ct[l]:"")+'</button>';}).join(""):"");
+    z=m.vistas().map(function(v){return'<button type="button" data-op="vista" data-lu="'+esc(v.id)+'" aria-pressed="'+(e.destino===v.id&&!e.indo)+'">'+esc(v.nome||mqCurto(v.id)||v.id)+'</button>';}).join("")+
       '<span class="sp"></span><button type="button" data-op="cheia">'+(cheia?"Sair da tela cheia":"Tela cheia")+'</button>';
   }
   [[".a",a],[".z",z]].forEach(function(x){
@@ -8431,9 +8445,9 @@ function mqToque(a){
 /* Leva a câmera ao objeto. Se a vista ainda não abriu, ela já abre nele. */
 function mqVoa(cod){
   var id=String(cod).split("/")[0],l=mqLugar(id);
-  if(l==="outro"||mqV.estado==="falhou")return;
+  if(mqV.estado==="falhou"||mqAreas(mqV.aba).indexOf(l)<0)return;
   if(id.indexOf("me-")!==0&&!(mqV.m&&mqV.m.tem(l,id)))return; // viatura e prédio só depois de ligados ao modelo
-  if(mqV.estado==="pronta")mqV.m.irPara(l,id);else mqV.pedido={lugar:l,id:id};
+  if(mqV.estado==="pronta"&&mqV.m.pronta())mqV.m.irPara(l,id);else mqV.pedido={lugar:l,id:id};
 }
 function mqCheia(sim){
   var p=mqP[mqV.aba];if(!p||p.sec.classList.contains("cheia")===!!sim)return;
@@ -8481,8 +8495,8 @@ async function mqMede(){
   function ms(v){return v.toFixed(1).replace(".",",");}
   try{
     var r=await m.medirVelocidade();if(mqV.m!==m)return;mqV.ultima=r;
-    mqV.medida=esc((r.lugar==="cais"?"Cais":"CHN-4")+", "+r.L+" × "+r.A+", resolução "+Math.round(r.escala*100)+"%")+r.vistas.map(function(v){
-      return"<br>"+esc(((m.vistas().find(function(x){return x.id===v.vista;})||{}).nome||v.vista)+": meio "+ms(v.meio)+" ms, piores 5% "+ms(v.p95)+" ms, pior quadro "+ms(v.pior)+" ms");}).join("");
+    mqV.medida=esc(MQ_LUGARES.find(function(l){return l[0]===r.lugar;})[1]+", "+r.L+" × "+r.A+", resolução "+Math.round(r.escala*100)+"%")+r.vistas.map(function(v){
+      return"<br>"+esc(((m.vistas().find(function(x){return x.id===v.vista;})||{}).nome||mqCurto(v.vista)||v.vista)+": meio "+ms(v.meio)+" ms, piores 5% "+ms(v.p95)+" ms, pior quadro "+ms(v.pior)+" ms");}).join("");
   }catch(e){console.warn(e);mqV.medida="A medição parou antes do fim.";}
   mqAtualiza();
 }
@@ -9795,7 +9809,7 @@ var SPLASH_MIN_MS=450; // piso só para a animação de entrada não piscar; o r
     if(aaNav.temPeriodos(n))acoes.push({rotulo:"Editar períodos lançados",fn:function(){aaNav.abrirPeriodos(n.id);}});
     return{titulo:n.nome,sub:n.indicativo||"",sigla:a.sigla,linhas:ls,acoes:acoes};
   }
-  mqRegistrar({aba:"condef",view:"navios",rotulo:"Condição",dono:["me-"],cena:"cais",tempo:true,vazio:"Sem linha no CONDEF",
+  mqRegistrar({aba:"condef",view:"navios",rotulo:"Condição",dono:["me-"],areas:["cais","lanchas"],tempo:true,vazio:"Sem linha no CONDEF",
     chaves:["aa_navios_ships_v1","aa_navios_micondef_v1","aa_ppss_v1"],
     camada:function(d,t){return mqCondef.camada(d,t.hoje,mqMeio);},
     aoTocar:navMqFicha,
@@ -10644,7 +10658,7 @@ function cmsContar(alvos){
   Object.keys(alvos).forEach(function(id){var a=alvos[id],e=a.extra.estado;k[e==="sem-dado"?"semDado":e]++;if(a.extra.motivos.some(function(m){return m.r===2||m.r===6;}))k.saem7++;});
   return k;
 }
-mqRegistrar({aba:"comissoes",rotulo:"Comissão",cena:"cais",presenca:true, // sem view: não tem painel, só alimenta os outros
+mqRegistrar({aba:"comissoes",rotulo:"Comissão",presenca:true, // sem view: não tem painel, só alimenta os outros
   chaves:function(t){var k="aa_navios_comissoes_v1";return[k,arqKey(k,+t.hoje.slice(0,4)-1),"aa_navios_ships_v1"];},
   camada:function(d,t){
     var m=cmsMeios(d,mqMeio),o=cmsCamada(d,t,{meioDe:mqMeio,cods:m.cods,nomes:m.nomes,saidaImIo:mqCfg().alertas.saidaImIo});
@@ -12334,7 +12348,7 @@ window.aaMq.regras.comissoes={prep:cmsPrep,camada:cmsCamada,meios:cmsMeios,conta
       {rotulo:"Lançar abastecimento",fn:abre(function(){clgOpenQuandoStep(r.meio,"odm","abast");})},
       venc?{rotulo:"Receber o previsto de "+clgMqBr(venc.t,true),fn:abre(function(){var v=clgT2.find(function(x){return x.id===venc.r.id;});if(v)clgReceberDialog(v);})}:{rotulo:"Ver lançamentos",fn:abre(function(){clgOpenLancamentos("odm");})}]};
   }
-  mqRegistrar({aba:"clg",view:"clg",rotulo:"Combustível",cena:"cais",nada:"Nenhum meio cadastrado no Estoque de ODM.",
+  mqRegistrar({aba:"clg",view:"clg",rotulo:"Combustível",areas:["cais","lanchas"],nada:"Nenhum meio cadastrado no Estoque de ODM.",
     chaves:[CLG_T1_KEY,CLG_T1_COLS_KEY,CLG_T2_KEY,CLG_T3NAV_KEY,CLG_T3EMB_KEY,CLG_HIST_KEY,"aa_navios_comissoes_v1","aa_navios_ships_v1"],avisos:[AUDIT_KEY],
     ler:function(){return{trilha:auditLog};},camada:clgSituacao,geral:clgGeral,aoTocar:clgMqFicha,
     cabecalho:function(el,d){
@@ -13057,7 +13071,7 @@ function openPpssKpiDrawer(navio,metric,tipo){
     return{titulo:(mqCurto(id)||nome)+" · pedidos de serviço",nivel:a.nivel,linhas:ls,acoes:a.nivel==="sem-dado"?[]:[{rotulo:"Ver na lista",ver:true,fn:abre(function(){ppssFocar(nome);})},
       {rotulo:"Memória de cálculo",ver:true,fn:abre(function(){openPpssKpiDrawer(nome,"orcado",ppssFlt.tipo||(ab.some(function(r){return r.tipo==="Programada";})?"Programada":"Corrente"));})}]};
   }
-  mqRegistrar({aba:"ppss",view:"ppss",rotulo:"Pedidos de serviço",cena:"cais",chaves:[PPSS_KEY,"aa_navios_ships_v1"],camada:ppssCamada,aoTocar:ppssMqFicha,
+  mqRegistrar({aba:"ppss",view:"ppss",rotulo:"Pedidos de serviço",areas:["cais","lanchas"],chaves:[PPSS_KEY,"aa_navios_ships_v1"],camada:ppssCamada,aoTocar:ppssMqFicha,
     filtro:function(){return ppssFlt.navio||ppssFlt.tipo||ppssFlt.statusKpi||ppssFlt.q?ppssMatch:null;},ordem:function(a){return-(a.parado===undefined?-1:a.parado);}});
   window.aaMq.regras.ppss={camada:ppssCamada,dias:ppssDias,statusKey:ppssStatusKey};
   /* FIM MQ-PPSS */
@@ -15342,8 +15356,8 @@ function openPpssKpiDrawer(navio,metric,tipo){
     if(e||r.sit==="IM")ac.push({rotulo:"Abastecer",fn:ficha("abast",{type:"aba"})});
     return{titulo:x.nome,sigla:x.sigla,nivel:x.nivel,linhas:ls,acoes:ac};
   }
-  mqRegistrar({aba:"garagem",view:"garagem",rotulo:"Garagem",cena:"quartel",chaves:[VTR_KEY,VTR_USO_KEY,VTR_SIT_KEY,VTR_MAN_KEY,VTR_ABA_KEY,VTR_COND_KEY],dono:["vt-","vtr:"],
-    camada:garCamada,aoTocar:garMqFicha,relogio:{horas:[USO_TARDE_H]},semLugarRotulo:"Sem modelo 3D",nada:"Nenhuma viatura cadastrada.",
+  mqRegistrar({aba:"garagem",view:"garagem",rotulo:"Garagem",areas:["garagem"],chaves:[VTR_KEY,VTR_USO_KEY,VTR_SIT_KEY,VTR_MAN_KEY,VTR_ABA_KEY,VTR_COND_KEY],dono:["vt-","vtr:"],
+    camada:garCamada,aoTocar:garMqFicha,relogio:{horas:[USO_TARDE_H]},semLugarRotulo:"Viaturas ainda sem ligação com o modelo 3D",nada:"Nenhuma viatura cadastrada.",
     filtro:function(){return garFlt.sit||garFlt.kpi||garFlt.q?garMatch:null;},
     chegarRotulo:"↧ Ver o cartão",aoChegar:function(id){
       var c=garCtx({aa_vtr_v1:mqLe(VTR_KEY)},{}),r=c.rows.find(function(x){return garMqId(x)===id||"vtr:"+x.id===id;});
@@ -16818,7 +16832,7 @@ function pdfTextRuns(buf){
       acoes:[m.falta?{rotulo:"Completar na tabela",fn:abre(function(){var tb=hmqTabela(key);document.getElementById("horas_"+key+"_edit").click();if(tb)tb.scrollIntoView({block:"center"});})}:{rotulo:"Inserir horas",fn:abre(function(){horasOpenLancForm(key,m.hr,null);})},
         {rotulo:"Inserir manutenção",fn:abre(function(){horasOpenMaint({key:key,tipo:tipo,bordo:bd,rowId:m.hr});})},{rotulo:"Ver lançamentos",fn:abre(function(){horasOpenLancamentos({rowId:m.hr});})},{rotulo:"Ver no gráfico",ver:true,fn:abre(hmqGrafico(key))}]};
   }
-  mqRegistrar({aba:"horas",view:"horas",rotulo:"Motores",cena:"cais",
+  mqRegistrar({aba:"horas",view:"horas",rotulo:"Motores",areas:["cais","lanchas"],
     chaves:function(t){var k="aa_navios_comissoes_v1";return HORAS_SHIP_LIST.map(function(s){return"aa_horas_"+s.key+"_v1";}).concat([HORAS_HIST_KEY,"aa_navios_ships_v1",k,arqKey(k,+t.hoje.slice(0,4)-1)]);},
     camada:horasMqCamada,aoTocar:horasMqFicha,
     filtro:function(){return!horasDashFlt?null:horasDashFlt==="semdado"?function(m){return!!m.falta;}:function(m){return m.est===horasDashFlt&&m.nivel!=="neutro";};},
