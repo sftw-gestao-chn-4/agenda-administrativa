@@ -8108,7 +8108,7 @@ var MQ_CSS="*{box-sizing:border-box;margin:0}:host{display:block}button{font:inh
   ".f{padding:12px 14px;border-left:1px solid var(--border);overflow-wrap:anywhere}.f h4{font-size:var(--fs-body);display:flex;gap:8px;align-items:center}.f .x{margin-left:auto}.f p{padding:5px 0;border-top:1px solid var(--border)}.f p.s{border:0;color:var(--text2)}.f h5{margin-top:10px;font-size:var(--fs-data);color:var(--text2)}.f .li{display:block;width:100%;padding:5px 0;border:0;border-top:1px solid var(--border);background:none;text-align:left;color:var(--ink-blue)}.f .li:hover{text-decoration:underline}.f .ac{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}"+
   ".lg{display:flex;flex-wrap:wrap;gap:4px 14px;padding:0 14px 10px;color:var(--text2);font-size:var(--fs-data)}.lg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}"+
   ".pl{position:relative;height:clamp(360px,58vh,680px);border-top:1px solid var(--border);background:#141b20;overflow:hidden}.pl[hidden]{display:none}.pn,.ce,.et{position:absolute;inset:0}.ce{isolation:isolate}.et{overflow:hidden;pointer-events:none}"+
-  ".tg{position:absolute;left:0;top:0;display:flex;gap:6px;align-items:center;padding:3px 9px;border-radius:99px;background:rgba(14,20,26,.82);color:#fff;font-size:var(--fs-data);font-weight:600;white-space:nowrap;will-change:transform}.tg[hidden]{display:none}.tg .sg,.tg .n{color:#fff}"+
+  ".tg{position:absolute;left:0;top:0;display:flex;gap:6px;align-items:center;padding:3px 9px;border-radius:99px;background:rgba(14,20,26,.82);color:#fff;font-size:var(--fs-data);font-weight:600;white-space:nowrap;will-change:transform}.tg[hidden]{display:none}.tg.vz{border:1px dashed rgba(255,255,255,.65);border-radius:var(--r-md);max-width:170px;white-space:normal;text-align:center;line-height:1.3}.tg .sg,.tg .n{color:#fff}"+
   ".bt{position:absolute;left:10px;right:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;pointer-events:none}.bt.a{top:10px}.bt.z{bottom:10px}.bt .sp{flex:1}.bt button,.mi{pointer-events:auto;min-height:32px;padding:4px 11px;border:1px solid rgba(255,255,255,.2);border-radius:var(--r-md);background:rgba(14,20,26,.72);color:#fff}.mi{border-color:transparent;font-weight:600;line-height:22px}.bt button:hover:not(:disabled){border-color:#fff}.bt button:disabled{opacity:.45;cursor:default}.bt button[aria-pressed=true]{background:#fff;color:#141b20}"+
   ".ms{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:80%;padding:8px 14px;border-radius:var(--r-md);background:rgba(14,20,26,.82);color:#fff;text-align:center;pointer-events:none}.ms:empty{display:none}.ms.b2{top:auto;bottom:56px;transform:translateX(-50%)}"+
   ".fl{position:absolute;top:0;right:0;bottom:0;width:340px;max-width:60%;overflow:auto;background:var(--solid,var(--surface))}.fl:empty{display:none}.pl.fi .bt{right:350px}.mv{padding:3px 0;font-variant-numeric:tabular-nums}"+
@@ -8204,6 +8204,7 @@ function mqPintaPainel(aba){
   }
   mqRegiao(p,"corpo",h);
   if(!fechado)["cabecalho","rodape"].forEach(function(k){if(p[k])try{r[k](p[k],mqDados(r,t),t);}catch(e){p[k].textContent="Resumo indisponível: erro ao ler os dados.";console.error("maquete: "+k+" "+aba,e);}});
+  if(mqV.aba===aba&&mqV.estado==="pronta")mqFrota();
 }
 /* Escreve um pedaço do painel só se mudou, sem perder o foco nem mexer no palco. */
 function mqRegiao(p,k,h){
@@ -8370,7 +8371,7 @@ async function mqEntra(){
   mqV.pedido=null;mqV.area=so[0];mqDiz("Carregando a maquete…");
   try{if(!await m.abrir(pd.lugar,pd.id,{so:so})||mqV.m!==m)return;}
   catch(e){if(mqV.m===m&&so.join()===mqAreas(mqV.aba).join())mqFalhou(e);return;}
-  mqV.estado="pronta";mqDiz("");m.visivel(mqV.vista);
+  mqV.estado="pronta";mqDiz("");mqFrota(true);m.visivel(mqV.vista);
   if(mqV.pedido){pd=mqV.pedido;mqV.pedido=null;m.irPara(pd.lugar,pd.id);}
   mqAtualiza();
 }
@@ -8428,7 +8429,7 @@ function mqBarra3d(){
 /* Duas etiquetas: a do objeto escolhido e a do que está sob o cursor. */
 function mqEtiquetas(){
   var no=mqV.no,m=mqV.m,p=mqP[mqV.aba];if(!no||!p)return;
-  var e=m&&m.pronta()?m.estado():null,sel=p.sel&&p.sel.split("/")[0],s=mqV.sobre,l=no.querySelectorAll(".tg");
+  var e=m&&m.pronta()?m.estado():null,sel=p.sel&&p.sel.split("/")[0],s=mqV.sobre,l=no.querySelectorAll(".tg:not(.vz)");
   [sel?{id:sel}:null,s&&s.id!==sel?s:null].forEach(function(a,i){
     var el=l[i],t=a&&e&&e.troca==="parado"?m.tela(a.id):null;
     if(!t||t.fora||t.atras){el.hidden=true;return;}
@@ -8436,9 +8437,46 @@ function mqEtiquetas(){
     if(el._h!==h){el._h=h;el.innerHTML=h;}
     el.hidden=false;el.style.transform="translate("+Math.round(t.x)+"px,"+Math.round(t.y)+"px) translate(-50%,-130%)";
   });
+  mqVagasVazias(e);
+}
+/* Garagens: a cena segue os lançamentos. Viatura em uso sai da vaga e a impossibilitada fica avermelhada; modelo sem
+   viatura ligada fica como está. Vem depois de cada pintura do painel e só mexe na cena quando o resultado muda. */
+function mqFrota(ja){
+  var m=mqV.m,p=mqP[mqV.aba],c=m&&m.pronta()&&m.lugar()==="garagem"?m.cena("garagem"):null;if(!c||!p||!p.itens)return;
+  if(!c.mqVagas)c.mqVagas=c.frota.lista().filter(function(v){return v.vaga;}).map(function(v){ // todas presentes: a primeira vez é logo depois de montar
+    var x=c.frota.caixa(v.id);return{vaga:v.vaga,id:v.id,vista:v.bloco==="08"?"garagem-2":"garagem-1",p:x?[(x.min[0]+x.max[0])/2,1.2,(x.min[2]+x.max[2])/2]:null};});
+  var aloc={},fora=[],im=[];
+  c.mqVagas.forEach(function(v){
+    var x=p.itens[v.id];if(x&&x.a.ausente)fora.push(v);else{aloc[v.vaga]=v.id;if(x&&x.sigla==="IM")im.push({id:v.id,cor:"#e5484d",forca:1.6});}
+  });
+  var k=JSON.stringify([aloc,im]);if(c.mqK===k)return;
+  var mudou=JSON.stringify(aloc)!==(c.mqA||JSON.stringify(Object.fromEntries(c.mqVagas.map(function(v){return[v.vaga,v.id];}))));
+  c.mqK=k;c.mqA=JSON.stringify(aloc);c.mqFora=fora;
+  if(mudou){
+    if(!ja&&mqV.vista)c.motor.fundir(420);
+    c.frota.instalar(c.planta,aloc).catch(function(e){console.warn("maquete: vagas",e);});
+    var no=fora.find(function(v){return v.id===m.estado().destino;});if(no)m.irPara("garagem",no.vista); // estava olhando para a que saiu
+  }
+  c.motor.realce({viaturas:im});mqEtiquetas();
+}
+function mqVagasVazias(e){
+  var no=mqV.no,m=mqV.m,p=mqP[mqV.aba],c=e&&e.lugar==="garagem"&&e.troca==="parado"&&e.destino!=="garagem"?m.cena("garagem"):null,l=no.querySelectorAll(".tg.vz"),n=0;
+  ((c&&c.mqFora)||[]).forEach(function(v){
+    var x=p.itens[v.id],t=x&&v.p&&v.vista===e.destino?c.motor.tela(v.p):null,g=c.motor.livre();if(!t||t.atras||t.x<0||t.y<0||t.x>g.L||t.y>g.A)return;
+    var el=l[n++];if(!el){el=document.createElement("div");el.className="tg vz";no.querySelector(".et").appendChild(el);}
+    var h="<span>"+esc(x.nome)+"<br>"+esc((x.a.etiqueta.linhas||[])[x.a.lvad?1:0]||"Em uso")+"</span>";if(el._h!==h){el._h=h;el.innerHTML=h;}
+    el.hidden=false;el.style.transform="translate("+Math.round(t.x)+"px,"+Math.round(t.y)+"px) translate(-50%,-50%)";
+  });
+  for(;n<l.length;n++)l[n].hidden=true;
 }
 function mqToque(a){
-  var p=mqP[mqV.aba];if(!a||a.tipo!=="meio"||!p)return;
+  var p=mqP[mqV.aba];if(!a||!p)return;
+  if(a.tipo==="viatura"){ // a câmera já vai sozinha
+    if(p.itens[a.id])mqSeleciona(mqV.aba,a.id);
+    else{mqSeleciona(mqV.aba,null);toast("Este modelo ainda não tem viatura ligada. Escolha em Garagem › ficha da viatura › Cadastro.","info");}
+    return;
+  }
+  if(a.tipo!=="meio")return;
   if(p.itens[a.id])mqSeleciona(mqV.aba,a.id);
   mqV.m.irPara(mqV.m.lugar(),a.id);
 }
@@ -8446,7 +8484,8 @@ function mqToque(a){
 function mqVoa(cod){
   var id=String(cod).split("/")[0],l=mqLugar(id);
   if(mqV.estado==="falhou"||mqAreas(mqV.aba).indexOf(l)<0)return;
-  if(id.indexOf("me-")!==0&&!(mqV.m&&mqV.m.tem(l,id)))return; // viatura e prédio só depois de ligados ao modelo
+  if(id.indexOf("me-")!==0&&!(mqV.m&&mqV.m.tem(l,id)))return; // prédio e viatura sem modelo não têm para onde ir
+  var vz=mqV.m&&l==="garagem"&&((mqV.m.cena("garagem")||{}).mqFora||[]).find(function(v){return v.id===id;});if(vz)id=vz.vista; // fora: mostra a vaga vazia
   if(mqV.estado==="pronta"&&mqV.m.pronta())mqV.m.irPara(l,id);else mqV.pedido={lugar:l,id:id};
 }
 function mqCheia(sim){
@@ -8527,7 +8566,11 @@ function mqCliqueHoje(e){
   if(b.dataset.lugar){mqAberto=mqAberto===b.dataset.lugar?"":b.dataset.lugar;mqPintaHoje();var f=document.querySelector('#hj_mq [data-lugar="'+b.dataset.lugar+'"]');if(f)f.focus();}
   else mqIr(b.dataset.aba,b.dataset.id);
 }
-window.aaMq={versao:MQ_VERSAO,ligado:mqLigado,ir:mqIr,focar:mqFocar,cena:function(){return mqV.m;},resumo:mqResumo,
+function mqModelos(){ // nome e vaga vêm do pacote: só existem com a maquete aberta na Garagem
+  var c=mqV.m&&mqV.m.cena("garagem");
+  return c?c.frota.lista().map(function(v){var f=v.ficha;return{id:v.id,nome:"Vaga "+f.vaga+" · "+f.marca+" "+f.modelo+" · "+f.implemento};}):[];
+}
+window.aaMq={modelos:mqModelos,versao:MQ_VERSAO,ligado:mqLigado,ir:mqIr,focar:mqFocar,cena:function(){return mqV.m;},resumo:mqResumo,
   regras:{meio:mqMeio,lvad:mqLvad,poEstavel:function(){return MQ_PO_ESTAVEL;}},
   estado:function(){return{ligado:mqLigado(),abas:mqOrdem.slice(),quadros:mqQuadros,calculos:Object.assign({},mqCalculos),erros:Object.assign({},mqErros),paineis:Object.keys(mqP),pacote:mqV.m?{versao:MQ_VERSAO,lugar:mqV.m.lugar(),tempos:mqV.m.tempos()}:null,vista:mqV.estado,motivo:mqV.motivo,
     semNavio:mqOrdem.reduce(function(l,a){var r=mqRes[a]&&mqRes[a].base;return l.concat(((r&&r.semNavio)||[]).filter(function(n){return l.indexOf(n)<0;}));},[])};}};
@@ -15008,7 +15051,7 @@ function openPpssKpiDrawer(navio,metric,tipo){
 
   /* ── Aba "Cadastro e documentos": todos os campos da tabela, sem precisar abrir a edição da tabela ── */
   function garFichaCad(r,c){
-    var dr=garFichaSt.draft,cols=vtrCols.filter(function(col){return col.key!=="sit"&&(r[col.key]==null||typeof r[col.key]!=="object");});
+    var dr=garFichaSt.draft,m3=window.aaMq.ligado()?window.aaMq.modelos():[],m3v=r.modelo3d||"",cols=vtrCols.filter(function(col){return col.key!=="sit"&&(r[col.key]==null||typeof r[col.key]!=="object");});
     c.innerHTML='<div class="dt-note">'+(dr?"Preencha ao menos o modelo ou a placa. Depois de salvar, defina a situação (P/PO/IM) na aba “Situação e uso”.":"A situação (P/PO/IM) é trocada na aba “Situação e uso”.")+' Vencimentos no formato dd/mm/aaaa — o alerta acende 30 dias antes.</div><div class="mgrid">'+
       cols.map(function(col){
         var v=r[col.key]==null?"":String(r[col.key]),id="gcf_"+col.key;
@@ -15017,7 +15060,10 @@ function openPpssKpiDrawer(navio,metric,tipo){
         var hint="";
         if(GAR_DATE_KEYS[col.key]){var du=daysUntil(v);hint=du===null?"":(du<0?' — <b style="color:var(--ink-red)">vencido há '+(-du)+'d</b>':du<=30?' — <b style="color:var(--ink-amber)">vence em '+du+'d</b>':' — <b style="color:var(--ink-teal)">em dia</b>');}
         return '<div class="fld"><label>'+esc(col.title)+hint+'</label><input id="'+id+'" value="'+esc(v)+'"'+(GAR_DATE_KEYS[col.key]?' placeholder="dd/mm/aaaa"':'')+'></div>';
-      }).join("")+'</div>'+
+      }).join("")+(!window.aaMq.ligado()?'':'<div class="fld"><label>Modelo na maquete</label>'+(m3.length?'<select id="gcf_modelo3d"><option value="">Sem modelo</option>'+m3.map(function(o){
+        var d=vtrRows.find(function(x){return x.id!==r.id&&x.modelo3d===o.id;});
+        return'<option value="'+esc(o.id)+'"'+(o.id===m3v?" selected":"")+(d?" disabled":"")+'>'+esc(o.nome+(d?" (já é "+garNome(d)+")":""))+'</option>';}).join("")+'</select>':
+        '<div class="dt-note" style="margin:0">'+(m3v?"Ligada. ":"Sem modelo. ")+'Para trocar, deixe a maquete aberta na aba Garagem.</div>')+'</div>')+'</div>'+
       '<div class="gar-acts" style="justify-content:space-between;margin-top:12px">'+(dr?'<span></span>':'<button type="button" class="gar-act" id="gcf_del" style="color:var(--ink-red)">Excluir viatura</button>')+'<button type="button" class="gar-act pri" id="gcf_ok">'+(dr?"Cadastrar viatura":"Salvar cadastro")+'</button></div>';
     garOn("gcf_ok",function(){
       var before=JSON.parse(JSON.stringify(r)),pre=garSnap(),ch=false,ruim="";
@@ -15040,6 +15086,8 @@ function openPpssKpiDrawer(navio,metric,tipo){
         }
         if(String(r[col.key]==null?"":r[col.key])!==v){r[col.key]=v;ch=true;}
       });
+      var em=document.getElementById("gcf_modelo3d");
+      if(em&&em.value!==(r.modelo3d||"")){r.modelo3d=em.value;ch=true;}
       if(dr){
         if(!r.modelo&&!r.placa){toast("Informe ao menos o modelo ou a placa.","info");return;}
         vtrRows.push(r);
@@ -15085,7 +15133,7 @@ function openPpssKpiDrawer(navio,metric,tipo){
     auditHistoryFor(r.id).forEach(function(h){
       if(h.field==="sit"||h.field==="usoStatus"||(!h.field&&/^Uso: /.test(h.action||"")))return;
       var col=vtrCols.find(function(x){return x.key===h.field;});
-      it.push({d:dstr(new Date(h.ts)),k:"edit",cor:"var(--border2)",t:h.field?"Cadastro — "+(col?col.title:h.field)+": "+fmtAuditVal(h.before)+" → "+fmtAuditVal(h.after):"Registro "+h.action,s:""});
+      it.push({d:dstr(new Date(h.ts)),k:"edit",cor:"var(--border2)",t:h.field?"Cadastro — "+(col?col.title:h.field==="modelo3d"?"Modelo na maquete":h.field)+": "+fmtAuditVal(h.before)+" → "+fmtAuditVal(h.after):"Registro "+h.action,s:""});
     });
     it.sort(function(a,b){return(b.d||"").localeCompare(a.d||"");});
     return{items:it,rancho:nR};
