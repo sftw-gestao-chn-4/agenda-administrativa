@@ -3678,15 +3678,22 @@ start();
     </select></div>
     <div class="fld full"><label>Viatura</label><select id="uso_viatura"></select></div>
     <div id="uso_motivo_wrap">
-      <div class="fld full"><label>Período</label><select id="uso_periodo_tipo">
+      <div class="fld full" id="uso_tipo_wrap"><label>Período</label><select id="uso_periodo_tipo">
         <option value="dia" selected="">Um único dia</option>
-        <option value="multi">Mais de um dia</option>
+        <option value="multi">Mais de um dia seguido</option>
+        <option value="rec">Repetir toda semana (rotina)</option>
       </select></div>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
         <div class="fld" style="flex:1;min-width:130px"><label id="uso_data_lbl">Data</label><input type="date" id="uso_data_main"></div>
         <div class="fld" id="uso_tempo_wrap" style="flex:1;min-width:130px"><label>Tempo</label><select id="uso_tempo"><option value="1º tempo">1° tempo</option><option value="2º tempo">2° tempo</option><option value="Dia todo" selected="">Dia todo</option></select></div>
         <div class="fld" id="uso_fim_wrap" style="flex:1;min-width:130px;display:none"><label>Fim</label><input type="date" id="uso_data_fim"></div>
         <div class="fld" id="uso_dev_wrap" style="flex:1;min-width:150px;display:none"><label>Devolução</label><select id="uso_devolucao"><option value="1º tempo">No 1° tempo</option><option value="2º tempo" selected="">No 2° tempo</option></select></div>
+      </div>
+      <div id="uso_rec_wrap" style="display:none">
+        <div class="fld full"><label>Dias da semana</label><div id="uso_rec_dias" role="group" aria-label="Dias da semana" style="display:flex;gap:6px;flex-wrap:wrap"></div></div>
+        <div class="fld full"><label>Repetir até</label><input type="date" id="uso_rec_ate"></div>
+        <label class="gar-chk full" style="margin-bottom:8px"><input type="checkbox" id="uso_rec_fer" checked> Pular feriados</label>
+        <div class="gar-sub" id="uso_rec_txt" style="margin-bottom:12px"></div>
       </div>
       <div id="uso_fields_dynamic"></div>
       <div id="uso_itin_wrap">
@@ -14414,6 +14421,7 @@ function openPpssKpiDrawer(navio,metric,tipo){
     body.innerHTML=
       '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap"><span class="sit-badge" style="background:'+(e.acao==="previsao"?"var(--c-amber)":"var(--c-red)")+'">'+(USO_ACAO_LBL[e.acao]||e.acao)+'</span><b style="font-size:var(--fs-body)">'+esc(e.modelo||e.placa||"?")+'</b>'+(e.placa&&e.modelo?'<span style="font-size:var(--fs-data);color:var(--text3)">'+esc(e.placa)+'</span>':'')+'</div>'+
       row("Período",per)+
+      row("Repetição",e.rec?recTxt(e.rec)+(e.rec.mov?" (dia remarcado)":""):"")+
       row("Devolução",e.devolucao)+
       row("Motivo",USO_MOTIVO_LBL[e.motivo]||"—")+
       row("Solicitante",usoQuemE(e))+
@@ -14443,19 +14451,117 @@ function openPpssKpiDrawer(navio,metric,tipo){
     vtrUsoLog=vtrUsoLog.filter(function(e){return!(e.auto&&e.motivo==="rotina"&&e.data>="2026-12-30"&&!e.motorista&&!e.vidFixo&&!e.ret);});
     if(vtrUsoLog.length!==n)garSaveUso();
   }
+  /* ── Uso recorrente: cada dia é um lançamento comum (calendário, saída, retorno e relatório não mudam),
+     ligado aos outros por rec = {id, ini, dias:[0..6], ate, fer:1 pula feriado, mov: data original de um dia remarcado}. ── */
+  var USO_DOW=["dom","seg","ter","qua","qui","sex","sáb"],USO_REC_MAX=400,recSeq=0;
+  function recDow(ds){return new Date(ds+"T00:00:00").getDay();}
+  function recTem(R,ds){return ds<=R.ate&&R.dias.indexOf(recDow(ds))>=0&&!(R.fer&&feriadoNome(new Date(ds+"T00:00:00")));}
+  function recDatas(R,ini){var o=[];for(var d=ini,n=0;d<=R.ate&&n<=USO_REC_MAX;d=garIso(d,1),n++)if(recTem(R,d))o.push(d);return o;}
+  function recTxt(R){var k=R.dias.join("");return(k==="12345"?"seg a sex":k==="0123456"?"todos os dias":[1,2,3,4,5,6,0].filter(function(d){return R.dias.indexOf(d)>=0;}).map(function(d){return USO_DOW[d];}).join(", "))+", até "+usoBR(R.ate);}
+  function recSerie(id){return vtrUsoLog.filter(function(e){return e.rec&&e.rec.id===id&&!e.cancel;}).sort(function(a,b){return a.data.localeCompare(b.data);});}
+  function recAlvo(e,esc2){return esc2==="one"?[e]:recSerie(e.rec.id).filter(function(x){return esc2==="all"||x.data>=e.data;});}
+  // Uma linha por rotina: guarda o primeiro lançamento da lista e quantos ele representa (_n não vai para o banco).
+  function recAgrupa(l){var v={},o=[];l.forEach(function(e){if(!e.rec){o.push({e:e,n:1});return;}var g=v[e.rec.id];if(g)g.n++;else o.push(v[e.rec.id]={e:e,n:1});});return o;}
+  // Impede o dia: viatura IM ou outro uso no mesmo período (fora os da própria rotina).
+  function recOcupado(vid,ds,tempo,recId){
+    var r=garRow(vid);if(r&&garImOn(r,ds))return true;
+    return vtrUsoLog.some(function(o){return !(o.rec&&o.rec.id===recId)&&usoChoca(o,{id:"",vid:vid,data:ds,dataFim:"",tempo:tempo});});
+  }
+  function recEscopo(tit,txt,e,ops,exc){
+    return new Promise(function(ok){
+      var bg=ensureModal("garEscBg",tit),fim=false,um=recAlvo(e,"future"),td=recSerie(e.rec.id);
+      function sai(v){if(fim)return;fim=true;ob.disconnect();bg.classList.remove("open");ok(v);}
+      function per(l){return l.length+(l.length===1?" dia, ":" dias, de ")+usoBR(l[0].data)+(l.length===1?"":" a "+usoBR(l[l.length-1].data));}
+      var T={one:["Só este dia",usoBR(e.data)],future:["Este e os próximos",per(um)],all:["Todos os lançamentos",per(td)]};
+      bg.querySelector(".modal").style.maxWidth="420px";
+      bg.querySelector(".mbody").innerHTML='<p style="color:var(--text2);font-size:var(--fs-ui);line-height:1.5;margin:0 0 14px">'+esc(txt)+'</p><div style="display:flex;flex-direction:column;gap:10px">'+
+        ops.map(function(o){return '<button type="button" class="recdlg-opt" data-esc="'+o+'"><span class="ro-text"><b'+(exc?' style="color:var(--ink-red)"':'')+'>'+T[o][0]+'</b><small>'+T[o][1]+'</small></span></button>';}).join("")+'</div>'+
+        '<div style="display:flex;justify-content:flex-end;margin-top:14px"><button type="button" class="nv-cancelbtn" data-esc="">Cancelar</button></div>';
+      bg.querySelectorAll("[data-esc]").forEach(function(b){b.onclick=function(){sai(b.dataset.esc||null);};});
+      document.body.appendChild(bg); // por cima da janela de uso e da ficha
+      bg.classList.add("open");
+      var ob=new MutationObserver(function(){if(!bg.classList.contains("open"))sai(null);});ob.observe(bg,{attributes:true,attributeFilter:["class"]}); // X, fundo, Esc ou arrastar = desistir
+    });
+  }
+  function recCnhOk(nome,fim,verbo){
+    var c=garCondByNome(nome);
+    if(!(c&&c.cnhVenc&&c.cnhVenc<fim))return Promise.resolve(true);
+    return aaPergunta("A CNH de "+c.nome+(c.cnhVenc<garHoje()?" venceu em ":" vence em ")+usoBR(c.cnhVenc),{txt:(c.cnhVenc<garHoje()?"":"É antes do fim deste uso.\n\n")+verbo+" mesmo assim?",sim:verbo,nao:"Voltar"});
+  }
+  function recNovo(c,data,R){
+    var o=Object.assign({},c,{id:usoUid()+(recSeq++).toString(36),data:data,dataFim:"",rec:R,ts:Date.now()});
+    Object.keys(o).forEach(function(k){if(o[k]===""&&k!=="dataFim"&&k!=="motorista")delete o[k];}); // um ano de rotina são centenas de linhas: sem campo vazio
+    return o;
+  }
+  // Rotina nova. Devolve true se lançou.
+  async function recLanca(c,ini,R){
+    if(!R.dias.length){toast("Escolha ao menos um dia da semana.","info");return false;}
+    if(!R.ate||R.ate<ini){toast("A data final da repetição deve ser depois do primeiro dia.","info");return false;}
+    if(garDiff(ini,R.ate)>USO_REC_MAX){toast("A repetição vai até "+USO_REC_MAX+" dias. Escolha uma data final mais próxima.","info");return false;}
+    var ds=recDatas(R,ini),livres=ds.filter(function(d){return !recOcupado(c.vid,d,c.tempo,"");}),fora=ds.length-livres.length;
+    if(!livres.length){toast(ds.length?"A viatura já está ocupada ou IM em todos esses dias.":"Nenhum dia da semana escolhido cai nesse período.","info");return false;}
+    if(fora&&!await aaPergunta("A viatura está ocupada ou IM em "+fora+(fora===1?" desses dias":" desses dias"),{txt:"Lançar nos outros "+livres.length+"?",sim:"Lançar",nao:"Voltar"}))return false;
+    if(!await recCnhOk(c.motorista,livres[livres.length-1],"Registrar"))return false;
+    var pre=garSnap(),reg=Object.assign({id:usoUid(),ini:livres[0]},R);
+    livres.forEach(function(d){vtrUsoLog.push(recNovo(c,d,reg));});
+    auditPushOne("vtr_tbl",c.vid,"Uso: rotina — "+(USO_MOTIVO_LBL[c.motivo]||c.motivo)+" · "+recTxt(R)+" · "+livres.length+" dias");
+    garSaveUso();garUndo("Lançar uso de rotina",pre);
+    toast("✓ Rotina lançada em "+livres.length+(livres.length===1?" dia":" dias"),"ok");
+    return true;
+  }
+  // Edição de um dia da rotina: leva aos dias escolhidos só o que mudou, para não apagar o ajuste feito em outro dia.
+  async function recSalva(e,c,per,R){
+    var mud=Object.keys(c).filter(function(k){return JSON.stringify(c[k])!==JSON.stringify(e[k]==null?(k==="itinDest"?[]:""):e[k]);}),A=e.rec;
+    var dat=per.data!==e.data||(per.dataFim||"")!==(e.dataFim||""),reg=R.dias.join()!==A.dias.join()||R.ate!==A.ate||!!R.fer!==!!A.fer;
+    if(!mud.length&&!dat&&!reg){toast("Nada foi alterado.","info");return false;}
+    if(dat&&reg){toast("Mude a data deste dia ou a repetição, uma de cada vez.","info");return false;}
+    if(reg){
+      if(!R.dias.length){toast("Escolha ao menos um dia da semana.","info");return false;}
+      if(!R.ate||R.ate<e.data){toast("A repetição não pode terminar antes de "+usoBR(e.data)+", o dia aberto. Para encerrar antes, use Excluir.","info");return false;}
+      if(garDiff(e.data,R.ate)>USO_REC_MAX){toast("A repetição vai até "+USO_REC_MAX+" dias. Escolha uma data final mais próxima.","info");return false;}
+    }
+    var es=dat?"one":await recEscopo("Salvar alteração",reg?"A repetição mudou. A partir de quando vale?":"Este uso faz parte de uma rotina. Onde aplicar a alteração?",e,reg?["future","all"]:["one","future","all"]);
+    if(!es)return false;
+    var troca=mud.indexOf("vid")>=0||mud.indexOf("tempo")>=0||dat,alvo=recAlvo(e,es),ficou=0,tirou=0,pos=0,hoje=garHoje();
+    if(es==="one"&&troca&&recOcupado(c.vid,per.data,c.tempo,dat?"":A.id)){toast("A viatura já está ocupada ou IM em "+usoBR(per.data)+".","info");return false;}
+    if(mud.indexOf("motorista")>=0&&!await recCnhOk(c.motorista,reg?R.ate:(es==="one"?per.data:alvo[alvo.length-1].data),"Salvar"))return false;
+    var pre=garSnap(),some={};
+    alvo.forEach(function(x){
+      if(reg&&!x.ret&&!x.rec.mov&&!recTem(R,x.data)){some[x.id]=1;tirou++;return;} // dia com retorno registrado ou remarcado à mão fica
+      if(es!=="one"&&troca&&recOcupado(c.vid,x.data,c.tempo,A.id))ficou++;
+      else mud.forEach(function(k){x[k]=c[k];});
+      if(reg)x.rec=Object.assign({},x.rec,R);
+    });
+    if(dat){e.rec=Object.assign({},A,{mov:A.mov||e.data});e.data=per.data;e.dataFim=per.dataFim;if(e.ret&&e.ret.data&&(e.ret.data<e.data||e.ret.data>usoFim(e)))delete e.ret;}
+    vtrUsoLog=vtrUsoLog.filter(function(x){return !some[x.id];});
+    if(reg){
+      // Só entram dias que a regra antiga não previa (dia excluído à mão não volta), de hoje em diante.
+      var tem={},ini=es==="all"?A.ini:e.data,nv=Object.assign({},A,R);delete nv.mov;if(ini<hoje)ini=hoje;
+      recSerie(A.id).forEach(function(x){tem[x.data]=1;if(x.rec.mov)tem[x.rec.mov]=1;});
+      recDatas(R,ini).forEach(function(d){if(tem[d]||recTem(A,d))return;if(recOcupado(c.vid,d,c.tempo,A.id)){ficou++;return;}vtrUsoLog.push(recNovo(c,d,nv));pos++;});
+    }
+    auditPushOne("vtr_tbl",e.vid,"Uso: rotina editada — "+({one:"só "+usoBR(e.data),future:"de "+usoBR(e.data)+" em diante",all:"todos os lançamentos"})[es]);
+    garSaveUso();garUndo("Editar uso de rotina",pre);
+    toast("✓ "+(es==="one"?"Dia atualizado":"Rotina atualizada")+(pos||tirou?" · "+[pos?"+"+pos+(pos===1?" dia":" dias"):"",tirou?"−"+tirou+(tirou===1?" dia":" dias"):""].filter(Boolean).join(", "):""),"ok");
+    if(ficou)toast(ficou+(ficou===1?" dia ficou":" dias ficaram")+" de fora: a viatura já estava ocupada ou IM.","info");
+    return true;
+  }
   // Exclusão de um uso (resumo, janela de edição, ficha e lista): pergunta, apaga e deixa o Desfazer.
   async function garUsoExcluir(id,depois){
     var e=vtrUsoLog.find(function(x){return x.id===id;});
     if(!e){toast("Lançamento não encontrado.","info");return;}
-    if(!await aaPergunta("Excluir este uso?",{txt:usoBR(e.data)+(usoFim(e)!==e.data?" a "+usoBR(usoFim(e)):"")+" · "+(e.placa||e.modelo||"?")+" · "+usoQuemE(e),sim:"Excluir",exc:true}))return;
+    var es=e.rec?await recEscopo("Excluir uso de rotina",(e.placa||e.modelo||"?")+" · "+usoQuemE(e)+". O que excluir?",e,["one","future","all"],true):"";
+    if(e.rec&&!es)return;
+    if(!e.rec&&!await aaPergunta("Excluir este uso?",{txt:usoBR(e.data)+(usoFim(e)!==e.data?" a "+usoBR(usoFim(e)):"")+" · "+(e.placa||e.modelo||"?")+" · "+usoQuemE(e),sim:"Excluir",exc:true}))return;
     var pre=garSnap();
-    vtrUsoLog=vtrUsoLog.filter(function(x){return x.id!==id;});
-    auditPushOne("vtr_tbl",e.vid,"Uso: excluído — "+(USO_MOTIVO_LBL[e.motivo]||e.motivo)+" · "+usoBR(e.data));
+    var sai={};(es?recAlvo(e,es):[e]).forEach(function(x){sai[x.id]=1;});var nS=Object.keys(sai).length;
+    vtrUsoLog=vtrUsoLog.filter(function(x){return !sai[x.id];});
+    auditPushOne("vtr_tbl",e.vid,"Uso: excluído — "+(USO_MOTIVO_LBL[e.motivo]||e.motivo)+" · "+(es==="all"?"rotina inteira":es==="future"?"de "+usoBR(e.data)+" em diante":usoBR(e.data))+(nS>1?" · "+nS+" dias":""));
     garSaveUso();
     garUndo("Excluir uso de viatura",pre);
     renderGaragem();
     if(depois)depois();
-    toast("Uso excluído.","ok");
+    toast(nS>1?nS+" usos excluídos.":"Uso excluído.","ok");
   }
   function garUsoList(fil){
     garUsoLstFil=fil||{y:garCalRef.y,m:garCalRef.m};fil=garUsoLstFil;
@@ -14469,11 +14575,13 @@ function openPpssKpiDrawer(navio,metric,tipo){
       return e.data<=fil.y+"-"+pm2+"-31"&&usoFim(e)>=fil.y+"-"+pm2+"-01";
     })
       .sort(function(a,b){return (a.data||"").localeCompare(b.data||"");});
-    body.innerHTML=(list.length?list.map(function(e){
-      var per=usoBR(e.data)+((e.dataFim&&e.dataFim!==e.data)?" – "+usoBR(e.dataFim)+(e.devolucao?" · devolução no "+e.devolucao:""):(e.tempo?" · "+e.tempo:""));
+    var hojeL=garHoje();
+    if(!fil.date)list.sort(function(a,b){return (a.rec&&b.rec&&a.rec.id===b.rec.id)?((a.data<hojeL)-(b.data<hojeL)||a.data.localeCompare(b.data)):(a.data||"").localeCompare(b.data||"");}); // da rotina, abre o próximo dia
+    body.innerHTML=(list.length?recAgrupa(list).map(function(g){
+      var e=g.e,per=e.rec&&!fil.date?"Rotina · "+recTxt(e.rec):usoBR(e.data)+((e.dataFim&&e.dataFim!==e.data)?" – "+usoBR(e.dataFim)+(e.devolucao?" · devolução no "+e.devolucao:""):(e.tempo?" · "+e.tempo:""));
       return'<div style="display:flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:10px;padding:8px 11px;margin-bottom:7px">'+
         '<div style="flex:1;min-width:0"><div style="font-size:var(--fs-sm);font-weight:700;color:var(--text)">'+per+' · '+esc(e.placa||e.modelo||"?")+'</div>'+
-        '<div style="font-size:var(--fs-data);color:var(--text2)">'+(USO_ACAO_LBL[e.acao]||e.acao)+' — '+(USO_MOTIVO_LBL[e.motivo]||"—")+' · '+esc(usoQuemE(e))+(e.motorista?' · Motorista: '+esc(e.motorista):"")+'</div>'+
+        '<div style="font-size:var(--fs-data);color:var(--text2)">'+(USO_ACAO_LBL[e.acao]||e.acao)+' — '+(USO_MOTIVO_LBL[e.motivo]||"—")+' · '+esc(usoQuemE(e))+(e.motorista?' · Motorista: '+esc(e.motorista):"")+(e.rec&&!fil.date?' · '+g.n+(g.n===1?' dia':' dias')+' neste mês, '+esc(e.tempo||""):"")+'</div>'+
         ((e.itinOrigem||(e.itinDest&&e.itinDest.length))?'<div style="font-size:var(--fs-data);color:var(--text3)">Itinerário: '+esc([e.itinOrigem].concat(e.itinDest||[]).filter(Boolean).join(" → "))+' → CHN-4'+(e.hora?' · '+esc(e.hora):'')+'</div>':"")+
         (e.faina?'<div style="font-size:var(--fs-data);color:var(--text3)">Faina: '+esc(e.faina)+'</div>':"")+
         (e.justificativa?'<div style="font-size:var(--fs-data);color:var(--c-gold,#977b43)">Justificativa: '+esc(e.justificativa)+'</div>':"")+'</div>'+
@@ -14566,7 +14674,7 @@ function openPpssKpiDrawer(navio,metric,tipo){
     return '<span class="fleet-led" data-rid="'+r.id+'" data-st="'+m.st+'" title="'+esc(m.lbl)+' — clique para abrir a ficha" style="--led-c:'+m.cor+'"></span>';
   }
   /* ── Registro de uso da viatura — o lançamento marca a viatura como "Em uso" (LED vermelho) no período. ── */
-  function usoLivres(x){var f=x.dataFim||x.data;return vtrRows.filter(function(r){if(r.existencia==="0"||garImRange(r,x.data,f))return false;x.vid=r.id;return !vtrUsoLog.some(function(e){return usoChoca(e,x);});});}
+  function usoLivres(x,soIm){var f=x.dataFim||x.data;return vtrRows.filter(function(r){if(r.existencia==="0"||garImRange(r,x.data,f))return false;if(soIm)return true;x.vid=r.id;return !vtrUsoLog.some(function(e){return !e.rec&&usoChoca(e,x);});});} // rotina não esconde a viatura: ao salvar, pergunta se tira a rotina do dia
   function garFillCondDl(){
     var dl=document.getElementById("gar_cond_dl");if(!dl)return;
     var seen={},out=[];
@@ -14589,12 +14697,11 @@ function openPpssKpiDrawer(navio,metric,tipo){
       '<div class="fld full"><label>Militar/Divisão solicitante</label><input id="uso_militar"></div>'+
       '<div class="fld full"><label>Motorista designado</label><input id="uso_motorista" list="gar_cond_dl"></div>';
     if(motivo==="rotina_diretor")return''+
-      '<div class="fld full"><label>Período</label><select id="uso_hora"><option value="1º tempo" selected="">1° tempo</option><option value="2º tempo">2° tempo</option></select></div>'+
       '<div class="fld full"><label>Motorista escalado (Diretor)</label><input id="uso_motorista" placeholder="Preencher" list="gar_cond_dl"></div>';
-    return''+ // rotina — rancho CeIMBe (período padrão 1º tempo; motorista é a lacuna a preencher)
-      '<div class="fld full"><label>Período</label><select id="uso_hora"><option value="1º tempo" selected="">1° tempo</option><option value="2º tempo">2° tempo</option></select></div>'+
+    return''+ // rotina — rancho CeIMBe (motorista é a lacuna a preencher)
       '<div class="fld full"><label>Motorista escalado (rancho CeIMBe)</label><input id="uso_motorista" placeholder="Preencher" list="gar_cond_dl"></div>';
   }
+  var usoRecForm=null; // dias, fim e feriados escolhidos na janela aberta
   function openUsoModal(opt){
     opt=opt||{};
     var edit=opt.edit||null;usoEditId=edit?edit.id:null;
@@ -14604,6 +14711,23 @@ function openPpssKpiDrawer(navio,metric,tipo){
     garFillCondDl();
     var acaoSel=document.getElementById("uso_acao"),vSel=document.getElementById("uso_viatura"),motivoSel=document.getElementById("uso_motivo"),motivoWrap=document.getElementById("uso_motivo_wrap");
     function hasOpt(v){return Array.prototype.some.call(vSel.options,function(o){return o.value===v;});}
+    var recEd=edit&&edit.rec||null,recDias=recEd?recEd.dias.slice():[1,2,3,4,5],mexeu={};
+    function tipo(){return document.getElementById("uso_periodo_tipo").value;}
+    function ateIni(){var d=document.getElementById("uso_data_main").value||garHoje();return(+d.slice(0,4)+(d.slice(5,7)==="12"?1:0))+"-12-31";}
+    usoRecForm=function(){return{dias:recDias.slice().sort(),ate:document.getElementById("uso_rec_ate").value,fer:document.getElementById("uso_rec_fer").checked?1:0};};
+    function recPinta(){
+      var cx=document.getElementById("uso_rec_dias"),ate=document.getElementById("uso_rec_ate"),tx=document.getElementById("uso_rec_txt"),d0=document.getElementById("uso_data_main").value||garHoje();
+      if(!recEd&&!mexeu.ate)ate.value=ateIni();
+      cx.innerHTML=[1,2,3,4,5,6,0].map(function(d){var on=recDias.indexOf(d)>=0;return '<button type="button" class="gar-act'+(on?" pri":"")+'" aria-pressed="'+on+'" data-dow="'+d+'" style="min-width:42px">'+USO_DOW[d]+'</button>';}).join("");
+      cx.querySelectorAll("[data-dow]").forEach(function(b){b.onclick=function(){var d=+b.dataset.dow,i=recDias.indexOf(d);if(i>=0)recDias.splice(i,1);else recDias.push(d);recPinta();var n=cx.querySelector('[data-dow="'+d+'"]');if(n)n.focus({preventScroll:true});};});
+      if(recEd){tx.textContent="Este é um dos "+recSerie(recEd.id).length+" dias da rotina. Ao salvar, você escolhe: só este dia, este e os próximos, ou todos.";return;}
+      var R=usoRecForm(),l=R.ate&&R.dias.length&&garDiff(d0,R.ate)<=USO_REC_MAX?recDatas(R,d0):[];
+      tx.textContent=l.length?"Lança "+l.length+(l.length===1?" dia, em ":" dias, de ")+usoBR(l[0])+(l.length===1?".":" a "+usoBR(l[l.length-1])+"."):"Nenhum dia nesse período.";
+    }
+    document.getElementById("uso_rec_ate").onchange=function(){mexeu.ate=1;recPinta();};
+    document.getElementById("uso_rec_fer").onchange=recPinta;
+    document.getElementById("uso_rec_fer").checked=recEd?!!recEd.fer:true;
+    if(recEd)document.getElementById("uso_rec_ate").value=recEd.ate;
     function perForm(){
       var multi=document.getElementById("uso_periodo_tipo").value==="multi";
       var a=document.getElementById("uso_data_main").value||dstr(new Date());
@@ -14611,7 +14735,7 @@ function openPpssKpiDrawer(navio,metric,tipo){
     }
     function refreshViaturas(){
       var cur=vSel.value;
-      var lista=usoLivres(perForm());
+      var lista=usoLivres(perForm(),tipo()==="rec"||!!recEd);
       vSel.innerHTML=lista.length?lista.map(function(r){return '<option value="'+r.id+'">'+esc(r.placa||r.modelo)+" — "+esc(r.modelo||"")+'</option>';}).join(""):'<option value="">— nenhuma viatura nessa condição —</option>';
       if(edit&&!hasOpt(edit.vid))vSel.insertAdjacentHTML("beforeend",'<option value="'+esc(edit.vid)+'">'+esc(edit.placa||edit.modelo||"?")+(edit.modelo?" — "+esc(edit.modelo):"")+'</option>');
       if(cur&&hasOpt(cur))vSel.value=cur;
@@ -14635,23 +14759,35 @@ function openPpssKpiDrawer(navio,metric,tipo){
     document.getElementById("uso_itin_add").onclick=function(){itinPaint(itinVals().concat([""]));};
     function refreshPeriodo(){
       var t=document.getElementById("uso_periodo_tipo").value;
-      document.getElementById("uso_tempo_wrap").style.display=t==="dia"?"":"none";
+      document.getElementById("uso_tempo_wrap").style.display=t==="multi"?"none":"";
+      document.getElementById("uso_tipo_wrap").style.display=recEd?"none":"";
+      document.getElementById("uso_rec_wrap").style.display=t==="rec"||recEd?"":"none";
+      recPinta();
       document.getElementById("uso_fim_wrap").style.display=t==="multi"?"":"none";
       document.getElementById("uso_dev_wrap").style.display=t==="multi"?"":"none";
-      document.getElementById("uso_data_lbl").textContent=t==="dia"?"Data":"Início";
+      document.getElementById("uso_data_lbl").textContent=t==="dia"?"Data":t==="rec"?"Primeiro dia":"Início";
     }
     function refreshAll(){refreshViaturas();refreshFields();refreshPeriodo();}
     acaoSel.onchange=refreshAll;
-    motivoSel.onchange=refreshFields;
-    document.getElementById("uso_periodo_tipo").onchange=function(){refreshPeriodo();refreshViaturas();};
-    document.getElementById("uso_data_main").onchange=refreshViaturas;
+    motivoSel.onchange=function(){
+      var rot=motivoSel.value.indexOf("rotina")===0;
+      if(!edit&&!mexeu.tipo&&(rot||tipo()==="rec")){ // rotina já abre como repetição no 1º tempo; dá para trocar
+        document.getElementById("uso_periodo_tipo").value=rot?"rec":"dia";
+        if(!mexeu.tempo)document.getElementById("uso_tempo").value=rot?"1º tempo":"Dia todo";
+        refreshPeriodo();refreshViaturas();
+      }
+      refreshFields();
+    };
+    document.getElementById("uso_periodo_tipo").onchange=function(){mexeu.tipo=1;refreshPeriodo();refreshViaturas();};
+    document.getElementById("uso_data_main").onchange=function(){refreshViaturas();recPinta();};
     document.getElementById("uso_data_fim").onchange=refreshViaturas;
-    document.getElementById("uso_tempo").onchange=refreshViaturas;
+    document.getElementById("uso_tempo").onchange=function(){mexeu.tempo=1;refreshViaturas();};
     acaoSel.value=edit?(edit.acao||"em_uso"):(opt.acao||"em_uso");motivoSel.value=edit?(edit.motivo||"navio"):"navio";
     document.getElementById("uso_periodo_tipo").value=(edit&&edit.dataFim&&edit.dataFim!==edit.data)?"multi":"dia";
     refreshAll();
     var dEl=document.getElementById("uso_data_main");
     if(dEl)dEl.value=(edit&&edit.data)||opt.date||dstr(new Date());
+    recPinta();
     var fEl=document.getElementById("uso_data_fim");
     if(fEl)fEl.value=(edit&&edit.dataFim)||"";
     var tEl=document.getElementById("uso_tempo");
@@ -14665,7 +14801,7 @@ function openPpssKpiDrawer(navio,metric,tipo){
     if(edit){
       vSel.value=edit.vid;
       var sv=function(id,v){var el2=document.getElementById(id);if(el2&&v!=null)el2.value=v;};
-      sv("uso_navio",edit.navio);sv("uso_om",edit.om);sv("uso_destino",edit.destino);sv("uso_militar",edit.militar);sv("uso_motorista",edit.motorista);sv("uso_hora",edit.hora);sv("uso_faina",edit.faina);
+      sv("uso_navio",edit.navio);sv("uso_om",edit.om);sv("uso_destino",edit.destino);sv("uso_militar",edit.militar);sv("uso_motorista",edit.motorista);sv("uso_faina",edit.faina);
     }else if(opt.vid){
       if(!Array.prototype.some.call(vSel.options,function(o){return o.value===opt.vid;})){
         var rv0=vtrRows.find(function(x){return x.id===opt.vid;});
@@ -14673,7 +14809,7 @@ function openPpssKpiDrawer(navio,metric,tipo){
       }
       vSel.value=opt.vid;
     }
-    var h3=bg.querySelector(".mh h3");if(h3)h3.textContent=edit?"✎ Editar lançamento de uso":"+ Uso da viatura";
+    var h3=bg.querySelector(".mh h3");if(h3)h3.textContent=recEd?"✎ Editar uso de rotina":edit?"✎ Editar lançamento de uso":"+ Uso da viatura";
     var dl=document.getElementById("uso_del");if(dl){dl.style.display=edit?"":"none";dl.onclick=function(){garUsoExcluir(edit.id,closeUsoModal);};}
     var cf=document.getElementById("uso_confirm");if(cf)cf.textContent=edit?"Salvar":"Registrar uso";
     bg.classList.add("open");
@@ -14699,16 +14835,26 @@ function openPpssKpiDrawer(navio,metric,tipo){
     var r=garRow(vId),ed=usoEditId?vtrUsoLog.find(function(x){return x.id===usoEditId;}):null;
     if(usoEditId&&!ed){toast("Lançamento não encontrado.","info");closeUsoModal();return;}
     if(!r&&!ed)return;
+    var itin=Array.prototype.map.call(document.querySelectorAll("#uso_itin_dest .uso-itin-d"),function(el2){return el2.value.trim();}).filter(Boolean);
+    var rec=!ed&&document.getElementById("uso_periodo_tipo").value==="rec",tirar={};
+    var campos={vid:vId,placa:r?r.placa||"":ed.placa||"",modelo:r?r.modelo||"":ed.modelo||"",acao:acao,motivo:motivo,tempo:per.tempo,navio:g("uso_navio"),om:g("uso_om"),destino:g("uso_destino"),militar:g("uso_militar"),motorista:g("uso_motorista"),faina:g("uso_faina"),itinOrigem:g("uso_itin_origem"),itinDest:itin};
+    function fechaUso(){
+      renderGaragem();closeUsoModal();
+      var l=document.getElementById("garUsoLstBg");if(garUsoLstFil&&l&&l.classList.contains("open"))garUsoList(garUsoLstFil);
+    }
+    if(ed&&ed.rec){if(await recSalva(ed,campos,per,usoRecForm()))fechaUso();return;}
     // IM no período só barra lançamento novo ou que mudou de viatura/datas (corrigir o motorista de um uso antigo segue livre).
-    if(r&&(!ed||ed.vid!==vId||ed.data!==per.data||(ed.dataFim||"")!==(per.dataFim||""))){
+    if(r&&!rec&&(!ed||ed.vid!==vId||ed.data!==per.data||(ed.dataFim||"")!==(per.dataFim||""))){
       var imD=garImRange(r,per.data,per.dataFim||per.data);
       if(imD){toast("Viatura IM em "+usoBR(imD)+" — altere a situação na ficha ou escolha outra viatura/período.","info");return;}
     }
-    if(acao==="em_uso"&&motivo!=="rotina"){
-      var choque=vtrUsoLog.find(function(e){return usoChoca(e,{id:usoEditId,vid:vId,data:per.data,dataFim:per.dataFim,tempo:per.tempo});});
+    if(acao==="em_uso"&&motivo!=="rotina"&&!rec){
+      var ch=vtrUsoLog.filter(function(e){return usoChoca(e,{id:usoEditId,vid:vId,data:per.data,dataFim:per.dataFim,tempo:per.tempo});}),choque=ch.find(function(e){return !e.rec;});
       if(choque){toast("Viatura já em uso de "+usoBR(choque.data)+(usoFim(choque)!==choque.data?" a "+usoBR(usoFim(choque)):"")+" ("+usoQuemE(choque)+"). Escolha outra viatura ou outro período.","info");return;}
+      if(ch.length&&!await aaPergunta("A viatura está na rotina em "+(ch.length===1?usoBR(ch[0].data):ch.length+" desses dias"),{txt:usoQuemE(ch[0])+"\n\nTirar a rotina "+(ch.length===1?"desse dia":"desses dias")+" e lançar este uso?",sim:"Tirar e lançar",nao:"Voltar"}))return;
+      ch.forEach(function(e){tirar[e.id]=1;});
     }
-    if(acao==="previsao"&&motivo!=="rotina"&&(!ed||ed.vid!==vId||ed.data!==per.data||(ed.dataFim||"")!==(per.dataFim||"")||ed.tempo!==per.tempo)){
+    if(acao==="previsao"&&motivo!=="rotina"&&!rec&&(!ed||ed.vid!==vId||ed.data!==per.data||(ed.dataFim||"")!==(per.dataFim||"")||ed.tempo!==per.tempo)){
       var xNovo={id:usoEditId,vid:vId,data:per.data,dataFim:per.dataFim,tempo:per.tempo};
       var prv=vtrUsoLog.find(function(e){return usoChoca(e.acao==="previsao"?Object.assign({},e,{acao:"em_uso"}):e,xNovo);});
       if(prv&&!await aaPergunta("Esta viatura já tem "+(prv.acao==="previsao"?"previsão de saída":"uso lançado"),{txt:usoBR(prv.data)+" · "+usoQuemE(prv)+"\n\nRegistrar mesmo assim?",sim:"Registrar",nao:"Voltar"}))return;
@@ -14717,34 +14863,25 @@ function openPpssKpiDrawer(navio,metric,tipo){
       var falta=(!g("uso_motorista")&&acao==="em_uso"?["motorista"]:[]).concat(g("uso_navio")||g("uso_om")||g("uso_destino")||g("uso_militar")||g("uso_faina")?[]:["quem pediu ou o destino"]);
       if(falta.length){toast("Informe "+falta.join(" e ")+".","err");return;}
     }
-    var cnh=garCondByNome(g("uso_motorista"));
-    if(cnh&&cnh.cnhVenc&&cnh.cnhVenc<(per.dataFim||per.data)&&!await aaPergunta("A CNH de "+cnh.nome+(cnh.cnhVenc<garHoje()?" venceu em ":" vence em ")+usoBR(cnh.cnhVenc),{txt:(cnh.cnhVenc<garHoje()?"":"É antes do fim deste uso.\n\n")+"Registrar mesmo assim?",sim:"Registrar",nao:"Voltar"}))return;
+    if(rec){if(await recLanca(campos,per.data,usoRecForm()))fechaUso();return;}
+    if(!await recCnhOk(g("uso_motorista"),per.dataFim||per.data,"Registrar"))return;
     var pre=garSnap();
-    var itin=Array.prototype.map.call(document.querySelectorAll("#uso_itin_dest .uso-itin-d"),function(el2){return el2.value.trim();}).filter(Boolean);
+    vtrUsoLog=vtrUsoLog.filter(function(x){return !tirar[x.id];});
     if(ed){
       var e=ed;
       if(e.auto)e.vidFixo=true;
-      e.vid=vId;if(r){e.placa=r.placa||"";e.modelo=r.modelo||"";}
-      e.acao=acao;e.motivo=motivo;
-      e.data=per.data;e.dataFim=per.dataFim;e.tempo=per.tempo;e.devolucao=per.devolucao;
-      e.navio=g("uso_navio");e.om=g("uso_om");e.destino=g("uso_destino");e.militar=g("uso_militar");e.motorista=g("uso_motorista");
-      if(document.getElementById("uso_hora"))e.hora=g("uso_hora");
-      e.itinOrigem=g("uso_itin_origem");
-      e.faina=g("uso_faina");
-      e.itinDest=itin;
+      Object.assign(e,campos,{data:per.data,dataFim:per.dataFim,devolucao:per.devolucao});
+      if(e.hora)e.hora="";
       if(e.ret&&e.ret.data&&(e.ret.data<e.data||e.ret.data>usoFim(e)))delete e.ret; // período mudou para fora do retorno registrado
       garSaveUso();
       garUndo("Editar lançamento de uso",pre);
       toast("✓ Lançamento atualizado","ok");
-      renderGaragem();
-      closeUsoModal();
-      var lst=document.getElementById("garUsoLstBg");
-      if(garUsoLstFil&&lst&&lst.classList.contains("open"))garUsoList(garUsoLstFil);
+      fechaUso();
       return;
     }
     var lbl=VTR_USO_META[acao==="previsao"?"saida_prevista":"em_uso"].lbl;
     auditPushOne("vtr_tbl",r.id,"Uso: "+lbl+" — "+(USO_MOTIVO_LBL[motivo]||motivo)+" · "+usoBR(per.data)+(per.dataFim&&per.dataFim!==per.data?" a "+usoBR(per.dataFim):""));
-    vtrUsoLog.push({id:usoUid(),vid:r.id,placa:r.placa||"",modelo:r.modelo||"",acao:acao,motivo:motivo,data:per.data,dataFim:per.dataFim,tempo:per.tempo,devolucao:per.devolucao,hora:g("uso_hora"),navio:g("uso_navio"),om:g("uso_om"),destino:g("uso_destino"),militar:g("uso_militar"),motorista:g("uso_motorista"),faina:g("uso_faina"),itinOrigem:g("uso_itin_origem"),itinDest:itin,ts:Date.now()});
+    vtrUsoLog.push(Object.assign({id:usoUid()},campos,{data:per.data,dataFim:per.dataFim,devolucao:per.devolucao,ts:Date.now()}));
     garSaveUso();
     garUndo("Uso viatura "+garNome(r)+": → "+lbl,pre);
     toast("✓ "+lbl,"ok");
@@ -14948,8 +15085,9 @@ function openPpssKpiDrawer(navio,metric,tipo){
       '<div class="gar-sub">'+([kmMes!==null?"No mês: "+garKmFmt(kmMes)+" km":"",oleo?(oleo.faltam<=0?"Troca de óleo vencida há "+garKmFmt(-oleo.faltam)+" km":"Próxima troca de óleo em "+garKmFmt(oleo.faltam)+" km"):"",cons?"Consumo médio: "+cons.toFixed(1).replace(".",",")+" km/l":""].filter(Boolean).join(" · ")||"Sem leituras suficientes para os indicadores.")+'</div>'+
       '<div class="gar-acts"><button type="button" class="gar-act" data-pa="km">Atualizar leitura</button></div></div>';
     var prox=vtrUsoLog.filter(function(x){return x.vid===r.id&&!x.cancel&&!(x.auto&&x.motivo==="rotina")&&usoFim(x)>=hoje&&!(x.ret&&x.ret.data<=hoje);}).sort(function(a,b){return(a.data||"").localeCompare(b.data||"");});
+    prox=recAgrupa(prox);
     html+='<div class="gar-box"><h4>Próximos usos</h4>'+
-      (prox.length?prox.slice(0,6).map(function(x){return '<div class="gar-kv"><span>'+esc(garUsoPer(x))+'</span><b>'+esc((USO_ACAO_LBL[x.acao]||"")+" — "+usoQuemE(x))+' <button type="button" class="gar-act" data-ue="'+x.id+'" title="Editar uso">✎</button> <button type="button" class="gar-act" data-ux="'+x.id+'" title="Excluir uso" aria-label="Excluir uso" style="color:var(--ink-red)">✕</button></b></div>';}).join("")+(prox.length>6?'<div class="gar-sub">+'+(prox.length-6)+' no calendário</div>':""):'<div class="gar-sub" style="font-style:italic">Nenhum uso agendado.</div>')+
+      (prox.length?prox.slice(0,6).map(function(g){var x=g.e;return '<div class="gar-kv"><span>'+esc(garUsoPer(x))+(x.rec?'<br>Rotina: '+esc(recTxt(x.rec))+' ('+g.n+(g.n===1?' dia)':' dias)'):"")+'</span><b>'+esc((USO_ACAO_LBL[x.acao]||"")+" — "+usoQuemE(x))+' <button type="button" class="gar-act" data-ue="'+x.id+'" title="Editar uso">✎</button> <button type="button" class="gar-act" data-ux="'+x.id+'" title="Excluir uso" aria-label="Excluir uso" style="color:var(--ink-red)">✕</button></b></div>';}).join("")+(prox.length>6?'<div class="gar-sub">+'+(prox.length-6)+' no calendário</div>':""):'<div class="gar-sub" style="font-style:italic">Nenhum uso agendado.</div>')+
 '</div></div>';
     c.innerHTML=html;
     c.querySelectorAll(".gar-alert").forEach(function(b){b.onclick=function(){garFichaSt.tab=b.dataset.tab;garFichaSt.form=null;garFichaPaint();};});
@@ -14978,6 +15116,7 @@ function openPpssKpiDrawer(navio,metric,tipo){
     else if(a==="del")garUsoExcluir(e.id,garFichaPaint);
     else if(a==="uso")garUsoFromFicha({vid:r.id,date:garHoje()});
     else if(a==="prev")garUsoFromFicha({vid:r.id,date:garHoje(),acao:"previsao"});
+    else if(a==="cancel"&&e.rec)garUsoExcluir(e.id,garFichaPaint);
     else if(a==="cancel"){
       if(!await aaPergunta("Cancelar esta previsão de uso?",{txt:usoBR(e.data)+" · "+usoQuemE(e),sim:"Cancelar previsão",nao:"Voltar",exc:true}))return;
       var pre=garSnap();
@@ -15279,13 +15418,18 @@ function openPpssKpiDrawer(navio,metric,tipo){
 
   /* ── Aba "Histórico": situação, usos, manutenções, abastecimentos e edições de cadastro numa só linha do tempo ── */
   function garHistItems(r){
-    var it=[],nR=0;
+    var it=[],nR=0,rot={};
     garSitHist(r.id).forEach(function(e){it.push({d:e.data,k:"sit",cor:garSitColor(e.para),t:"Situação: "+(e.de||"—")+" → "+(e.para||"—"),s:[e.motivo,e.prev?"previsão de retorno "+usoBR(e.prev):""].filter(Boolean).join(" · ")});});
     vtrUsoLog.forEach(function(e){
       if(e.vid!==r.id||e.cancel)return;
       if(e.auto&&e.motivo==="rotina"){nR++;return;}
+      if(e.rec&&!e.ret){(rot[e.rec.id]||(rot[e.rec.id]=[])).push(e);return;}
       it.push({d:e.data,k:"uso",cor:e.acao==="previsao"?"var(--c-amber)":"var(--c-red)",t:(USO_ACAO_LBL[e.acao]||e.acao)+" — "+usoQuemE(e),
         s:[garUsoPer(e),USO_MOTIVO_LBL[e.motivo],e.motorista?"Motorista: "+e.motorista:"",e.ret?"retorno em "+usoBR(e.ret.data)+(e.ret.km&&e.kmSaida&&e.ret.km>=e.kmSaida?" · "+garKmFmt(e.ret.km-e.kmSaida)+" km rodados":"")+(e.ret.obs?" · "+e.ret.obs:""):""].filter(Boolean).join(" · ")});
+    });
+    Object.keys(rot).forEach(function(k){
+      var l=rot[k].sort(function(a,b){return a.data.localeCompare(b.data);}),u=l[l.length-1];
+      it.push({d:l[0].data,k:"uso",cor:u.acao==="previsao"?"var(--c-amber)":"var(--c-red)",t:"Rotina — "+usoQuemE(u),s:recTxt(u.rec)+" · "+l.length+(l.length===1?" dia":" dias")+(u.motorista?" · Motorista: "+u.motorista:"")});
     });
     vtrManut.forEach(function(m){if(m.vid===r.id)it.push({d:garManData(m),k:"man",cor:garManCor(m),t:"Manutenção ("+(MAN_ST[m.status]||"")+"): "+(m.desc||""),s:garManSub(m)});});
     vtrAbast.forEach(function(a){if(a.vid===r.id)it.push({d:a.data,k:"aba",cor:"var(--border2)",t:"Abastecimento: "+garAbaTxt(a),s:[a.comb,a.km?garKmFmt(a.km)+" km":"",a.local].filter(Boolean).join(" · ")});});
