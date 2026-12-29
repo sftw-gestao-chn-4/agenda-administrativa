@@ -18185,15 +18185,16 @@ function pessoalAnosGravados(){
         divTotals[dv]=(divTotals[dv]||0)+1;
         if(st){
           outNow++;
+          if(st!=="fgozo"&&st!=="fprev")continue; // o choque da divisão só conta férias e previsão de férias
           var po=(r.posto||"").trim(),no=(r.nome||"").trim()||"—";
           (byDiv[dv]=byDiv[dv]||[]).push(po?po+" "+no:no);
         }
       }
       if(outNow>peakCount){peakCount=outNow;peakDay=d;}
-      // choque de férias por divisão: 2+ da mesma divisão fora no mesmo dia (divisão desguarnecida)
+      // choque de férias por divisão: LTS, dispensa, destaque e afastamento não contam
       for(var dv2 in byDiv){
         var tot=divTotals[dv2]||0;
-        // choque = 50% ou mais da divisão (com 2+ militares) fora no mesmo dia
+        // choque = 50% ou mais da divisão (com 2+ militares) de férias no mesmo dia
         if(tot>=2 && byDiv[dv2].length*2>=tot && byDiv[dv2].length>((divClash[dv2]||{}).count||0)){
           divClash[dv2]={count:byDiv[dv2].length,day:d,names:byDiv[dv2].slice(),total:tot};
         }
@@ -18205,7 +18206,7 @@ function pessoalAnosGravados(){
     }
     Object.keys(divClash).sort(function(a,b){return divClash[b].count-divClash[a].count;}).forEach(function(dv){
       var c=divClash[dv];
-      msgs.push('<div class="ferias-msg warn" style="display:block">⚠ Choque de férias/afastamento na <b>'+esc(dv)+'</b> em '+c.day+'/'+mm+': <b>'+c.count+' de '+c.total+'</b> fora ao mesmo tempo (≥50% da divisão) — '+esc(c.names.join(", "))+'.</div>');
+      msgs.push('<div class="ferias-msg warn" style="display:block">⚠ Choque de férias na <b>'+esc(dv)+'</b> em '+c.day+'/'+mm+': <b>'+c.count+' de '+c.total+'</b> de férias ao mesmo tempo (≥50% da divisão) — '+esc(c.names.join(", "))+'.</div>');
     });
     box.innerHTML=msgs.length?'<div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">'+msgs.join("")+'</div>':"";
   }
