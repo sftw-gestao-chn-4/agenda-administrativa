@@ -958,6 +958,19 @@ body.aa-login-open #app_sea{filter:blur(14px) saturate(.95) brightness(.38);opac
 .cfg-cores button[aria-pressed=true]{outline:2px solid var(--text);outline-offset:3px}
 @media(pointer:coarse){.cfg-seg button{min-height:42px}.cfg-cores button{width:42px;height:42px}}
 @media(max-width:1000px){.cfg-g{display:flex;flex-direction:column;align-items:stretch}.cfg-g>div{display:contents}.cfg-u{order:1}}
+@media(min-width:769px){
+#aa_admin .aa-admin-utable,#aa_admin .aa-admin-utable tbody{display:block;width:100%}
+#aa_admin .aa-admin-utable thead{display:none}
+#aa_admin .aa-admin-utable tr{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"em em" "ro st" "ac ac";gap:2px 12px;padding:12px 0;border-top:1px solid var(--border)}
+#aa_admin .aa-admin-utable td{display:block;min-width:0;padding:0;border:0}
+#aa_admin .aa-admin-utable td:nth-child(1){grid-area:em;font-weight:600;overflow-wrap:anywhere}
+#aa_admin .aa-admin-utable td:nth-child(2){grid-area:ro;font-size:var(--fs-sm);color:var(--text2)}
+#aa_admin .aa-admin-utable td:nth-child(3){grid-area:st;font-size:var(--fs-sm);color:var(--text2)}
+#aa_admin .aa-admin-utable td:nth-child(4){grid-area:ac;display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+#aa_admin .aa-admin-utable td:nth-child(4) .btn{margin:0;white-space:nowrap}
+}
+#aa_admin .aa-admin-utable button[data-act="del"]{color:var(--ink-red)}
+@media(max-width:768px){#aa_admin .aa-admin-utable td:nth-child(4) button:last-child:nth-child(odd){grid-column:1/-1}}
 .aa-admin-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .aa-admin-msg{font-size:var(--fs-ui);padding:8px 12px;border-radius:var(--r-sm);margin-bottom:12px;display:none}
 .aa-admin-msg.on{display:block}
@@ -2800,7 +2813,7 @@ html.fx-off #obr_kpis .kpi.obr-pulse::after,html.fx-off .obr-card[data-g="seg"] 
       <div id="aa_admin_list"></div>
   </section>
   <section class="cfg-c cfg-u"><h2>Regras gerais</h2><p>Mudam o app de todos os usuários.</p>
-    <div class="cfg-l" id="cfg_todos"><button class="menu-item" id="feriadosbtn" type="button" data-d="Contam nos prazos da Agenda e no rancho automático da Garagem">Feriados e dias sem expediente<span class="cfg-ir">›</span></button><button class="menu-item" id="mq_geral" type="button" data-d="Só o administrador vê esta opção"></button></div>
+    <div class="cfg-l" id="cfg_todos"><button class="menu-item" id="feriadosbtn" type="button" data-d="Contam nos prazos da Agenda e no uso recorrente da Garagem">Feriados e dias sem expediente<span class="cfg-ir">›</span></button><button class="menu-item" id="mq_geral" type="button" data-d="Só o administrador vê esta opção"></button></div>
   </section>
   </div><div>
   <section class="cfg-c"><h2>Aparência</h2><p>Vale só neste aparelho.</p>
@@ -4024,6 +4037,7 @@ function aaAdminRenderList(users){
       +'<td>'
       +'<button class="btn" data-act="reset" data-id="'+esc(u.id)+'" data-email="'+esc(u.email)+'">Resetar senha</button>'
       +'<button class="btn" data-act="toggle" data-id="'+esc(u.id)+'" data-dis="'+(off?"0":"1")+'">'+(off?"Reativar":"Desativar")+'</button>'
+      +(u.role==="admin"?'':'<button class="btn" data-act="del" data-id="'+esc(u.id)+'" data-email="'+esc(u.email)+'">Excluir</button>')
       +'</td></tr>';
   });
   h+='</tbody></table>';
@@ -4034,6 +4048,14 @@ async function aaAdminReload(){
   aaAdminMsg("Carregando…");
   try{var j=await aaAdminCall("list");aaAdminMsg("");aaAdminRenderList(j.users);}
   catch(e){aaAdminMsg(e.message,"err");document.getElementById("aa_admin_list").innerHTML="";}
+}
+// Quem decide é o banco (seguranca/excluir-usuario.sql): só administrador, nunca a própria conta nem outro administrador.
+async function aaExcluiConta(id){
+  var tok=aaToken(),r;if(!tok)throw new Error("Sessão expirada. Entre novamente.");
+  try{r=await fetch(SB_URL+"/rest/v1/rpc/aa_excluir_usuario",{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+tok,"Content-Type":"application/json"},body:JSON.stringify({alvo:id})});}
+  catch(e){throw new Error("Sem conexão com o servidor. Atualize a lista para ver se a conta saiu.");}
+  if(r.status===404)throw new Error("Excluir ainda não foi liberado no banco. Falta rodar o SQL excluir-usuario no Supabase.");
+  if(!r.ok){var j={};try{j=await r.json();}catch(e){}throw new Error(j.message||("Erro "+r.status));}
 }
 async function aaAdminAction(ev){
   var b=ev.currentTarget;var act=b.getAttribute("data-act");var id=b.getAttribute("data-id");
@@ -4048,6 +4070,12 @@ async function aaAdminAction(ev){
       if(dis&&!await aaPergunta("Desativar esta conta?",{txt:"Ela deixa de entrar no app. Dá para reativar depois, nesta mesma lista.",sim:"Desativar",exc:true}))return;
       await aaAdminCall("set_disabled",{user_id:id,disabled:dis});
       aaAdminMsg(dis?"Conta desativada.":"Conta reativada.","ok");await aaAdminReload();
+    }else if(act==="del"){
+      var em=b.getAttribute("data-email");
+      if(!await aaPergunta("Excluir "+em+"?",{txt:"O acesso é apagado e não dá para desfazer. O que essa pessoa lançou no app continua. Para só bloquear a entrada, use Desativar.",sim:"Excluir conta",exc:true}))return;
+      b.disabled=true;
+      try{await aaExcluiConta(id);}catch(e){b.disabled=false;throw e;}
+      await aaAdminReload();aaAdminMsg("Conta "+em+" excluída.","ok");
     }
   }catch(e){aaAdminMsg(e.message,"err");}
 }
