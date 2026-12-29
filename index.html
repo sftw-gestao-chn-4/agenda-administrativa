@@ -3675,6 +3675,7 @@ start();
       <div class="fld full"><label>Descrição da faina</label><input id="uso_faina" placeholder="Ex.: Transporte de material para o NHoGSampaio"></div>
     </div>
     <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px">
+      <button class="brestore danger" id="uso_del" style="display:none;margin-right:auto">Excluir</button>
       <button class="nv-cancelbtn" id="uso_cancel">Cancelar</button>
       <button class="bsave" id="uso_confirm">Registrar uso</button>
     </div>
@@ -4078,7 +4079,7 @@ function sbLoadFetch(att){
     var d=Date.parse(r.headers.get("date")),t1=Date.now();if(d)srvSkew=d<t0?d-t0:d>t1?d-t1:0;return r;
   });
 }
-// Relógio do aparelho x hora do servidor. Virada de ano, limpeza de previsões e rancho automático gravam pela data:
+// Relógio do aparelho x hora do servidor. Virada de ano e limpeza de previsões gravam pela data:
 // com o relógio errado (ou sem a hora do servidor para conferir), não rodam.
 var srvSkew=NaN;
 function clockBad(agora){
@@ -4747,7 +4748,7 @@ function trigDL(fn,ct,tp){var b=new Blob([ct],{type:tp||"application/json"});var
 
 /* ── DATAS ── */
 /* Feriados e dias sem expediente (chave ag_feriados): {off:{id:1},on:{id:1},extra:[{d:"AAAA-MM-DD",n:"nome"}]}.
-   Só valem para "dia útil" (prazos da Agenda e rancho automático); não mudam prazo de dia fixo. */
+   Só valem para "dia útil" (prazos da Agenda); não mudam prazo de dia fixo. */
 var feriadosCfg={};
 var FERIADOS_BASE=[
   {id:"ano",n:"Confraternização Universal",m:1,d:1},{id:"belem",n:"Aniversário de Belém",m:1,d:12,opc:1},
@@ -7863,14 +7864,13 @@ document.getElementById("rbg").onclick=function(e){if(e.target.id==="rbg")closeM
 document.getElementById("r_print").onclick=function(){window.print();};
 
 /* ── FERIADOS E DIAS SEM EXPEDIENTE ── */
-var garFeriadoHook=null; // Garagem refaz o rancho automático quando a lista muda
 function openFeriados(ano){
   var y=ano||curYear,bg=ensureModal("ferBg","Feriados e dias sem expediente"),b=bg.querySelector(".mbody");
   delete bg.dataset.sujo;
   var c=feriadosCfg||{},SEM=["dom","seg","ter","qua","qui","sex","sáb"];
   function br(d){return fmtD(d)+" · "+SEM[d.getDay()];}
   var ex=(c.extra||[]).filter(function(x){return x.d.slice(0,4)===String(y);}).sort(function(p,q){return p.d.localeCompare(q.d);});
-  b.innerHTML='<div class="fer-nota">Os dias marcados deixam de contar como dia útil nos prazos da Agenda e no rancho automático. Prazo de dia fixo não muda.</div>'+
+  b.innerHTML='<div class="fer-nota">Os dias marcados deixam de contar como dia útil nos prazos da Agenda. Prazo de dia fixo não muda.</div>'+
     '<div class="fer-ano"><button type="button" class="btn" data-fy="'+(y-1)+'" aria-label="Ano anterior">‹</button><b>'+y+'</b><button type="button" class="btn" data-fy="'+(y+1)+'" aria-label="Próximo ano">›</button></div>'+
     '<div class="fer-l">'+FERIADOS_BASE.map(function(f){return{f:f,d:feriadoData(f,y)};}).sort(function(p,q){return p.d-q.d;}).map(function(x){
       return'<label class="fer-i"><input type="checkbox" data-fid="'+x.f.id+'"'+(feriadoAtivo(x.f)?" checked":"")+'><span>'+esc(x.f.n)+'</span><em>'+br(x.d)+'</em></label>';}).join("")+'</div>'+
@@ -7878,8 +7878,8 @@ function openFeriados(ano){
     (ex.length?ex.map(function(x){return'<div class="fer-i"><span>'+esc(x.n)+'</span><em>'+br(new Date(x.d+"T00:00:00"))+'</em><button type="button" class="nv-cancelbtn" data-fdel="'+x.d+'" title="Excluir">✕</button></div>';}).join(""):'<div class="fer-nota">Nenhum. Inclua licenciamentos, pontos facultativos e portarias.</div>')+
     '<div class="fer-add"><input type="date" id="fer_d" min="'+y+'-01-01" max="'+y+'-12-31" aria-label="Data"><input id="fer_n" placeholder="Ex.: Recírio, licenciamento" aria-label="Motivo"><button type="button" class="bsave" id="fer_ok">Incluir</button></div>';
   async function grava(n){var ant=feriadosCfg;feriadosCfg=n;await svs(K.fer,n);
-    pushUndo("Feriados",async function(){feriadosCfg=ant;await svs(K.fer,ant);if(garFeriadoHook)garFeriadoHook();});
-    if(garFeriadoHook)garFeriadoHook();renderCurrentView();openFeriados(y);}
+    pushUndo("Feriados",async function(){feriadosCfg=ant;await svs(K.fer,ant);});
+    renderCurrentView();openFeriados(y);}
   function copia(){return JSON.parse(JSON.stringify(feriadosCfg||{}));}
   b.querySelectorAll("[data-fy]").forEach(function(x){x.onclick=function(){openFeriados(+x.dataset.fy);};});
   b.querySelectorAll("[data-fid]").forEach(function(x){x.onchange=function(){var n=copia(),f=FERIADOS_BASE.find(function(z){return z.id===x.dataset.fid;}),k=f.opc?"on":"off";
@@ -14033,9 +14033,9 @@ function openPpssKpiDrawer(navio,metric,tipo){
   function usoQuemE(e){if(e.motivo==="navio")return e.navio||"—";if(e.motivo==="om")return e.om||"—";if(e.motivo==="comissao")return e.destino||e.militar||"—";if(e.motivo==="rotina_diretor")return"Rotina (Diretor)";return"Rotina (rancho CeIMBe)";}
   function usoFim(e){return e.dataFim&&e.dataFim>=e.data?e.dataFim:e.data;}
   function usoCovers(e,ds){return !e.cancel&&!!e.data&&e.data<=ds&&ds<=usoFim(e);}
-  // "Em uso" que ocupa a viatura no período de x (rancho fica de fora: garRanchoConflito trata dele)
+  // "Em uso" que ocupa a viatura no período de x (o rancho automático antigo fica de fora)
   function usoChoca(e,x){
-    if(e.cancel||e.id===x.id||e.vid!==x.vid||e.acao!=="em_uso"||e.motivo==="rotina"||!e.data)return false;
+    if(e.cancel||e.id===x.id||e.vid!==x.vid||e.acao!=="em_uso"||(e.auto&&e.motivo==="rotina")||!e.data)return false;
     var xf=usoFim(x),ef=usoFim(e),efC=ef;
     if(e.ret&&e.ret.data&&e.ret.data<=ef){efC=garIso(e.ret.data,-1);if(efC<e.data)return false;} // devolvida: o dia do retorno fica livre
     if(e.data>xf||efC<x.data)return false;
@@ -14363,64 +14363,35 @@ function openPpssKpiDrawer(navio,metric,tipo){
       '<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;flex-wrap:wrap">'+
         (garRow(e.vid)&&e.acao==="previsao"?'<button class="nv-editbtn blue" id="garres_saida">▶ Confirmar saída</button>':'')+
         (garRow(e.vid)&&e.acao==="em_uso"&&!e.ret&&e.data<=garHoje()?'<button class="nv-editbtn blue" id="garres_ret">↩ Registrar retorno</button>':'')+
+        '<button class="brestore danger" id="garres_del">Excluir uso</button>'+
         '<button class="nv-editbtn" id="garres_edit">✎ Editar</button></div>';
+    document.getElementById("garres_del").onclick=function(){garUsoExcluir(e.id,function(){bg.classList.remove("open");});};
     document.getElementById("garres_edit").onclick=function(){bg.classList.remove("open");openUsoModal({edit:e});};
     var bS=document.getElementById("garres_saida"),bR=document.getElementById("garres_ret");
     if(bS)bS.onclick=function(){bg.classList.remove("open");garFicha(e.vid,"painel",{type:"saida",id:e.id});};
     if(bR)bR.onclick=function(){bg.classList.remove("open");garFicha(e.vid,"painel",{type:"ret",id:e.id});};
     bg.classList.add("open");
   }
-  /* ── Rancho CeIMBe diário: lançamento automático (1º tempo, 10:00) sempre com a S10;
-     se a S10 estiver IM ou emprestada no dia, a L200 assume. ── */
-  function garRanchoViatura(ds){
-    var s10=null,l200=null;
-    vtrRows.forEach(function(r){
-      if(r.existencia==="0")return;
-      if(!s10&&/S10/i.test(r.modelo||""))s10=r;
-      if(!l200&&/L200/i.test(r.modelo||""))l200=r;
-    });
-    function ok(r){
-      if(!r)return false;
-      if(garImOn(r,ds))return false;
-      return !vtrUsoLog.some(function(e){return e.vid===r.id&&e.acao==="em_uso"&&e.motivo!=="rotina"&&usoCovers(e,ds)&&e.tempo!=="2º tempo";});
-    }
-    if(ok(s10))return s10;
-    if(ok(l200))return l200;
-    return null;
+  /* O rancho CeIMBe deixou de ser lançado sozinho em 30/12/2026: a S10 só sai sob demanda.
+     Tira o que o lançamento automático deixou desse dia em diante e ninguém completou; o histórico fica. */
+  function garLimpaRancho(){
+    var n=vtrUsoLog.length;
+    vtrUsoLog=vtrUsoLog.filter(function(e){return!(e.auto&&e.motivo==="rotina"&&e.data>="2026-12-30"&&!e.motorista&&!e.vidFixo&&!e.ret);});
+    if(vtrUsoLog.length!==n)garSaveUso();
   }
-  garFeriadoHook=function(){if(vtrRows.length)garEnsureRancho();};
-  function garEnsureRancho(){
-    if(clockBad(true))return;
-    var today=new Date(),y=today.getFullYear();
-    var added=0,removed=0,moved=0,hoje=dstr(today);
-    // Rancho é só de segunda a sexta: remove lançamentos automáticos que caíram em sáb/dom.
-    vtrUsoLog=vtrUsoLog.filter(function(e){
-      if(e.motivo==="rotina"&&e.auto&&e.data){
-        var p=e.data.split("-"),dw=new Date(+p[0],+p[1]-1,+p[2]).getDay();
-        if(dw===0||dw===6||(e.data>hoje&&!e.motorista&&!e.vidFixo&&feriadoNome(new Date(e.data+"T00:00:00")))){removed++;return false;}
-      }
-      return true;
-    });
-    vtrUsoLog.forEach(function(e){
-      if(!e.auto||e.motivo!=="rotina"||e.cancel||e.vidFixo||!e.data||e.data<=hoje)return;
-      var v=garRanchoViatura(e.data);
-      if(v&&v.id!==e.vid){e.vid=v.id;e.placa=v.placa||"";e.modelo=v.modelo||"";moved++;}
-    });
-    // Lança o rancho para todos os dias úteis restantes do ano (alterações pontuais são feitas em cima do lançado).
-    var d=new Date(today.getFullYear(),today.getMonth(),today.getDate()),fim=new Date(y,11,31);
-    for(;d<=fim;d.setDate(d.getDate()+1)){
-      var dw=d.getDay();
-      if(dw===0||dw===6||feriadoNome(d))continue;
-      var ds=dstr(d);
-      if(vtrUsoLog.some(function(e){return e.motivo==="rotina"&&e.data===ds;}))continue;
-      var v=garRanchoViatura(ds);
-      if(!v)continue;
-      vtrUsoLog.push({id:usoUid(),vid:v.id,placa:v.placa||"",modelo:v.modelo||"",acao:"em_uso",motivo:"rotina",data:ds,dataFim:"",tempo:"1º tempo",devolucao:"",hora:"1º tempo",itinOrigem:"CHN-4",itinDest:["CeIMBe"],motorista:"",auto:true,ts:Date.now()});
-      added++;
-    }
-    if(!added&&!removed&&!moved)return;
+  // Exclusão de um uso (resumo, janela de edição, ficha e lista): pergunta, apaga e deixa o Desfazer.
+  async function garUsoExcluir(id,depois){
+    var e=vtrUsoLog.find(function(x){return x.id===id;});
+    if(!e){toast("Lançamento não encontrado.","info");return;}
+    if(!await aaPergunta("Excluir este uso?",{txt:usoBR(e.data)+(usoFim(e)!==e.data?" a "+usoBR(usoFim(e)):"")+" · "+(e.placa||e.modelo||"?")+" · "+usoQuemE(e),sim:"Excluir",exc:true}))return;
+    var pre=garSnap();
+    vtrUsoLog=vtrUsoLog.filter(function(x){return x.id!==id;});
+    auditPushOne("vtr_tbl",e.vid,"Uso: excluído — "+(USO_MOTIVO_LBL[e.motivo]||e.motivo)+" · "+usoBR(e.data));
     garSaveUso();
-    if(added)setTimeout(function(){toast("🍞 Rancho CeIMBe lançado para os dias úteis até 31/12/"+y+" — 10:00 (1º tempo), S10 (L200 assume quando indisponível). Preencha os motoristas nos lançamentos.","info");},1400);
+    garUndo("Excluir uso de viatura",pre);
+    renderGaragem();
+    if(depois)depois();
+    toast("Uso excluído.","ok");
   }
   function garUsoList(fil){
     garUsoLstFil=fil||{y:garCalRef.y,m:garCalRef.m};fil=garUsoLstFil;
@@ -14447,15 +14418,8 @@ function openPpssKpiDrawer(navio,metric,tipo){
     }).join(""):'<div style="font-size:var(--fs-sm);color:var(--text3);font-style:italic;padding:8px 0">Nenhum lançamento no período.</div>')+
       '<div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="nv-editbtn" id="garuso_add">+ Inserir uso'+(fil.date?" em "+usoBR(fil.date):"")+'</button></div>';
     body.querySelectorAll("[data-ed]").forEach(function(b){b.onclick=function(){bg.classList.remove("open");usoOpenEdit(b.dataset.ed);};});
-    body.querySelectorAll("[data-del]").forEach(function(b){b.onclick=async function(){
-      var e=vtrUsoLog.find(function(x){return x.id===b.dataset.del;});
-      if(!e||!await aaPergunta("Excluir este lançamento?",{txt:usoBR(e.data)+" · "+(e.placa||e.modelo||"?")+" · "+usoQuemE(e),sim:"Excluir",exc:true}))return;
-      var pre=JSON.parse(JSON.stringify(vtrUsoLog));
-      if(e.auto&&e.motivo==="rotina")e.cancel=true;
-      else vtrUsoLog=vtrUsoLog.filter(function(x){return x.id!==e.id;});
-      garSaveUso();renderGarCal();garUsoList(garUsoLstFil);
-      pushUndo("Excluir lançamento de uso",async function(){vtrUsoLog=pre;garSaveUso();renderGarCal();});
-      toast("Lançamento excluído.","ok");
+    body.querySelectorAll("[data-del]").forEach(function(b){b.onclick=function(){
+      garUsoExcluir(b.dataset.del,function(){garUsoList(garUsoLstFil);});
     };});
     var add=document.getElementById("garuso_add");
     if(add)add.onclick=function(){bg.classList.remove("open");openUsoModal({date:fil.date||dstr(new Date())});};
@@ -14646,7 +14610,8 @@ function openPpssKpiDrawer(navio,metric,tipo){
       vSel.value=opt.vid;
     }
     var h3=bg.querySelector(".mh h3");if(h3)h3.textContent=edit?"✎ Editar lançamento de uso":"+ Uso da viatura";
-    var cf=document.getElementById("uso_confirm");if(cf)cf.textContent=edit?"Salvar alterações":"Registrar uso";
+    var dl=document.getElementById("uso_del");if(dl){dl.style.display=edit?"":"none";dl.onclick=function(){garUsoExcluir(edit.id,closeUsoModal);};}
+    var cf=document.getElementById("uso_confirm");if(cf)cf.textContent=edit?"Salvar":"Registrar uso";
     bg.classList.add("open");
   }
   function closeUsoModal(){usoEditId=null;var bg=document.getElementById("usoBg");if(bg)bg.classList.remove("open");var cb=garAfterUso;garAfterUso=null;if(cb)cb();}
@@ -14657,25 +14622,6 @@ function openPpssKpiDrawer(navio,metric,tipo){
     var fim=multi?g("uso_data_fim"):"";
     if(multi&&fim&&fim<data){toast("A data de fim não pode ser anterior ao início.","info");return null;}
     return{data:data,dataFim:multi?(fim||data):"",tempo:multi?"":g("uso_tempo"),devolucao:multi?g("uso_devolucao"):""};
-  }
-  /* Empréstimo da S10 (navio/OM) cobrindo o 1º tempo sem a L200 para assumir o rancho:
-     retorna o primeiro dia conflitante, ou null. */
-  function garRanchoConflito(vId,acao,motivo,per){
-    if(acao!=="em_uso"&&acao!=="previsao")return null;
-    if(motivo!=="navio"&&motivo!=="om")return null;
-    var r=vtrRows.find(function(x){return x.id===vId;});
-    if(!r||!/S10/i.test(r.modelo||""))return null;
-    if(per.tempo==="2º tempo")return null;
-    var l200=vtrRows.find(function(x){return x.existencia!=="0"&&/L200/i.test(x.modelo||"");});
-    function l200Ok(ds){
-      if(!l200||garImOn(l200,ds))return false;
-      return !vtrUsoLog.some(function(e){return e.vid===l200.id&&e.acao==="em_uso"&&e.motivo!=="rotina"&&usoCovers(e,ds)&&e.tempo!=="2º tempo";});
-    }
-    var d1=per.dataFim||per.data;
-    for(var d=new Date(per.data+"T00:00:00");dstr(d)<=d1;d.setDate(d.getDate()+1)){
-      if(!l200Ok(dstr(d)))return dstr(d);
-    }
-    return null;
   }
   async function confirmUso(){
     var vId=document.getElementById("uso_viatura").value;
@@ -14709,30 +14655,21 @@ function openPpssKpiDrawer(navio,metric,tipo){
     }
     var cnh=garCondByNome(g("uso_motorista"));
     if(cnh&&cnh.cnhVenc&&cnh.cnhVenc<(per.dataFim||per.data)&&!await aaPergunta("A CNH de "+cnh.nome+(cnh.cnhVenc<garHoje()?" venceu em ":" vence em ")+usoBR(cnh.cnhVenc),{txt:(cnh.cnhVenc<garHoje()?"":"É antes do fim deste uso.\n\n")+"Registrar mesmo assim?",sim:"Registrar",nao:"Voltar"}))return;
-    var conflito=garRanchoConflito(vId,acao,motivo,per);
-    var justificativa="";
-    if(conflito){
-      justificativa=await aaTexto("A S10 é a única viatura para o rancho CeIMBe","Faina rápida, terminará antes das 10:00",{txt:"Em "+usoBR(conflito)+" a L200 não pode cobrir, e o rancho sai às 10:00, no 1° tempo. Para emprestar mesmo assim, escreva a justificativa (fica no histórico do lançamento).",sim:"Emprestar",nao:"Voltar"});
-      if(justificativa===null)return;
-      justificativa=justificativa.trim();
-      if(!justificativa){toast("Empréstimo não registrado — a justificativa é obrigatória nesse caso.","info");return;}
-    }
     var pre=garSnap();
     var itin=Array.prototype.map.call(document.querySelectorAll("#uso_itin_dest .uso-itin-d"),function(el2){return el2.value.trim();}).filter(Boolean);
     if(ed){
       var e=ed;
-      if(e.auto&&e.vid!==vId)e.vidFixo=true;
+      if(e.auto)e.vidFixo=true;
       e.vid=vId;if(r){e.placa=r.placa||"";e.modelo=r.modelo||"";}
       e.acao=acao;e.motivo=motivo;
       e.data=per.data;e.dataFim=per.dataFim;e.tempo=per.tempo;e.devolucao=per.devolucao;
       e.navio=g("uso_navio");e.om=g("uso_om");e.destino=g("uso_destino");e.militar=g("uso_militar");e.motorista=g("uso_motorista");
       if(document.getElementById("uso_hora"))e.hora=g("uso_hora");
-      if(justificativa)e.justificativa=justificativa;
       e.itinOrigem=g("uso_itin_origem");
       e.faina=g("uso_faina");
       e.itinDest=itin;
       if(e.ret&&e.ret.data&&(e.ret.data<e.data||e.ret.data>usoFim(e)))delete e.ret; // período mudou para fora do retorno registrado
-      garSaveUso();garEnsureRancho();
+      garSaveUso();
       garUndo("Editar lançamento de uso",pre);
       toast("✓ Lançamento atualizado","ok");
       renderGaragem();
@@ -14743,9 +14680,8 @@ function openPpssKpiDrawer(navio,metric,tipo){
     }
     var lbl=VTR_USO_META[acao==="previsao"?"saida_prevista":"em_uso"].lbl;
     auditPushOne("vtr_tbl",r.id,"Uso: "+lbl+" — "+(USO_MOTIVO_LBL[motivo]||motivo)+" · "+usoBR(per.data)+(per.dataFim&&per.dataFim!==per.data?" a "+usoBR(per.dataFim):""));
-    vtrUsoLog.push({id:usoUid(),vid:r.id,placa:r.placa||"",modelo:r.modelo||"",acao:acao,motivo:motivo,data:per.data,dataFim:per.dataFim,tempo:per.tempo,devolucao:per.devolucao,hora:g("uso_hora"),justificativa:justificativa,navio:g("uso_navio"),om:g("uso_om"),destino:g("uso_destino"),militar:g("uso_militar"),motorista:g("uso_motorista"),faina:g("uso_faina"),itinOrigem:g("uso_itin_origem"),itinDest:itin,ts:Date.now()});
+    vtrUsoLog.push({id:usoUid(),vid:r.id,placa:r.placa||"",modelo:r.modelo||"",acao:acao,motivo:motivo,data:per.data,dataFim:per.dataFim,tempo:per.tempo,devolucao:per.devolucao,hora:g("uso_hora"),navio:g("uso_navio"),om:g("uso_om"),destino:g("uso_destino"),militar:g("uso_militar"),motorista:g("uso_motorista"),faina:g("uso_faina"),itinOrigem:g("uso_itin_origem"),itinDest:itin,ts:Date.now()});
     garSaveUso();
-    garEnsureRancho();
     garUndo("Uso viatura "+garNome(r)+": → "+lbl,pre);
     toast("✓ "+lbl,"ok");
     renderGaragem();
@@ -14918,7 +14854,7 @@ function openPpssKpiDrawer(navio,metric,tipo){
     else{
       if(eff.st==="em_uso")acts+='<button type="button" class="gar-act pri" data-pa="ret">↩ Registrar retorno</button>';
       if(eff.st==="saida_prevista"&&e.acao==="previsao")acts+='<button type="button" class="gar-act pri" data-pa="saida">▶ Confirmar saída</button><button type="button" class="gar-act" data-pa="cancel">✕ Cancelar previsão</button>';
-      if(e)acts+='<button type="button" class="gar-act" data-pa="edit">✎ Editar lançamento</button>';
+      if(e)acts+='<button type="button" class="gar-act" data-pa="edit">✎ Editar lançamento</button>'+(e.acao==="previsao"?"":'<button type="button" class="gar-act" data-pa="del" style="color:var(--ink-red)">Excluir uso</button>');
       acts='<div class="gar-acts">'+acts+'<button type="button" class="gar-act'+(e?"":" pri")+'" data-pa="uso">+ Lançar uso</button><button type="button" class="gar-act" data-pa="prev">+ Registrar previsão</button></div>';
     }
     html+='<div class="gar-box"><h4>Disponibilidade agora</h4><div style="display:flex;align-items:center;gap:8px"><span style="width:13px;height:13px;border-radius:50%;flex:none;background:'+eff.cor+';box-shadow:0 0 0 1px rgba(0,0,0,.25)"></span><b style="font-size:var(--fs-sm);color:'+est.cor+'">'+esc(est.txt)+'</b></div>'+
@@ -14928,15 +14864,15 @@ function openPpssKpiDrawer(navio,metric,tipo){
       '<div class="gar-sub">'+([kmMes!==null?"No mês: "+garKmFmt(kmMes)+" km":"",oleo?(oleo.faltam<=0?"Troca de óleo vencida há "+garKmFmt(-oleo.faltam)+" km":"Próxima troca de óleo em "+garKmFmt(oleo.faltam)+" km"):"",cons?"Consumo médio: "+cons.toFixed(1).replace(".",",")+" km/l":""].filter(Boolean).join(" · ")||"Sem leituras suficientes para os indicadores.")+'</div>'+
       '<div class="gar-acts"><button type="button" class="gar-act" data-pa="km">Atualizar leitura</button></div></div>';
     var prox=vtrUsoLog.filter(function(x){return x.vid===r.id&&!x.cancel&&!(x.auto&&x.motivo==="rotina")&&usoFim(x)>=hoje&&!(x.ret&&x.ret.data<=hoje);}).sort(function(a,b){return(a.data||"").localeCompare(b.data||"");});
-    var nRancho=vtrUsoLog.filter(function(x){return x.vid===r.id&&!x.cancel&&x.auto&&x.motivo==="rotina"&&x.data>=hoje;}).length;
     html+='<div class="gar-box"><h4>Próximos usos</h4>'+
-      (prox.length?prox.slice(0,6).map(function(x){return '<div class="gar-kv"><span>'+esc(garUsoPer(x))+'</span><b>'+esc((USO_ACAO_LBL[x.acao]||"")+" — "+usoQuemE(x))+' <button type="button" class="gar-act" data-ue="'+x.id+'" title="Editar lançamento">✎</button></b></div>';}).join("")+(prox.length>6?'<div class="gar-sub">+'+(prox.length-6)+' no calendário</div>':""):'<div class="gar-sub" style="font-style:italic">Nenhum uso agendado.</div>')+
-      (nRancho?'<div class="gar-sub">Rancho CeIMBe automático: '+nRancho+' dia(s) útil(eis) até o fim do ano.</div>':"")+'</div></div>';
+      (prox.length?prox.slice(0,6).map(function(x){return '<div class="gar-kv"><span>'+esc(garUsoPer(x))+'</span><b>'+esc((USO_ACAO_LBL[x.acao]||"")+" — "+usoQuemE(x))+' <button type="button" class="gar-act" data-ue="'+x.id+'" title="Editar uso">✎</button> <button type="button" class="gar-act" data-ux="'+x.id+'" title="Excluir uso" aria-label="Excluir uso" style="color:var(--ink-red)">✕</button></b></div>';}).join("")+(prox.length>6?'<div class="gar-sub">+'+(prox.length-6)+' no calendário</div>':""):'<div class="gar-sub" style="font-style:italic">Nenhum uso agendado.</div>')+
+'</div></div>';
     c.innerHTML=html;
     c.querySelectorAll(".gar-alert").forEach(function(b){b.onclick=function(){garFichaSt.tab=b.dataset.tab;garFichaSt.form=null;garFichaPaint();};});
     c.querySelectorAll(".gar-seg [data-sit]").forEach(function(b){b.onclick=function(){garFormOn({type:"sit",para:b.dataset.sit});};});
     garOn("garf_sitfix",function(){garFormOn({type:"sit",para:r.sit});});
     c.querySelectorAll("[data-pa]").forEach(function(b){b.onclick=function(){garPainelAct(r,b.dataset.pa,e);};});
+    c.querySelectorAll("[data-ux]").forEach(function(b){b.onclick=function(){garUsoExcluir(b.dataset.ux,garFichaPaint);};});
     c.querySelectorAll("[data-ue]").forEach(function(b){b.onclick=function(){var x=vtrUsoLog.find(function(u){return u.id===b.dataset.ue;});if(x)garUsoFromFicha({edit:x});};});
     if(f){
       garOn("gsf_cancel",garFormOff);garOn("gsf_ok",function(){garSitSubmit(r,f);});
@@ -14955,13 +14891,14 @@ function openPpssKpiDrawer(navio,metric,tipo){
     if(a==="ret"||a==="saida")garFormOn({type:a,id:e.id});
     else if(a==="km")garFormOn({type:"km"});
     else if(a==="edit")garUsoFromFicha({edit:e});
+    else if(a==="del")garUsoExcluir(e.id,garFichaPaint);
     else if(a==="uso")garUsoFromFicha({vid:r.id,date:garHoje()});
     else if(a==="prev")garUsoFromFicha({vid:r.id,date:garHoje(),acao:"previsao"});
     else if(a==="cancel"){
       if(!await aaPergunta("Cancelar esta previsão de uso?",{txt:usoBR(e.data)+" · "+usoQuemE(e),sim:"Cancelar previsão",nao:"Voltar",exc:true}))return;
       var pre=garSnap();
       vtrUsoLog=vtrUsoLog.filter(function(x){return x.id!==e.id;});
-      garSaveUso();garEnsureRancho();
+      garSaveUso();
       garUndo("Cancelar previsão de uso",pre);garDone("Previsão cancelada.");
     }
   }
@@ -14992,7 +14929,6 @@ function openPpssKpiDrawer(navio,metric,tipo){
     if(!same)auditPush([{ts:new Date().toISOString(),scope:"vtr_tbl",rowId:r.id,action:"editado",field:"sit",before:de,after:para}]);
     garSaveRows();garSaveSit();
     if(abrir||fecha)garSaveMan();
-    garEnsureRancho();
     touchLastEdit("vtr_tbl");paintLastEdit("vtr_tbl_lastedit","vtr_tbl");
     garUndo("Situação "+garNome(r)+": "+(same?"corrigir "+para:(de||"—")+" → "+para),pre);
     var nUso=para==="IM"?vtrUsoLog.filter(function(e){return e.vid===r.id&&!e.cancel&&!(e.auto&&e.motivo==="rotina")&&!e.ret&&usoFim(e)>=hoje&&garImRange(r,e.data>hoje?e.data:hoje,usoFim(e));}).length:0;
@@ -15029,7 +14965,7 @@ function openPpssKpiDrawer(navio,metric,tipo){
       pre=garSnap();
       e.acao="em_uso";e.motorista=garV("grf_mot");
       var ks=Math.round(garN("grf_kms"));if(ks>0)e.kmSaida=ks;
-      garSaveUso();garEnsureRancho();
+      garSaveUso();
       garUndo("Confirmar saída "+garNome(r),pre);garDone("✓ Saída confirmada — Em uso");
       return;
     }
@@ -15042,7 +14978,6 @@ function openPpssKpiDrawer(navio,metric,tipo){
     if(d!==usoFim(e)){e.dataFimPrev=e.dataFim||"";e.dataFim=d;} // devolvida antes (ou depois) do previsto: o período passa a terminar no retorno
     var kmCh=kr>0&&garKmSet(r,d,kr);
     garSaveUso();if(kmCh)garSaveRows();
-    garEnsureRancho();
     garUndo("Retorno "+garNome(r),pre);
     garDone("✓ Retorno registrado"+(kr>0&&ks2>0?" — "+garKmFmt(kr-ks2)+" km rodados":""));
     if(avaria)garFormOn({type:"sit",para:r.sit==="PO"?"IM":"PO"});
@@ -15250,7 +15185,7 @@ function openPpssKpiDrawer(navio,metric,tipo){
       var pre=garSnap();
       vtrRows=vtrRows.filter(function(x){return x.id!==r.id;});
       auditPushOne("vtr_tbl",r.id,"excluído");
-      garSaveRows();garEnsureRancho();
+      garSaveRows();
       touchLastEdit("vtr_tbl");paintLastEdit("vtr_tbl_lastedit","vtr_tbl");
       garUndo("Excluir viatura "+garNome(r),pre);
       document.getElementById("garFichaBg").classList.remove("open");
@@ -15282,7 +15217,7 @@ function openPpssKpiDrawer(navio,metric,tipo){
     var H=garHistItems(r),fl=garFichaSt.histF;
     var its=H.items.filter(function(i){return !fl||i.k===fl;});
     c.innerHTML=garChipTabs([["","Tudo"],["sit","Situação"],["uso","Uso"],["man","Manutenção"],["aba","Abastecimento"],["edit","Cadastro"]],fl,"data-hf")+
-      (H.rancho&&(!fl||fl==="uso")?'<div class="dt-note">O rancho CeIMBe automático ('+H.rancho+' lançamentos) fica só no calendário.</div>':'')+
+      (H.rancho&&(!fl||fl==="uso")?'<div class="dt-note">O rancho CeIMBe automático, encerrado em 29/12/2026 ('+H.rancho+' lançamentos), fica só no calendário.</div>':'')+
       (its.length?its.slice(0,300).map(function(i){
         return '<div class="gar-kv" style="justify-content:flex-start;align-items:flex-start"><span style="width:74px">'+(i.d?usoBR(i.d):"—")+'</span><span style="width:9px;height:9px;border-radius:50%;flex:none;margin-top:4px;background:'+i.cor+'"></span><div style="min-width:0"><b style="text-align:left;display:block">'+esc(i.t)+'</b>'+(i.s?'<div class="gar-sub" style="margin-top:1px">'+esc(i.s)+'</div>':'')+'</div></div>';
       }).join(""):'<div class="gar-sub" style="font-style:italic">Nada registrado ainda.</div>');
@@ -15407,7 +15342,7 @@ function openPpssKpiDrawer(navio,metric,tipo){
     var calEd=document.getElementById("gar_cal_edit");
     if(calEd)calEd.onclick=function(){garUsoList({y:garCalRef.y,m:garCalRef.m});};
     garOn("gar_btn_manut",garManutMenu);garOn("gar_btn_abast",garAbastMenu);garOn("gar_btn_cond",function(){garCondEdit=null;garCondMenu();});garOn("gar_btn_nova",garNovaViatura);
-    garEnsureRancho();
+    garLimpaRancho();
     var selSit=document.getElementById("gar_f_sit");
     if(selSit)selSit.onchange=function(){garFlt.sit=selSit.value;renderGarTable();renderGarFleet();};
     var q=document.getElementById("gar_f_q");
