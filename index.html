@@ -25290,7 +25290,7 @@ html.lq #toast-container{z-index:9450;gap:10px}
 html.lq #toast-container .toast{pointer-events:auto;display:flex;align-items:center;gap:12px;min-width:240px;max-width:min(400px,calc(100vw - 28px));min-height:52px;padding:10px 16px 10px 14px;border:0;border-radius:26px;overflow:visible;
   background:var(--lq-s);-webkit-backdrop-filter:var(--lq-blur);backdrop-filter:var(--lq-blur);box-shadow:var(--lq-ss);color:var(--text);font-size:14px;line-height:1.35;font-weight:600;animation:lq-aviso .5s var(--lq-mola)}
 /* com janela aberta o aviso desce do topo, no meio: embaixo ele tapava Salvar e Registrar */
-html.lq body:has(>.mbg.open,>#usoBg.open) #toast-container{top:calc(env(safe-area-inset-top,0px) + 10px);bottom:auto;left:50%;right:auto;translate:-50% 0;align-items:center;width:max-content;max-width:calc(100vw - 16px)}
+html.lq body:has(>.mbg.open,>#usoBg.open) #toast-container{top:var(--lq-av-y,calc(env(safe-area-inset-top,0px) + 10px));bottom:auto;left:50%;right:auto;translate:-50% 0;align-items:center;width:max-content;max-width:calc(100vw - 16px)}
 html.lq #toast-container .toast::after{display:none}
 html.lq #toast-container .toast.lq-foi{animation:lq-foi .22s ease forwards}
 @keyframes lq-aviso{from{opacity:0;scale:.82;translate:0 18px}40%{opacity:1}}
@@ -25462,6 +25462,7 @@ html.lq .cal-chip{border-radius:6px;font-size:10.5px;line-height:1.35;padding:2p
 
 /* ── 8 · ÍCONES DE LINHA no lugar dos emojis ── */
 .lq-g{display:none}
+.lq-g,.lq-chave{pointer-events:none} /* o clique é do botão, como era com o texto solto: o app olha e.target */
 html.lq .lq-g{display:inline-block;flex:none;width:var(--lq-is,15px);height:var(--lq-is,15px);font-size:0;line-height:0;overflow:hidden;vertical-align:-3px;background:currentColor;-webkit-mask:center/contain no-repeat}
 html:not(.lq) .lq-g{display:inline}
 html:not(.lq) .lq-chave{display:contents}
@@ -26053,6 +26054,14 @@ function sobem(c,f){ // os avisos que ficam deslizam para o lugar novo
   var l=Array.prototype.slice.call(c.children),y=l.map(function(x){return x.getBoundingClientRect().top;});f();
   if(mexe())l.forEach(function(x,i){if(!x.isConnected)return;var d=y[i]-x.getBoundingClientRect().top;if(Math.abs(d)>1)anima(x,[{translate:"0 "+d+"px"},{translate:"0 0"}],{duration:360,easing:"cubic-bezier(.2,.8,.2,1)"});});
 }
+function livraX(){ // com janela aberta o aviso fica no alto da tela: se cair em cima do X dela, desce para baixo dele
+  var c=D.getElementById("toast-container"),l=D.querySelectorAll(".mbg.open"),x=l.length&&l[l.length-1].querySelector(".mx"),a,b;
+  if(!c||!c.firstChild)return;
+  c.style.removeProperty("--lq-av-y");if(!x)return;
+  a=x.getBoundingClientRect();b=c.getBoundingClientRect();
+  if(b.right>a.left&&b.left<a.right&&b.bottom>a.top&&b.top<a.bottom)c.style.setProperty("--lq-av-y",Math.round(a.bottom+10)+"px");
+}
+if(on())D.addEventListener("click",function(){var c=D.getElementById("toast-container");if(c&&c.firstChild)setTimeout(livraX,450);},true); // janela que abre com um aviso já na tela
 function aviso(msg,tp,acoes,cls){
   var c=D.getElementById("toast-container"),acao=acoes&&acoes.length;if(!c)return;tp=tp||"info";msg=String(msg);
   var igual=Array.prototype.find.call(c.children,function(x){return x.lqMsg===msg&&!x.classList.contains("lq-foi")&&!acao;});
@@ -26066,7 +26075,7 @@ function aviso(msg,tp,acoes,cls){
   t.addEventListener("pointerleave",function(){if(!t.classList.contains("lq-foi"))t.lqArma();});
   t.addEventListener("click",sai);
   if(acao)acoes.forEach(function(a){var b=el("button","lq-av-b ibx-tbtn",a.txt);b.type="button";b.onclick=function(e){e.stopPropagation();sai();a.fn();};t.appendChild(b);});
-  sobem(c,function(){c.appendChild(t);});
+  sobem(c,function(){c.appendChild(t);livraX();});setTimeout(livraX,450);
   var v=Array.prototype.filter.call(c.children,function(x){return x.lqArma&&!x.classList.contains("lq-foi");});if(v.length>4)v[0].click();
   t.lqArma();erro(msg,tp);
 }
