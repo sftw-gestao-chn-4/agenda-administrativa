@@ -149,6 +149,8 @@ tr.row-info{background:color-mix(in srgb,var(--c-blue) 8%,transparent)}
 .ovw-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
 @media(max-width:900px){.ovw-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:500px){.ovw-grid{grid-template-columns:1fr}}
+.gar-lvad{grid-column:1/-1}.gar-lvad>summary{width:max-content;padding:8px 16px;border-radius:99px;background:color-mix(in srgb,var(--text) 8%,transparent);color:var(--text2);font-size:var(--fs-sm);font-weight:600;cursor:pointer}.gar-lvad[open]>summary{margin-bottom:12px}.gar-lvad>.ovw-grid{gap:12px;margin:0}
+#gar_fleet .ovw-card.mq-on{outline:2px solid var(--c-blue);outline-offset:2px}
 .ovw-card{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r-lg);padding:12px;cursor:pointer;transition:box-shadow .15s}
 .ovw-card:hover{box-shadow:0 0 0 2px var(--c-blue) inset}
 .fleet-led{position:absolute;border-radius:50%;cursor:pointer}
@@ -2343,8 +2345,8 @@ window.aaMob=function(){return matchMedia("(hover:none) and (pointer:coarse)").m
   <span class="tl-leg-item"><span class="tl-leg-dot" style="background:var(--c-blue)"></span>"P" — Pronta</span>
   <span class="tl-leg-item"><span class="tl-leg-dot" style="background:var(--c-teal)"></span>"PO" — Operando com restrições</span>
   <span class="tl-leg-item"><span class="tl-leg-dot" style="background:var(--c-red)"></span>"IM" — Impossibilitada de manobrar</span>
-  <span class="tl-leg-item"><span class="tl-leg-dot" style="background:var(--text3)"></span>"LVAD" — em processo de LVAD (sempre no fim)</span>
-  <span class="tl-leg-item" style="font-style:italic">Clique em P / PO / IM no cartão para trocar a situação; no cartão, para abrir a ficha da viatura</span>
+  <span class="tl-leg-item"><span class="tl-leg-dot" style="background:var(--text3)"></span>"LVAD" — em processo de LVAD (recolhidas no fim)</span>
+  <span class="tl-leg-item" style="font-style:italic">Clique em P / PO / IM no cartão para trocar a situação; no cartão, para abrir a ficha da viatura (com a maquete aberta, para ir até ela)</span>
 </div>
 
 <div class="flt-bar">
@@ -3383,6 +3385,7 @@ function rackClick(e){
   var id=b.getAttribute("data-rid"),c=null;
   each(fl,".ovw-card[data-rid]",function(x){if(x.getAttribute("data-rid")===id)c=x;});
   if(!c)return;
+  var dt=c.closest("details");if(dt&&!dt.open)dt.querySelector("summary").click();
   c.scrollIntoView({behavior:calm()?"auto":"smooth",block:"center"});
   c.classList.remove("admx-hl");void c.offsetWidth;c.classList.add("admx-hl");
   clearTimeout(c._axHl);c._axHl=setTimeout(function(){c.classList.remove("admx-hl");},1900);
@@ -8239,7 +8242,7 @@ var MQ_CSS="*{box-sizing:border-box;margin:0}:host{display:block}button{font:inh
   "summary{margin:10px 0 6px;font-size:var(--fs-data);font-weight:600;color:var(--text2);cursor:pointer}"+
   ".o{display:flex;flex-direction:column;gap:3px;min-height:58px;padding:8px 11px;text-align:left;background:var(--c-50);border:1px solid var(--border);border-left:4px solid var(--f);border-radius:var(--r-md)}.o:hover,.o.on{border-color:var(--c-blue);border-left-color:var(--f)}.o.on{background:color-mix(in srgb,var(--c-blue) 10%,var(--surface))}.o.nf{opacity:.45}.o.hit{box-shadow:0 0 0 2px var(--c-blue)}"+
   ".o1{display:flex;align-items:center;gap:7px}.o1 b{font-size:var(--fs-ui);overflow-wrap:anywhere}.o1 .ct{margin-left:auto;font-weight:700;white-space:nowrap}.o2{font-size:var(--fs-data);color:var(--text2);overflow-wrap:anywhere}"+
-  ".sg{padding:0 7px;border-radius:99px;font-style:normal;font-size:var(--fs-data);font-weight:700;background:color-mix(in srgb,var(--s,var(--c-blue)) 24%,transparent)}.sg.IM{--s:var(--c-red)}.sg.IO{--s:#d8b23a}.sg.PO{--s:var(--c-teal)}.sg.P{--s:var(--c-blue)}"+
+  ".sg{flex:none;padding:0 7px;border-radius:99px;font-style:normal;font-size:var(--fs-data);font-weight:700;background:color-mix(in srgb,var(--s,var(--c-blue)) 24%,transparent)}.sg.IM{--s:var(--c-red)}.sg.IO{--s:#d8b23a}.sg.PO{--s:var(--c-teal)}.sg.P{--s:var(--c-blue)}"+
   ".br{display:flex;height:7px;border-radius:99px;overflow:hidden;background:var(--border)}.br i{display:block;min-width:3px}.md{position:relative;height:9px;border-radius:99px;background:var(--border)}.md i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--f)}.md i.fa{background:repeating-linear-gradient(90deg,var(--text2) 0 2px,transparent 2px 5px);opacity:.7}.md u{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--text)}"+
   ".f{padding:12px 14px;border-left:1px solid var(--border);overflow-wrap:anywhere}.f h4{font-size:var(--fs-body);display:flex;gap:8px;align-items:center}.f .x{margin-left:auto}.f p{padding:5px 0;border-top:1px solid var(--border)}.f p.s{border:0;color:var(--text2)}.f h5{margin-top:10px;font-size:var(--fs-data);color:var(--text2)}.f .li{display:block;width:100%;padding:5px 0;border:0;border-top:1px solid var(--border);background:none;text-align:left;color:var(--ink-blue)}.f .li:hover{text-decoration:underline}.f .ac{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}"+
   ".lg{display:flex;flex-wrap:wrap;gap:4px 14px;padding:0 14px 10px;color:var(--text2);font-size:var(--fs-data)}.lg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}"+
@@ -8322,6 +8325,8 @@ function mqPintaPainel(aba){
   if(!fechado){
     var fi=p.sel?mqFicha(aba,p):"",ve=!p.pl.hidden; // com a vista 3D, a ficha fica sobre ela
     mqRegiao(p,"ficha",ve?fi:"");p.pl.classList.toggle("fi",ve&&!!fi);if(ve){fi="";if(mqV.m)mqV.m.margem(p.pl.lastChild.offsetWidth);}
+    if(r.semFaixa)h+=fi?'<div class="co">'+fi+'</div>':'<div style="height:10px"></div>'; // a aba tem a própria lista de cartões logo abaixo
+    else{
     h+='<div class="co'+(fi?" fi":"")+'"><div class="gs">';
     MQ_LUGARES.forEach(function(l){
       var g=its.filter(function(x){return x.grupo===l[0];});
@@ -8335,12 +8340,14 @@ function mqPintaPainel(aba){
     if(lv.length)h+='<details'+(p.lvad?" open":"")+'><summary>LVAD · '+lv.length+', fora das contagens</summary><div class="g"><div class="l">'+lv.map(function(x){return mqBotao(x,p,leg);}).join("")+'</div></div></details>';
     if(!its.length&&!sl.length)h+='<p style="padding:14px 0;color:var(--text2)">'+esc(r.nada||"Nenhum objeto da maquete tem dado nesta aba.")+'</p>';
     h+='</div>'+fi+'</div>';
+    }
     if(leg.length)h+='<div class="lg">'+leg.map(function(l){return'<span>'+(MQ_NIVEL[l[0]]&&!l[2]?mqIco(l[0])+" ":'<i style="background:'+(l[2]||"var(--c-blue)")+'"></i>')+esc(l[1])+'</span>';}).join("")+'</div>';
     if(r.rodape)h+='<slot name="rodape"></slot>';
   }
   mqRegiao(p,"corpo",h);
   if(!fechado)["cabecalho","rodape"].forEach(function(k){if(p[k])try{r[k](p[k],mqDados(r,t),t);}catch(e){p[k].textContent="Resumo indisponível: erro ao ler os dados.";console.error("maquete: "+k+" "+aba,e);}});
   if(mqV.aba===aba&&mqV.estado==="pronta")mqFrota();
+  if(r.aoPintar)r.aoPintar();
 }
 /* Escreve um pedaço do painel só se mudou, sem perder o foco nem mexer no palco. */
 function mqRegiao(p,k,h){
@@ -13833,12 +13840,18 @@ function openPpssKpiDrawer(navio,metric,tipo){
     if(r.lvad==="Não")return false;
     return GAR_LVAD_RX.test(String(r.modelo||""));
   }
-  /* Ordem automática da frota: P, PO, IM (desempate: prioridade, modelo); viaturas em LVAD sempre no fim. */
-  function garOrdPeso(r){return garIsLvad(r)?9:r.sit==="P"?0:r.sit==="PO"?1:r.sit==="IM"?3:2;}
+  /* Ordem fixa da frota, decidida em 29/12/2026; não muda com a situação. Entre duas L200, a mais nova primeiro.
+     Viatura fora da lista vem depois do trator, por prioridade; LVAD sempre no fim. */
+  var GAR_ORDEM=[/\bS-?10\b/,/L-?200|TRITON/,/MUNCK/,/^(?!.*(IVECO|DAILY)).*\bBAU\b/,/PRANCHA/,/(IVECO|DAILY).*\bBAU\b/,/IVECO|DAILY/,/TRATOR/];
+  function garOrdPos(r){
+    if(garIsLvad(r))return 99;
+    var m=String(r.modelo||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase(),i=GAR_ORDEM.findIndex(function(x){return x.test(m);});
+    return i<0?GAR_ORDEM.length:i;
+  }
   function garOrd(rows){
     return rows.slice().sort(function(a,b){
-      var pa=parseFloat(a.prioridade),pb=parseFloat(b.prioridade);
-      return garOrdPeso(a)-garOrdPeso(b)||(isNaN(pa)?999:pa)-(isNaN(pb)?999:pb)||String(a.modelo||"").localeCompare(String(b.modelo||""));
+      var x=garOrdPos(a),pa=parseFloat(a.prioridade),pb=parseFloat(b.prioridade);
+      return x-garOrdPos(b)||(x===1?(parseInt(b.ano,10)||0)-(parseInt(a.ano,10)||0):0)||(isNaN(pa)?999:pa)-(isNaN(pb)?999:pb)||String(a.modelo||"").localeCompare(String(b.modelo||""));
     });
   }
   function garMatch(r){
@@ -14758,6 +14771,21 @@ function openPpssKpiDrawer(navio,metric,tipo){
       return '<button type="button" data-sit="'+s+'"'+(r.sit===s?' class="on"':'')+' style="--sg-c:'+garSitColor(s)+'" title="'+(r.sit===s?"Situação atual: ":"Alterar situação para ")+SIT_LBL[s]+'">'+s+'</button>';
     }).join("")+'</span>';
   }
+  /* Os cartões são também a lista da maquete: com o 3D aberto, tocar num deles leva a câmera à viatura e mostra a ficha
+     sobre a cena; tocar de novo volta. Sem o 3D, ou sem modelo ligado, abre a ficha completa. */
+  var garLvadAberto=false;
+  function garMqToca(id){
+    var r=garRow(id),p=mqP.garagem,cod=r&&garMqId(r);
+    if(!p||p.pl.hidden||mqV.aba!=="garagem"||mqV.estado!=="pronta"||!p.itens[cod]||!mqV.m.tem("garagem",cod))return false;
+    if(p.sel===cod){mqFechaFicha("garagem");return true;}
+    mqSeleciona("garagem",cod);mqVoa(cod);
+    var q=p.pl.getBoundingClientRect();if(q.top<0||q.bottom>innerHeight)p.pl.scrollIntoView({block:"center",behavior:mqLento()?"auto":"smooth"});
+    return true;
+  }
+  function garMqMarca(){
+    var p=mqP.garagem,sel=p&&p.sel;
+    document.querySelectorAll("#gar_fleet .ovw-card[data-rid]").forEach(function(c){var r=sel&&garRow(c.dataset.rid);c.classList.toggle("mq-on",!!r&&(garMqId(r)===sel||"vtr:"+r.id===sel));});
+  }
   function renderGarFleet(){
     mqRefiltrar("garagem");
     var el=document.getElementById("gar_fleet");
@@ -14765,7 +14793,7 @@ function openPpssKpiDrawer(navio,metric,tipo){
     var frota=garOrd(vtrRows.filter(function(r){return r.existencia!=="0"&&garMatch(r);}));
     if(!frota.length){el.innerHTML='<div style="font-size:var(--fs-data);color:var(--text3);font-style:italic;grid-column:1/-1">Nenhuma viatura com os filtros atuais.</div>';return;}
     var ano=new Date().getFullYear(),okAno=garAnoOk(ano);
-    el.innerHTML=frota.map(function(r){
+    function cartao(r){
       var custo=garManutTotal(r),eff=garEffUso(r),est=garEstado(r,eff);
       var oleo=garOleoInfo(r),al=garAlerts(r),os=garOsAbertas(r);
       var lanc=garManutGasto(r.id,okAno)+garAbastSum(r.id,okAno).valor;
@@ -14789,12 +14817,17 @@ function openPpssKpiDrawer(navio,metric,tipo){
         (r.obs?'<div class="ovw-sub" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="'+esc(r.obs)+'">'+esc(r.obs)+'</div>':"")+
         '<div class="gar-acts">'+garSegHtml(r,"gar-miniseg")+garUsoAcaoBtn(eff)+'</div>'+
       '</div>';
-    }).join("");
+    }
+    var lv=frota.filter(garIsLvad),filtro=garFlt.sit||garFlt.kpi||garFlt.q; // com filtro, o grupo LVAD abre para mostrar o que foi achado
+    el.innerHTML=frota.filter(function(r){return!garIsLvad(r);}).map(cartao).join("")+
+      (lv.length?'<details class="gar-lvad"'+(garLvadAberto||filtro?" open":"")+'><summary>LVAD · '+lv.length+'</summary><div class="ovw-grid">'+lv.map(cartao).join("")+'</div></details>':"");
+    var dt=el.querySelector(".gar-lvad>summary");if(dt)dt.onclick=function(){garLvadAberto=!dt.parentNode.open;};
+    garMqMarca();
     el.onclick=function(ev){
       var card=ev.target.closest&&ev.target.closest(".ovw-card[data-rid]");
       if(!card)return;
       var id=card.dataset.rid,b=ev.target.closest("[data-act],[data-sit]");
-      if(!b){garFicha(id);return;}
+      if(!b){if(!garMqToca(id))garFicha(id);return;}
       if(GLOBAL_EDIT_LOCK){toast("Finalize a edição em andamento antes de alterar a viatura.","info");return;}
       if(b.dataset.sit){garFicha(id,"painel",{type:"sit",para:b.dataset.sit});return;}
       var eff=garEffUso(garRow(id));
@@ -15531,11 +15564,10 @@ function openPpssKpiDrawer(navio,metric,tipo){
     return{titulo:x.nome,sigla:x.sigla,nivel:x.nivel,linhas:ls,acoes:ac};
   }
   mqRegistrar({aba:"garagem",view:"garagem",rotulo:"Garagem",areas:["garagem"],chaves:[VTR_KEY,VTR_USO_KEY,VTR_SIT_KEY,VTR_MAN_KEY,VTR_ABA_KEY,VTR_COND_KEY],dono:["vt-","vtr:"],
-    camada:garCamada,aoTocar:garMqFicha,relogio:{horas:[USO_TARDE_H]},semLugarRotulo:"Viaturas ainda sem ligação com o modelo 3D",nada:"Nenhuma viatura cadastrada.",
+    camada:garCamada,aoTocar:garMqFicha,relogio:{horas:[USO_TARDE_H]},semFaixa:true,aoPintar:garMqMarca,
     filtro:function(){return garFlt.sit||garFlt.kpi||garFlt.q?garMatch:null;},
-    chegarRotulo:"↧ Ver o cartão",aoChegar:function(id){
-      var c=garCtx({aa_vtr_v1:mqLe(VTR_KEY)},{}),r=c.rows.find(function(x){return garMqId(x)===id||"vtr:"+x.id===id;});
-      if(!r||!mqPisca(document.querySelector('#gar_fleet .ovw-card[data-rid="'+r.id+'"]')))toast("O cartão está fora do filtro atual.","info");
+    chegarRotulo:"Abrir a ficha completa",aoChegar:function(id){
+      var r=vtrRows.find(function(x){return garMqId(x)===id||"vtr:"+x.id===id;});if(r)garFicha(r.id);
     },
     cabecalho:function(el,d,t){
       var c=garCtx(d,t),u=garUltimo(c),n=garCondAlerts(c).length,dd=u?garDiff(u,c.hoje):0;
