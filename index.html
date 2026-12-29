@@ -3906,10 +3906,20 @@ function aaIsAdmin(){return!!(aaSession&&aaSession.role==="admin");}
    app_roles.permissoes: null = acesso total; senão {aba:"ver"|"editar"}, e aba ausente = sem acesso. Quem cobra é o banco
    (project-files permissoes/permissoes.sql); aqui a tela só acompanha. Aba nova ou chave de prefixo novo precisa entrar
    em aa_aba() no banco E em aaAbaDe aqui: até lá, conta restrita não a vê. */
-var AA_ABAS=[["agenda","Agenda e Caixa de entrada"],["pessoal","Pessoal"],["navios","CONDEF e Comissões"],["clg","CLG"],["horas","Horas de motores"],["ppss","PPSS"],["garagem","Garagem"],["obras","Obras OM"],["licitacoes","Finanças"]];
+var AA_DIV={"Divisão de Meios":"agenda_meios","Divisão de Administração":"agenda_adm","Divisão de Finanças":"agenda_fin"}; // a Agenda tem um nível por divisão; divisão nova entra aqui e em aa_div() no banco
+var AA_ABAS=[["agenda_meios","Agenda: Meios"],["agenda_adm","Agenda: Administração"],["agenda_fin","Agenda: Finanças"],["pessoal","Pessoal"],["navios","CONDEF e Comissões"],["clg","CLG"],["horas","Horas de motores"],["ppss","PPSS"],["garagem","Garagem"],["obras","Obras OM"],["licitacoes","Finanças"]];
 var AA_PREFIXO={ag_:"agenda",aa_pessoal_:"pessoal",aa_navios_:"navios",aa_clg_:"clg",aa_horas_:"horas",aa_ppss_:"ppss",aa_vtr_:"garagem",aa_obras_:"obras",aa_lic_:"licitacoes"};
 function aaPerm(){return aaSession&&aaSession.role!=="admin"&&aaSession.permissoes||null;} // null = acesso total
-function aaNivel(aba){var p=aaPerm();return p?p[aba]||"":"editar";}
+function aaNivel(aba){
+  var p=aaPerm();if(!p)return"editar";
+  if(aba==="agenda"){var n=Object.keys(AA_DIV).map(function(d){return aaNivel(AA_DIV[d]);});return n.indexOf("editar")>=0?"editar":n.indexOf("ver")>=0?"ver":"";} // a tela da Agenda abre com qualquer divisão
+  return p[aba]||(aba.indexOf("agenda_")===0&&p.agenda)||""; // p.agenda: banco ainda na versão sem divisão
+}
+function aaDivs(edita){return CFG0.divisoes.filter(function(d){return!aaPerm()||(edita?aaEdita:aaVe)(AA_DIV[d]);});}
+function aaEditaDiv(d){return!aaPerm()||!!AA_DIV[d]&&aaEdita(AA_DIV[d]);}
+function aaEditaTarefa(id){if(!aaPerm())return true;var b=allBase().find(function(x){return String(x.id)===String(id);});return!!b&&aaEditaDiv(eff(b).divisao);}
+function aaAgToda(){return aaDivs(true).length===CFG0.divisoes.length;}
+var AA_SOLTAS={ag_years:1,ag_func:1,ag_op:1,ag_obs:1}; // da Agenda inteira, não de uma tarefa: só quem edita as três divisões grava
 function aaVe(aba){return!!aaNivel(aba);}
 function aaEdita(aba){return aaNivel(aba)==="editar";}
 function aaAbaDe(k){for(var p in AA_PREFIXO)if(k.indexOf(p)===0)return AA_PREFIXO[p];return"";}
@@ -3930,7 +3940,8 @@ function aaPorta(){SB_TABLE=aaPerm()?SB_URL+"/rest/v1/agenda_restrita":SB_BASE;}
 // Computador compartilhado: as abas deixam cópia no navegador, e quem não pode ver a aba não pode herdar a cópia.
 function aaLimpaCopias(){
   if(!aaPerm())return;
-  try{Object.keys(localStorage).forEach(function(k){var a=aaAbaDe(k);if(a&&!DEVICE_KEYS[k]&&!aaVe(a)||k===AUDIT_KEY)localStorage.removeItem(k);});}catch(e){}
+  var dv=aaSession.user_id+aaDivs().join();
+  try{var mudou=localStorage.getItem("aa_ag_div")!==dv;localStorage.setItem("aa_ag_div",dv);Object.keys(localStorage).forEach(function(k){var a=aaAbaDe(k);if(a&&!DEVICE_KEYS[k]&&(!aaVe(a)||a==="agenda"&&mudou)||k===AUDIT_KEY)localStorage.removeItem(k);});}catch(e){}
 }
 function aaPintaPermissoes(){
   var p=aaPerm(),css="",esc1=[];
@@ -3940,7 +3951,7 @@ function aaPintaPermissoes(){
   document.querySelectorAll("#appnav .nav-grp").forEach(function(g){for(var n=g.nextElementSibling,tem=false;n&&!n.matches(".nav-grp,.nav-sep");n=n.nextElementSibling)if(n.matches(".nav-item")&&esc1.indexOf(n.dataset.view)<0)tem=true;if(!tem)css+='.nav-grp[data-grp="'+g.dataset.grp+'"]{display:none!important}';});
   if(!aaVeTela("importar")&&!["navios","clg","horas","ppss"].some(aaVe))css+='.mb-tab[data-arc="meios"]{display:none!important}';
   Object.keys(AA_IMP).forEach(function(k){if(!AA_IMP[k]()){var c=document.getElementById("imp_"+k+"_file");c=c&&c.closest(".stats-card");if(c){c.classList.add("aa-fora");c.previousElementSibling.classList.add("aa-fora");}}});
-  if(p)css+=".aa-fora,#feriadosbtn{display:none!important}"+(aaEdita("agenda")?"":"#viewHoje .hj-b[data-cx],#viewHoje .hj-b[data-fim]{visibility:hidden!important}");
+  if(p)css+=".aa-fora,#feriadosbtn{display:none!important}"+(aaAgToda()?"":"#addyearbtn,#delyearbtn,#importbtn{display:none!important}")+(aaEdita("agenda")?"":"#viewHoje .hj-b[data-cx],#viewHoje .hj-b[data-fim]{visibility:hidden!important}");
   var st=document.getElementById("aa_perm_css");if(!st){st=document.createElement("style");st.id="aa_perm_css";document.head.appendChild(st);}
   st.textContent=css;
   var V={agenda:"viewAgenda",pessoal:"viewPessoal",navios:"viewNavios",clg:"viewCLG",horas:"viewHoras",ppss:"viewPpss",garagem:"viewGaragem",obras:"viewObras",licitacoes:"viewLicitacoes"};
@@ -4225,7 +4236,7 @@ async function aaPermAbre(id,email){
   b.innerHTML='<p style="margin:0 0 12px;font-weight:600;overflow-wrap:anywhere">'+esc(email)+'</p>'+
     '<div class="fld"><label for="pm_perfil">Perfil</label><select id="pm_perfil">'+aaPerfilOpcoes("Sem perfil",u.perfil)+'</select></div>'+
     '<p class="aa-pm-a" id="pm_aj" aria-live="polite"></p>'+aaPmTabela(u.permissoes)+
-    '<p class="aa-pm-n">Hoje, busca e passagem de função mostram só o que vem das abas liberadas. Importar aparece para quem edita Horas, CLG, PPSS ou CONDEF.<br>CLG e Horas usam as comissões do CONDEF: sem ver o CONDEF, a pessoa não importa planilhas dessas duas abas.<br>Quem vê Agenda ou Obras recebe posto, nome e divisão dos militares, para escolher o responsável.<br>Finanças: tirar o acesso esconde a aba, mas as atas ficam no arquivo público do app.</p>'+
+    '<p class="aa-pm-n">Acumula função? Libere também a Agenda da outra divisão: a conta passa a ver ou editar as fainas dela.<br>Cada demanda da Caixa de entrada fica com a divisão de quem lançou. As lançadas por quem tem acesso total só aparecem para quem vê as três divisões.<br>Hoje, busca e passagem de função mostram só o que vem das abas liberadas. Importar aparece para quem edita Horas, CLG, PPSS ou CONDEF.<br>CLG e Horas usam as comissões do CONDEF: sem ver o CONDEF, a pessoa não importa planilhas dessas duas abas.<br>Quem vê Agenda ou Obras recebe posto, nome e divisão dos militares, para escolher o responsável.<br>Finanças: tirar o acesso esconde a aba, mas as atas ficam no arquivo público do app.</p>'+
     '<div class="aa-admin-row" style="justify-content:flex-end;margin-top:14px"><button type="button" class="btn" id="pm_nao">Cancelar</button><button type="button" class="btn primary" id="pm_ok">Salvar permissões</button></div>';
   var sel=b.querySelector("#pm_perfil"),aj=b.querySelector("#pm_aj");
   function marca(){
@@ -4648,6 +4659,7 @@ document.addEventListener("visibilitychange",function(){
 });
 
 async function svs(k,v){
+  if(bk==="supabase"&&AA_SOLTAS[k]&&!aaAgToda())return; // vale só nesta tela, para imprimir
   if(bk==="supabase"&&!DEVICE_KEYS[k]&&!aaPodeGravar(k)){aaRecusa(k);return;}
   var val=typeof v==="string"?v:JSON.stringify(v);
   dataRev++;
@@ -4959,7 +4971,7 @@ async function loadAll(){
   var y=await gtj(K.yrs);activeYears=(y&&y.length)?y:[2026];
   curYear=activeYears.indexOf(CUR_YEAR)>=0?CUR_YEAR:activeYears[activeYears.length-1];
   profile=(await gts(K.pf))||"ALL";
-  if(profile!=="ALL"&&cfg.divisoes.indexOf(profile)<0)profile="ALL";
+  if(profile!=="ALL"&&aaDivs().indexOf(profile)<0)profile="ALL";
   SUBUNITS=(cfg.subunidades||[]).slice();
   // lista completa gravada em tarefa = "todas": some, para a tarefa não perder uma subunidade incluída depois
   var _migU=false;userTasks.forEach(function(t){var l=t.subsidioUnits;if(l&&l.length===SUBUNITS.length&&SUBUNITS.every(function(n){return l.indexOf(n)>=0;})){delete t.subsidioUnits;_migU=true;}});if(_migU)svs(K.us,userTasks);
@@ -6499,8 +6511,9 @@ function renderYear(){
 }
 function renderProfile(){
   var sel=document.getElementById("profilesel");
-  sel.innerHTML='<option value="ALL">'+esc(cfg.departamento)+" — todas as divisões</option>"+cfg.divisoes.map(function(d){return'<option value="'+esc(d)+'">'+esc(d)+"</option>";}).join("");
-  sel.value=profile;document.getElementById("phint").textContent=profile==="ALL"?"Visão consolidada":"Visão isolada da divisão";
+  var dv=aaDivs(),todas=dv.length===cfg.divisoes.length;
+  sel.innerHTML='<option value="ALL">'+(todas||!dv.length?esc(cfg.departamento)+" — todas as divisões":dv.length===1?esc(dv[0]):"Minhas divisões")+"</option>"+(dv.length===1?[]:dv).map(function(d){return'<option value="'+esc(d)+'">'+esc(d)+"</option>";}).join("");
+  sel.value=profile;document.getElementById("phint").textContent=profile!=="ALL"?"Visão isolada da divisão":todas?"Visão consolidada":"Sua conta vê só as fainas "+(dv.length===1?"desta divisão":"destas divisões");
 }
 function renderLegend(){document.getElementById("legend").innerHTML='<span class="li"><span class="li-dot" style="background:var(--c-blue)"></span>'+esc(cfg.labelProprio)+'</span><span class="li"><span class="li-dot" style="background:var(--c-amber)"></span>'+esc(cfg.labelSubsidio)+'</span><span class="li"><span class="li-dot" style="background:var(--c-teal)"></span>Concluída</span><span style="margin-left:auto;font-size:var(--fs-label);color:var(--text3)">Hoje: <b style="color:var(--text2)">'+TODAY.toLocaleDateString("pt-BR")+"</b></span>";}
 function renderTabs(){var cm=TODAY.getMonth()+1;document.getElementById("tabs").innerHTML=MONTHS.map(function(m,i){return'<button class="tab'+(curMonth===i+1?" active":"")+'" data-m="'+(i+1)+'">'+m+(curYear===CUR_YEAR&&i+1===cm&&curMonth!==i+1?'<span class="today-dot"></span>':"")+"</button>";}).join("");}
@@ -6553,7 +6566,7 @@ function taskHTML(i){
   det+='<button class="histbtn" data-hist="'+esc(i.key)+'">'+(hO?"▲":"▼")+' Histórico <span class="kbd">'+H.length+'</span></button><div class="histlist'+(hO?" open":"")+'" id="h'+detId+'">'+
   (H.length?H.map(function(e){return'<div class="hentry"><span class="h-dot">●</span><div><span class="h-action">'+esc(e.a)+"</span>"+(e.d?' <span class="h-detail">— '+esc(e.d)+"</span>":"")+'<span class="h-src">'+esc(e.src)+'</span><div class="h-meta">'+esc(e.u)+" · "+fmtDT(e.at)+"</div></div></div>";}).join(""):"<div style=\"color:var(--text3);font-size:var(--fs-data)\">Sem registros.</div>")+"</div></div>";
 
-  return'<div class="task'+(isNav?" nav":" div")+(done?" done":"")+'" data-key="'+esc(i.key)+'" data-day="'+esc(i.deadline?i.deadline.toDateString():"")+'">'+
+  return'<div class="task'+(isNav?" nav":" div")+(done?" done":"")+(aaEditaTarefa(i.id)?"":" so-ver")+'" data-key="'+esc(i.key)+'" data-day="'+esc(i.deadline?i.deadline.toDateString():"")+'">'+
     '<div class="trow" data-key="'+esc(i.key)+'">'+
       '<span class="task-dh" title="Reordenar">⠿</span>'+
       '<span class="sit-dot '+S.dot+'"></span>'+
@@ -7161,7 +7174,7 @@ function renderSpots(){
     var pt="",pCls="";
     if(s.due){var dd=Math.round((new Date(s.due+"T00:00:00")-TODAY)/86400000);pt=new Date(s.due+"T00:00:00").toLocaleDateString("pt-BR")+(dd<0?" ("+dd+"d)":dd===0?" (hoje)":" (+"+dd+"d)");pCls=(!done&&dd<0)?"venc":"";}
     var stH=(s.steps||[]).map(function(e,ei){return'<div class="step-row'+(e.done?" done":"")+'"><input type="checkbox" data-sid="'+s.id+'" data-step="'+ei+'" '+(e.done?"checked":"")+'><span class="st-text">'+esc(e.t)+'</span><button class="st-del" data-sid="'+s.id+'" data-delstep="'+ei+'">✕</button></div>';}).join("");
-    return'<div class="spotcard'+(done?" done":"")+(pr.total?" has-steps":"")+'" data-sid="'+s.id+'">'+
+    return'<div class="spotcard'+(s.div&&!aaEdita(s.div)?" so-ver":"")+(done?" done":"")+(pr.total?" has-steps":"")+'" data-sid="'+s.id+'">'+
       '<div class="spot-top"><span class="drag-handle">⠿</span><span class="prio-badge '+pc+'">'+(done?"✓":pN)+"</span>"+
       '<div class="spot-info"><div class="spot-title">'+esc(s.desc)+'</div><div class="spot-meta">'+(s.from?"<span>👤 "+esc(s.from)+"</span>":"")+
       (pt?'<span class="sm-prazo'+( pCls?" "+pCls:"")+'">📅 '+pt+"</span>":"")+
@@ -7224,7 +7237,7 @@ var ibxForm=null,ibxDrag=null,ibxEat=0;
 function ibxS2d(s){var m=/^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s||"");return m?{y:+m[1],m:+m[2],d:+m[3]}:null;}
 function ibxIso(dt){return dt.y+"-"+String(dt.m).padStart(2,"0")+"-"+String(dt.d).padStart(2,"0");}
 function ibxFmt(dt){var D=new Date(dt.y,dt.m-1,dt.d);return["dom","seg","ter","qua","qui","sex","sáb"][D.getDay()]+", "+String(dt.d).padStart(2,"0")+"/"+String(dt.m).padStart(2,"0")+(dt.y!==TODAY.getFullYear()?"/"+dt.y:"");}
-function ibxDiv(){return profile!=="ALL"&&cfg.divisoes.indexOf(profile)>=0?profile:(cfg.divisoes[0]||"—");}
+function ibxDiv(){var d=aaDivs(true);return profile!=="ALL"&&d.indexOf(profile)>=0?profile:(d[0]||"—");}
 function ibxTask(s,dt){return{id:"u"+Date.now(),tarefa:String(s.desc||"").trim().toUpperCase(),cat:"DIVISAO",respcat:"DIVISAO",kind:"ESPORADICA",divisao:ibxDiv(),assunto:"—",resp:"—",destino:(String(s.from||"").trim()||"—").toUpperCase(),atraves:"",ref:"—",msg:"",repeteAnual:false,dates:[dt],date:dt};}
 
 /* grava: tarefa nova + subtarefas, tira da caixa, empilha o desfazer (que devolve à caixa na mesma posição) */
@@ -7660,9 +7673,9 @@ function applyEditScopeUI(t){
 function syncMR(){var k=document.getElementById("e_kind").value;["mensal","semanal","anual","diverso","esporadica"].forEach(function(r){document.getElementById("row_"+r).classList.toggle("hide",k!==r.toUpperCase());});var raRow=document.getElementById("row_repete_anual");if(raRow)raRow.classList.toggle("hide",k==="ESPORADICA");var cpRow=document.getElementById("row_concluir_passadas");if(cpRow)cpRow.classList.remove("hide");syncRN();}
 function syncRN(){var rt=document.getElementById("e_ruletype").value;var usaN=rt==="dom"||rt==="bizday";var inp=document.getElementById("e_ruleN");document.getElementById("row_ruleN").style.opacity=usaN?"1":".4";inp.disabled=!usaN;document.getElementById("lbl_ruleN").textContent=rt==="bizday"?"Nº dia útil":"Dia do mês";}
 function fillMS(){document.getElementById("e_amonth").innerHTML=MONTHS.map(function(m,i){return'<option value="'+(i+1)+'">'+m+"</option>";}).join("");}
-function openModal(id,instKey,scope){cMode=false;eId=id;eInstKey=instKey||null;eScope=scope||"all";var base=allBase().find(function(x){return String(x.id)===String(id);});var t=eff(base);var perInstScope=(eScope==="one"||eScope==="past"||eScope==="future");if(perInstScope&&instKey){t=Object.assign({},t,ovInstEdit[instKey]||{});}var titleMap={"one":"Editar esta ocorrência","past":"Editar esta e as passadas","future":"Editar esta e as futuras","all":"Editar tarefa"};document.getElementById("m_title").textContent=titleMap[eScope]||"Editar tarefa";document.getElementById("m_del").style.display="inline-flex";document.getElementById("m_restore").textContent=perInstScope?"Restaurar ocorrência":(isUsr(t)?"—":"Restaurar original");document.getElementById("m_restore").disabled=(!perInstScope&&isUsr(t));setForm(t);eForm0=readForm();eEff0=JSON.parse(JSON.stringify(t));applyEditScopeUI(t);document.getElementById("mbg").classList.add("open");}
-function openCreate(){cMode=true;eId=null;eScope="all";eInstKey=null;document.getElementById("m_title").textContent="Inserir tarefa";document.getElementById("m_del").style.display="none";document.getElementById("m_restore").textContent="Limpar";document.getElementById("m_restore").disabled=false;setForm({tarefa:"",cat:"DIVISAO",kind:"MENSAL",divisao:cfg.divisoes[0]||"",assunto:"",resp:"",destino:"",atraves:"",ref:"",msg:"",dayrule:{t:"dom",n:5},month:curMonth,day:15,dates:[{y:curYear,m:curMonth,d:15}],weekday:5,repeteAnual:false});applyEditScopeUI({});document.getElementById("mbg").classList.add("open");}
-function setForm(t){document.getElementById("e_tarefa").value=t.tarefa||"";document.getElementById("e_cat").value=t.cat||"DIVISAO";document.getElementById("e_kind").value=t.kind||"MENSAL";document.getElementById("e_assunto").value=(t.assunto&&t.assunto!=="—")?t.assunto:"";var _respVal=(t.resp&&t.resp!=="—")?t.resp:"";document.getElementById("e_destino").value=(t.destino&&t.destino!=="—")?t.destino:"";var atSel=document.getElementById("e_atraves");var trTypes=(cfg.tiposResposta||[]);atSel.innerHTML=trTypes.map(function(x){return'<option value="'+esc(x)+'">'+esc(x)+"</option>";}).join("") + '<option value="">(outro)</option>';atSel.value=(t.atraves&&trTypes.indexOf(t.atraves)>=0)?t.atraves:"";document.getElementById("e_ref").value=t.ref||"";document.getElementById("e_msg").value=t.msg||"";var r=t.dayrule||{t:"dom",n:5};document.getElementById("e_ruletype").value=r.t;document.getElementById("e_ruleN").value=r.n||"";document.getElementById("e_weekday").value=t.weekday!==undefined?t.weekday:5;fillMS();document.getElementById("e_amonth").value=t.month||curMonth;document.getElementById("e_aday").value=t.day||15;var initDates=t.dates&&t.dates.length?t.dates:(t.date?[t.date]:[{y:curYear,m:curMonth,d:15}]);renderDatesList(initDates);var chk=document.getElementById("e_repete_anual");if(chk){var isBaseTask=!isUsr(t);chk.checked=t.repeteAnual!==undefined?!!(t.repeteAnual):isBaseTask;}var cpChk=document.getElementById("e_concluir_passadas");if(cpChk)cpChk.checked=false;var espDates=t.kind==="ESPORADICA"?(t.dates&&t.dates.length?t.dates:(t.date?[t.date]:[{y:curYear,m:curMonth,d:15}])):[];renderEspDatesList(espDates);var ds=document.getElementById("e_divisao");ds.innerHTML=cfg.divisoes.map(function(d){return'<option value="'+esc(d)+'">'+esc(d)+"</option>";}).join("");ds.value=(t.divisao&&cfg.divisoes.indexOf(t.divisao)>=0)?t.divisao:cfg.divisoes[0];syncMR();syncCat();
+function openModal(id,instKey,scope){if(!aaEditaTarefa(id)){toast("Sua conta só visualiza as fainas desta divisão.","info");return;}cMode=false;eId=id;eInstKey=instKey||null;eScope=scope||"all";var base=allBase().find(function(x){return String(x.id)===String(id);});var t=eff(base);var perInstScope=(eScope==="one"||eScope==="past"||eScope==="future");if(perInstScope&&instKey){t=Object.assign({},t,ovInstEdit[instKey]||{});}var titleMap={"one":"Editar esta ocorrência","past":"Editar esta e as passadas","future":"Editar esta e as futuras","all":"Editar tarefa"};document.getElementById("m_title").textContent=titleMap[eScope]||"Editar tarefa";document.getElementById("m_del").style.display="inline-flex";document.getElementById("m_restore").textContent=perInstScope?"Restaurar ocorrência":(isUsr(t)?"—":"Restaurar original");document.getElementById("m_restore").disabled=(!perInstScope&&isUsr(t));setForm(t);eForm0=readForm();eEff0=JSON.parse(JSON.stringify(t));applyEditScopeUI(t);document.getElementById("mbg").classList.add("open");}
+function openCreate(){cMode=true;eId=null;eScope="all";eInstKey=null;document.getElementById("m_title").textContent="Inserir tarefa";document.getElementById("m_del").style.display="none";document.getElementById("m_restore").textContent="Limpar";document.getElementById("m_restore").disabled=false;setForm({tarefa:"",cat:"DIVISAO",kind:"MENSAL",divisao:aaPerm()?ibxDiv():cfg.divisoes[0]||"",assunto:"",resp:"",destino:"",atraves:"",ref:"",msg:"",dayrule:{t:"dom",n:5},month:curMonth,day:15,dates:[{y:curYear,m:curMonth,d:15}],weekday:5,repeteAnual:false});applyEditScopeUI({});document.getElementById("mbg").classList.add("open");}
+function setForm(t){document.getElementById("e_tarefa").value=t.tarefa||"";document.getElementById("e_cat").value=t.cat||"DIVISAO";document.getElementById("e_kind").value=t.kind||"MENSAL";document.getElementById("e_assunto").value=(t.assunto&&t.assunto!=="—")?t.assunto:"";var _respVal=(t.resp&&t.resp!=="—")?t.resp:"";document.getElementById("e_destino").value=(t.destino&&t.destino!=="—")?t.destino:"";var atSel=document.getElementById("e_atraves");var trTypes=(cfg.tiposResposta||[]);atSel.innerHTML=trTypes.map(function(x){return'<option value="'+esc(x)+'">'+esc(x)+"</option>";}).join("") + '<option value="">(outro)</option>';atSel.value=(t.atraves&&trTypes.indexOf(t.atraves)>=0)?t.atraves:"";document.getElementById("e_ref").value=t.ref||"";document.getElementById("e_msg").value=t.msg||"";var r=t.dayrule||{t:"dom",n:5};document.getElementById("e_ruletype").value=r.t;document.getElementById("e_ruleN").value=r.n||"";document.getElementById("e_weekday").value=t.weekday!==undefined?t.weekday:5;fillMS();document.getElementById("e_amonth").value=t.month||curMonth;document.getElementById("e_aday").value=t.day||15;var initDates=t.dates&&t.dates.length?t.dates:(t.date?[t.date]:[{y:curYear,m:curMonth,d:15}]);renderDatesList(initDates);var chk=document.getElementById("e_repete_anual");if(chk){var isBaseTask=!isUsr(t);chk.checked=t.repeteAnual!==undefined?!!(t.repeteAnual):isBaseTask;}var cpChk=document.getElementById("e_concluir_passadas");if(cpChk)cpChk.checked=false;var espDates=t.kind==="ESPORADICA"?(t.dates&&t.dates.length?t.dates:(t.date?[t.date]:[{y:curYear,m:curMonth,d:15}])):[];renderEspDatesList(espDates);var ds=document.getElementById("e_divisao");ds.innerHTML=aaDivs(true).map(function(d){return'<option value="'+esc(d)+'">'+esc(d)+"</option>";}).join("");ds.value=(t.divisao&&aaDivs(true).indexOf(t.divisao)>=0)?t.divisao:aaDivs(true)[0];syncMR();syncCat();
 // Populate e_resp dropdown com os militares da aba Pessoal (fonte única), filtrados por divisão
 (function(){
   var divSel=document.getElementById("e_divisao");
@@ -7779,7 +7792,7 @@ async function excluirOcorr(id,key,scope){
   pushUndo({one:"Excluir",future:"Excluir recorrentes",past:"Excluir passadas",all:"Excluir todas"}[scope],async function(){keys.forEach(function(k){if(prevSt[k]===undefined)delete ovStatus[k];else ovStatus[k]=prevSt[k];});await svs(K.st,ovStatus);if(undoFim)await undoFim();});
   toast({one:"Excluída",future:"Esta e as futuras excluídas",past:"Esta e as passadas excluídas",all:"Todas as ocorrências excluídas"}[scope],"info");renderAll();
 }
-document.getElementById("m_restore").onclick=async function(){if(cMode){setForm({tarefa:"",cat:"DIVISAO",kind:"MENSAL",divisao:cfg.divisoes[0]||"",assunto:"",resp:"",destino:"",atraves:"",ref:"",msg:"",dayrule:{t:"dom",n:5},month:curMonth,day:15,dates:[{y:curYear,m:curMonth,d:15}],weekday:5});return;}var base=allBase().find(function(x){return String(x.id)===String(eId);});if(isUsr(base))return;if((eScope==="one"||eScope==="past"||eScope==="future")&&eInstKey){var baseInstR={id:eId,key:eInstKey,kind:base.kind,dates:eff(base).dates||[]};var rkeys=eScope==="past"?pastKeys(findI(eInstKey)||baseInstR):eScope==="future"?futureKeys(findI(eInstKey)||baseInstR):[eInstKey];var prevMap={};rkeys.forEach(function(k){prevMap[k]=ovInstEdit[k];delete ovInstEdit[k];});await svs(K.ie,ovInstEdit);pushUndo("Restaurar ocorrência(s)",async function(){rkeys.forEach(function(k){if(prevMap[k])ovInstEdit[k]=prevMap[k];else delete ovInstEdit[k];});await svs(K.ie,ovInstEdit);});toast("Ocorrência(s) restaurada(s)","info");closeM("mbg");renderAll();}else{var prev=ovEdit[eId];delete ovEdit[eId];if(prev&&prev.fimSerie)ovEdit[eId]={fimSerie:prev.fimSerie};await svs(K.ed,ovEdit);if(prev)pushUndo("Restaurar",async function(){ovEdit[eId]=prev;await svs(K.ed,ovEdit);});toast("Restaurado","info");closeM("mbg");renderAll();}};
+document.getElementById("m_restore").onclick=async function(){if(cMode){setForm({tarefa:"",cat:"DIVISAO",kind:"MENSAL",divisao:aaPerm()?ibxDiv():cfg.divisoes[0]||"",assunto:"",resp:"",destino:"",atraves:"",ref:"",msg:"",dayrule:{t:"dom",n:5},month:curMonth,day:15,dates:[{y:curYear,m:curMonth,d:15}],weekday:5});return;}var base=allBase().find(function(x){return String(x.id)===String(eId);});if(isUsr(base))return;if((eScope==="one"||eScope==="past"||eScope==="future")&&eInstKey){var baseInstR={id:eId,key:eInstKey,kind:base.kind,dates:eff(base).dates||[]};var rkeys=eScope==="past"?pastKeys(findI(eInstKey)||baseInstR):eScope==="future"?futureKeys(findI(eInstKey)||baseInstR):[eInstKey];var prevMap={};rkeys.forEach(function(k){prevMap[k]=ovInstEdit[k];delete ovInstEdit[k];});await svs(K.ie,ovInstEdit);pushUndo("Restaurar ocorrência(s)",async function(){rkeys.forEach(function(k){if(prevMap[k])ovInstEdit[k]=prevMap[k];else delete ovInstEdit[k];});await svs(K.ie,ovInstEdit);});toast("Ocorrência(s) restaurada(s)","info");closeM("mbg");renderAll();}else{var prev=ovEdit[eId];delete ovEdit[eId];if(prev&&prev.fimSerie)ovEdit[eId]={fimSerie:prev.fimSerie};await svs(K.ed,ovEdit);if(prev)pushUndo("Restaurar",async function(){ovEdit[eId]=prev;await svs(K.ed,ovEdit);});toast("Restaurado","info");closeM("mbg");renderAll();}};
 
 /* ═══════════════════════════════════════════════════════════
    CONFIG FIXA — cabeçalhos das abas (TABS) e ícone, valores constantes no código
@@ -19770,6 +19783,7 @@ window.aaMq.regras.agenda=agMqCamada;
   function agrupa(l){var o=[],m={};l.forEach(function(x){var k=x.g||x.k;if(!m[k]){m[k]={k:k,its:[]};o.push(m[k]);}m[k].its.push(x);});return o;}
   function pior(its){return its.reduce(function(a,b){return b.nv<a.nv?b:a;});}
   function acao(x){
+    if(x.fim&&x.inst&&!aaEditaTarefa(x.inst.id))return'<span class="hj-b oco"></span>';
     if(x.fim)return'<button type="button" class="hj-b" data-fim="'+x.ix+'" title="Concluir" aria-label="Concluir '+esc(x.txt)+'">'+IC.fim+'</button>';
     if(x.mod==="caixa")return'<span class="hj-b oco"></span>';
     var na=spots.some(function(s){return s.src===x.k&&!sDn(s);});
