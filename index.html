@@ -1747,6 +1747,28 @@ tr.hj-flash{box-shadow:none}tr.hj-flash>td{box-shadow:none;background:color-mix(
 .hj-nv{grid-template-columns:minmax(0,1fr)}.hj-nv.l{grid-template-columns:minmax(0,1fr)}.hj-ph,.hj-sh,.hj-mais,.hj-pe{padding-left:14px;padding-right:14px}.hj-l{padding:0 4px 0 14px}}
 @media print{#viewHoje .hj-dob:not(.sub)[hidden]{display:block}.hj-nv{background:#fff}.hj-n{border-bottom:1px solid #cbd5e1}#viewHoje .hj-b,#viewHoje .hj-mais,#hj_mq{display:none!important}.hj-cab,.hj-p,.hj-n{background:#fff!important;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}.hj-l,.hj-n,.hj-dia{break-inside:avoid}.hj-pilha i,.hj-od div i,.hj-sg,.hj-leg i{print-color-adjust:exact;-webkit-print-color-adjust:exact}.hj-p{overflow:visible}}
 </style>
+<style id="aa-sover-css">
+.aa-sover{margin:0 0 12px;padding:8px 12px;border-radius:var(--r-md);background:color-mix(in srgb,var(--c-blue) 9%,transparent);color:var(--ink-blue);font-size:var(--fs-data);font-weight:600}
+.so-ver :is(.undo-btn,.redo-btn,[id$="_edit"],[id$="_addcol"],[id$="_save"],[id$="_cancel"],[id$="addcard"],.card-edit,#spotAddBtn,.spot-btn,#addyearbtn,#delyearbtn,#addbtn,#importbtn,.editb,.delb,.subsid-ai,.subsid-ab,.subtask-inp,.subtask-btn,.sbtn,.ships-ai,.ships-ab,.ship-del,#nv_condef_alt_btn,#nv_condef_edit_btn,#nv_ppsslink_open_btn,#clg_consumo_btn,#clg_lanc_btn,#horas_lanc_btn,#horas_editlanc_btn,#horas_add_maint,#horas_edit_maint,#ferias_add_btn,#ferias_edit_btn,#gar_cal_add,#gar_btn_nova,.gar-act,#lic_imp_btn,.lic-emp){display:none!important}
+.so-ver#viewObras :is([data-obr^="nov"],[data-obr="locais"],.obr-empty .obr-lnk){display:none!important}
+.so-ver :is(.nv-condef,.gar-miniseg,.chip-btn[data-st],.shipchk,.dhinput,.nupinput){pointer-events:none}
+.aa-pm{border-collapse:collapse;width:100%;font-size:var(--fs-ui)}
+.aa-pm th,.aa-pm td{padding:2px 8px;height:40px;border-bottom:1px solid var(--border);text-align:center}
+.aa-pm th:first-child,.aa-pm td:first-child{text-align:left}
+.aa-pm thead th{height:28px;font-size:var(--fs-sm);color:var(--text3);font-weight:600}
+.aa-pm label{display:block;padding:5px;cursor:pointer}
+.aa-pm input{width:18px;height:18px;accent-color:var(--c-blue)}
+.aa-pm-ini{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.aa-pm tr.aj th::after{content:"ajustado";margin-left:8px;padding:1px 7px;border-radius:99px;background:color-mix(in srgb,var(--c-blue) 14%,transparent);color:var(--ink-blue);font-size:var(--fs-sm);font-weight:600}
+.aa-pm-a{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:36px;margin:6px 0 12px;font-size:var(--fs-sm);color:var(--text2)}
+#perfisBg .fld{margin-bottom:12px}
+.aa-pf-d{margin:16px 0 4px;font-size:var(--fs-sm);color:var(--text3)}
+.aa-pf{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--border)}
+.aa-pf>div{flex:1;min-width:0}
+.aa-pf b{font-size:var(--fs-ui)}
+.aa-pf small,.aa-u-pf{display:block;font-size:var(--fs-sm);color:var(--text3);line-height:1.45}
+.aa-pm-n{font-size:var(--fs-sm);color:var(--text3);line-height:1.5;margin:12px 0 0}
+</style>
 </head>
 <body>
 
@@ -2800,6 +2822,7 @@ html.fx-off #obr_kpis .kpi.obr-pulse::after,html.fx-off .obr-card[data-g="seg"] 
   <section class="cfg-c" id="aa_admin"><h2>Usuários</h2><p>Quem entra no app. Só o administrador vê este quadro.</p>
       <div class="aa-admin-row">
         <button class="btn primary" id="aa_admin_new">+ Nova conta</button>
+        <button class="btn" id="aa_admin_perfis" type="button">Perfis</button>
         <button class="btn" id="aa_admin_reload">↻ Atualizar lista</button>
       </div>
       <div class="aa-admin-msg" id="aa_admin_msg"></div>
@@ -2807,7 +2830,8 @@ html.fx-off #obr_kpis .kpi.obr-pulse::after,html.fx-off .obr-card[data-g="seg"] 
         <h3>Nova conta</h3>
         <label>E-mail <input id="aa_new_email" type="email" autocomplete="off" required></label>
         <label>Senha provisória (mín. 8) <input id="aa_new_pw" type="text" autocomplete="off" required></label>
-        <p style="font-size:var(--fs-sm);color:var(--text3);margin:0 0 10px">Toda conta nova é criada como <b>Operador</b>. Durante a consolidação só existe um administrador.</p>
+        <label>Perfil <select id="aa_new_perfil"><option value="">Escolher depois (sem acesso)</option></select></label>
+        <p style="font-size:var(--fs-sm);color:var(--text3);margin:0 0 10px">Toda conta nova é criada como <b>Operador</b>. O perfil define as abas; dá para ajustar cada conta depois.</p>
         <div class="aa-admin-row"><button class="btn" type="button" id="aa_new_cancel">Cancelar</button><button class="btn primary" type="submit">Criar conta</button></div>
       </form>
       <div id="aa_admin_list"></div>
@@ -3835,7 +3859,7 @@ var DEVICE_KEYS={ag_theme:1,ag_profile:1}; // preferências do aparelho: não si
 /* ── SUPABASE REST (PostgREST, fetch puro — mesma chave/valor, tabela agenda_data(key,value,updated_at)) ── */
 var SB_URL="https://jsrnjdjoxhstbfqhxwoi.supabase.co";
 var SB_KEY="sb_publishable_797_trm8U-IVk0jzVeA6IQ_DVsBl9m6";
-var SB_TABLE=SB_URL+"/rest/v1/agenda_data";
+var SB_BASE=SB_URL+"/rest/v1/agenda_data",SB_TABLE=SB_BASE; // conta restrita usa a porta agenda_restrita (ver aaPorta)
 // Override de teste: localStorage.setItem('aa_backend_override','local') força o modo sem sync;
 // removeItem volta ao normal (recarregar a página nos dois casos).
 var BACKEND_OVERRIDE=localStorage.getItem("aa_backend_override")||null;
@@ -3876,6 +3900,70 @@ function aaToken(){return(aaSession&&aaSession.access_token)?aaSession.access_to
 function aaLoggedIn(){return!!aaToken();}
 function aaIsAdmin(){return!!(aaSession&&aaSession.role==="admin");}
 
+/* ═══════════ PERMISSÕES POR ABA ═══════════
+   app_roles.permissoes: null = acesso total; senão {aba:"ver"|"editar"}, e aba ausente = sem acesso. Quem cobra é o banco
+   (project-files permissoes/permissoes.sql); aqui a tela só acompanha. Aba nova ou chave de prefixo novo precisa entrar
+   em aa_aba() no banco E em aaAbaDe aqui: até lá, conta restrita não a vê. */
+var AA_ABAS=[["agenda","Agenda e Caixa de entrada"],["pessoal","Pessoal"],["navios","CONDEF e Comissões"],["clg","CLG"],["horas","Horas de motores"],["ppss","PPSS"],["garagem","Garagem"],["obras","Obras OM"],["licitacoes","Finanças"]];
+var AA_PREFIXO={ag_:"agenda",aa_pessoal_:"pessoal",aa_navios_:"navios",aa_clg_:"clg",aa_horas_:"horas",aa_ppss_:"ppss",aa_vtr_:"garagem",aa_obras_:"obras",aa_lic_:"licitacoes"};
+function aaPerm(){return aaSession&&aaSession.role!=="admin"&&aaSession.permissoes||null;} // null = acesso total
+function aaNivel(aba){var p=aaPerm();return p?p[aba]||"":"editar";}
+function aaVe(aba){return!!aaNivel(aba);}
+function aaEdita(aba){return aaNivel(aba)==="editar";}
+function aaAbaDe(k){for(var p in AA_PREFIXO)if(k.indexOf(p)===0)return AA_PREFIXO[p];return"";}
+function aaAbaTrilha(sc){
+  sc=String(sc||"");
+  var m=/^(navios|nv_|clg_|ppss|vtr|pessoal|obras|horas_)/.exec(sc)||/^card:.*(CONDEF|CLG|PPSS|Garagem|Pessoal)$/.exec(sc)||/^card:.*(— )/.exec(sc);
+  return m?{navios:"navios",nv_:"navios",CONDEF:"navios",clg_:"clg",CLG:"clg",ppss:"ppss",PPSS:"ppss",vtr:"garagem",Garagem:"garagem",pessoal:"pessoal",Pessoal:"pessoal",obras:"obras",horas_:"horas","— ":"horas"}[m[1]]:"";
+}
+function aaPodeGravar(k){
+  if(!aaPerm()||k==="_meta")return true;
+  if(k===AUDIT_KEY||k===LASTEDIT_KEY)return AA_ABAS.some(function(a){return aaEdita(a[0]);});
+  return k!=="ag_feriados"&&aaEdita(aaAbaDe(k));
+}
+/* Tela que não é de uma aba só: Importar pede edição em alguma aba de destino (e o que a leitura consulta). */
+var AA_IMP={horas:function(){return aaEdita("horas")&&aaVe("clg")&&aaVe("navios");},clg:function(){return aaEdita("clg")&&aaVe("navios");},ppss:function(){return aaEdita("ppss");},pmpe:function(){return aaEdita("navios");}};
+function aaVeTela(v){return v==="hoje"||v==="config"?true:v==="importar"?Object.keys(AA_IMP).some(function(k){return AA_IMP[k]();}):aaVe(v);}
+function aaPorta(){SB_TABLE=aaPerm()?SB_URL+"/rest/v1/agenda_restrita":SB_BASE;}
+// Computador compartilhado: as abas deixam cópia no navegador, e quem não pode ver a aba não pode herdar a cópia.
+function aaLimpaCopias(){
+  if(!aaPerm())return;
+  try{Object.keys(localStorage).forEach(function(k){var a=aaAbaDe(k);if(a&&!DEVICE_KEYS[k]&&!aaVe(a)||k===AUDIT_KEY)localStorage.removeItem(k);});}catch(e){}
+}
+function aaPintaPermissoes(){
+  var p=aaPerm(),css="",esc1=[];
+  document.querySelectorAll("#appnav .nav-item[data-view]").forEach(function(b){if(!aaVeTela(b.dataset.view))esc1.push(b.dataset.view);});
+  esc1.forEach(function(v){css+='.nav-item[data-view="'+v+'"],.mb-tile[data-v="'+v+'"],.mb-tab[data-v="'+v+'"],#cfg_ini option[value="'+v+'"]{display:none!important}';});
+  // grupo do menu com todas as abas escondidas some junto
+  document.querySelectorAll("#appnav .nav-grp").forEach(function(g){for(var n=g.nextElementSibling,tem=false;n&&!n.matches(".nav-grp,.nav-sep");n=n.nextElementSibling)if(n.matches(".nav-item")&&esc1.indexOf(n.dataset.view)<0)tem=true;if(!tem)css+='.nav-grp[data-grp="'+g.dataset.grp+'"]{display:none!important}';});
+  if(!aaVeTela("importar")&&!["navios","clg","horas","ppss"].some(aaVe))css+='.mb-tab[data-arc="meios"]{display:none!important}';
+  Object.keys(AA_IMP).forEach(function(k){if(!AA_IMP[k]()){var c=document.getElementById("imp_"+k+"_file");c=c&&c.closest(".stats-card");if(c){c.classList.add("aa-fora");c.previousElementSibling.classList.add("aa-fora");}}});
+  if(p)css+=".aa-fora,#feriadosbtn{display:none!important}"+(aaEdita("agenda")?"":"#viewHoje .hj-b[data-cx],#viewHoje .hj-b[data-fim]{visibility:hidden!important}");
+  var st=document.getElementById("aa_perm_css");if(!st){st=document.createElement("style");st.id="aa_perm_css";document.head.appendChild(st);}
+  st.textContent=css;
+  var V={agenda:"viewAgenda",pessoal:"viewPessoal",navios:"viewNavios",clg:"viewCLG",horas:"viewHoras",ppss:"viewPpss",garagem:"viewGaragem",obras:"viewObras",licitacoes:"viewLicitacoes"};
+  Object.keys(V).forEach(function(a){
+    var w=document.getElementById(V[a]),so=aaVe(a)&&!aaEdita(a),h=w&&w.querySelector("header"),f=w&&w.querySelector(".aa-sover");if(!w)return;
+    w.classList.toggle("so-ver",so);
+    if(so&&!f&&h){f=document.createElement("div");f.className="aa-sover";f.textContent="Você só visualiza esta aba.";h.insertAdjacentElement("afterend",f);}else if(!so&&f)f.remove();
+  });
+}
+// Gravação sem permissão não sai, e a tela volta ao que está no servidor. Rotina automática (sem clique) é barrada calada.
+var aaRecusadas={},aaRecusaT=null,aaRecusaFim=0,aaMexeu=0;
+["pointerdown","keydown"].forEach(function(ev){document.addEventListener(ev,function(e){if(!e.target.closest||!e.target.closest("#appnav,#mb_root"))aaMexeu=Date.now();},{passive:true,capture:true});});
+function aaRecusa(k){
+  if(Date.now()-aaMexeu>4000||Date.now()-aaRecusaFim<1500)return;
+  aaRecusadas[k]=1;clearTimeout(aaRecusaT);
+  aaRecusaT=setTimeout(function(){
+    var ks=Object.keys(aaRecusadas);aaRecusadas={};
+    if(uiBusy()){aaRecusaT=setTimeout(function(){aaRecusaFim=0;aaMexeu=Date.now();ks.forEach(aaRecusa);},1000);return;}
+    aaRecusaFim=Date.now();dropUndo();
+    if(ks.some(function(k){return k.indexOf("ag_")===0&&(!dc||dc[k]===undefined);})){location.reload();return;} // chave que não existe no servidor: não há valor para devolver
+    applyDcToState(ks);
+    toast("Sua conta só visualiza esta parte. Nada foi alterado.","err");
+  },250);
+}
+
 function aaLoadSession(){
   try{var raw=localStorage.getItem(AA_SESS_KEY);if(!raw)return;var s=JSON.parse(raw);if(s&&s.access_token){if(!s.login_at){s.login_at=+localStorage.getItem("aa_last_activity")||Date.now();localStorage.setItem(AA_SESS_KEY,JSON.stringify(s));}aaSession=s;aaScheduleRefresh();}}catch(e){}
 }
@@ -3894,7 +3982,8 @@ function aaSessionFromAuth(j){
     login_at:prevLogin||Date.now(), // renovar o token não recomeça o prazo
     email:(j.user&&j.user.email)||prevEmail||"",
     user_id:(j.user&&j.user.id)||prevId||"",
-    role:prevRole||""
+    role:prevRole||"",
+    permissoes:aaSession&&aaSession.permissoes||null
   };
 }
 
@@ -3949,14 +4038,21 @@ function aaScheduleRefresh(){
 async function aaLoadRole(){
   if(!aaLoggedIn()||!aaSession.user_id){return;}
   try{
-    var r=await fetch(SB_TABLE.replace("agenda_data","app_roles")+"?select=role&user_id=eq."+encodeURIComponent(aaSession.user_id),sbTimed({headers:sbHeaders()}));
+    var url=SB_BASE.replace("agenda_data","app_roles")+"?user_id=eq."+encodeURIComponent(aaSession.user_id)+"&select=role",antes=JSON.stringify(aaPerm());
+    var r=await fetch(url+",permissoes",sbTimed({headers:sbHeaders()}));
+    if(r.status===400)r=await fetch(url,sbTimed({headers:sbHeaders()})); // banco ainda sem a coluna de permissões
     if(!r.ok)return; // tabela ainda não existe (404) → segue como operador
     var rows=await r.json();
-    aaSession.role=(rows[0]&&rows[0].role)||"operador";
+    aaSession.role=(rows[0]&&rows[0].role)||"operador";aaSession.permissoes=(rows[0]&&rows[0].permissoes)||null;
+    var mudou=JSON.stringify(aaPerm())!==antes;
     try{localStorage.setItem(AA_SESS_KEY,JSON.stringify(aaSession));}catch(e){}
     aaPaintAuth();
+    // O administrador mudou o acesso desta conta: abre de novo, já com as abas certas.
+    if(mudou&&dcLoading){Object.keys(flushFailed).forEach(function(k){if(!aaPodeGravar(k)){delete flushFailed[k];sbPendDel(k);}});location.reload();return true;}
   }catch(e){}
 }
+var aaPapelT=Date.now();
+document.addEventListener("visibilitychange",function(){if(document.hidden||!aaLoggedIn()||uiBusy()||bk!=="supabase"||Date.now()-aaPapelT<300000)return;aaPapelT=Date.now();aaLoadRole();});
 
 async function aaLogout(){
   await aaDrain();
@@ -4032,12 +4128,12 @@ function aaAdminRenderList(users){
   users.forEach(function(u){
     var off=u.disabled;
     h+='<tr class="'+(off?"u-off":"")+'"><td>'+esc(u.email)+'</td>'
-      +'<td>'+(u.role==="admin"?"Administrador":"Operador")+'</td>'
+      +'<td>'+(u.role==="admin"?"Administrador":"Operador")+(aaContas[u.id]&&u.role!=="admin"?'<span class="aa-u-pf">'+esc(aaContaResumo(aaContas[u.id]))+'</span>':"")+'</td>'
       +'<td>'+(off?"Desativado":"Ativo")+'</td>'
       +'<td>'
       +'<button class="btn" data-act="reset" data-id="'+esc(u.id)+'" data-email="'+esc(u.email)+'">Resetar senha</button>'
       +'<button class="btn" data-act="toggle" data-id="'+esc(u.id)+'" data-dis="'+(off?"0":"1")+'">'+(off?"Reativar":"Desativar")+'</button>'
-      +(u.role==="admin"?'':'<button class="btn" data-act="del" data-id="'+esc(u.id)+'" data-email="'+esc(u.email)+'">Excluir</button>')
+      +(u.role==="admin"?'':'<button class="btn" data-act="perm" data-id="'+esc(u.id)+'" data-email="'+esc(u.email)+'">Permissões</button><button class="btn" data-act="del" data-id="'+esc(u.id)+'" data-email="'+esc(u.email)+'">Excluir</button>')
       +'</td></tr>';
   });
   h+='</tbody></table>';
@@ -4046,7 +4142,7 @@ function aaAdminRenderList(users){
 }
 async function aaAdminReload(){
   aaAdminMsg("Carregando…");
-  try{var j=await aaAdminCall("list");aaAdminMsg("");aaAdminRenderList(j.users);}
+  try{var j=await aaAdminCall("list");try{await aaPerfisLe();}catch(e){aaContas={};}aaAdminMsg("");aaAdminRenderList(j.users);}
   catch(e){aaAdminMsg(e.message,"err");document.getElementById("aa_admin_list").innerHTML="";}
 }
 // Quem decide é o banco (seguranca/excluir-usuario.sql): só administrador, nunca a própria conta nem outro administrador.
@@ -4070,6 +4166,8 @@ async function aaAdminAction(ev){
       if(dis&&!await aaPergunta("Desativar esta conta?",{txt:"Ela deixa de entrar no app. Dá para reativar depois, nesta mesma lista.",sim:"Desativar",exc:true}))return;
       await aaAdminCall("set_disabled",{user_id:id,disabled:dis});
       aaAdminMsg(dis?"Conta desativada.":"Conta reativada.","ok");await aaAdminReload();
+    }else if(act==="perm"){
+      await aaPermAbre(id,b.getAttribute("data-email"));
     }else if(act==="del"){
       var em=b.getAttribute("data-email");
       if(!await aaPergunta("Excluir "+em+"?",{txt:"O acesso é apagado e não dá para desfazer. O que essa pessoa lançou no app continua. Para só bloquear a entrada, use Desativar.",sim:"Excluir conta",exc:true}))return;
@@ -4078,6 +4176,100 @@ async function aaAdminAction(ev){
       await aaAdminReload();aaAdminMsg("Conta "+em+" excluída.","ok");
     }
   }catch(e){aaAdminMsg(e.message,"err");}
+}
+/* ── Permissões de uma conta: por aba, sem acesso, só ver ou editar. Lê e grava pelas funções do banco (só administrador). ── */
+async function aaRpc(nome,corpo){
+  var r;try{r=await fetch(SB_URL+"/rest/v1/rpc/"+nome,sbTimed({method:"POST",headers:sbHeaders({"Content-Type":"application/json"}),body:JSON.stringify(corpo||{})}));}catch(e){throw new Error("Sem conexão com o servidor.");}
+  if(r.status===404)throw new Error("O banco ainda não tem as permissões por aba. Falta rodar o arquivo permissoes.sql no Supabase.");
+  var j=null;try{j=await r.json();}catch(e){}
+  if(!r.ok)throw new Error(j&&j.message||"Erro "+r.status);
+  return j;
+}
+var aaPerfis=[],aaContas={}; // última leitura do quadro Usuários
+async function aaPerfisLe(){
+  var r=await Promise.all([aaRpc("perfis_listar"),aaRpc("permissoes_listar")]);
+  if(!Array.isArray(r[0])||!Array.isArray(r[1]))throw new Error("Resposta inesperada do servidor.");
+  aaPerfis=r[0];aaContas={};r[1].forEach(function(c){aaContas[c.user_id]=c;});
+}
+function aaPerfil(id){return aaPerfis.find(function(p){return p.id===+id;});}
+function aaPerfilOpcoes(vazio,sel){
+  var g={};aaPerfis.forEach(function(p){(g[p.divisao]=g[p.divisao]||[]).push(p);});
+  return'<option value="">'+vazio+'</option>'+Object.keys(g).map(function(d){return'<optgroup label="'+esc(d)+'">'+g[d].map(function(p){return'<option value="'+p.id+'"'+(p.id===sel?" selected":"")+'>'+esc(p.nome)+'</option>';}).join("")+'</optgroup>';}).join("");
+}
+function aaContaResumo(c){
+  if(!c||c.papel==="admin")return"";
+  var p=c.perfil&&aaPerfil(c.perfil),n=c.ajustes?Object.keys(c.ajustes).length:0;
+  return p?p.nome+(n?" · "+n+(n>1?" ajustes":" ajuste"):""):!c.permissoes?"Sem perfil · acesso total":Object.keys(c.permissoes).length?"Sem perfil · acesso próprio":"Sem perfil · nenhuma aba";
+}
+// Tabela aba × nível, usada na conta e no perfil. null = tudo em editar.
+function aaPmTabela(p,nome){
+  var N=[["","Sem acesso"],["ver","Só ver"],["editar","Editar"]];
+  return'<div class="aa-pm-ini">'+[["editar","Editar tudo"],["ver","Só ver tudo"],["","Tirar tudo"]].map(function(x){return'<button type="button" class="btn" data-td="'+x[0]+'">'+x[1]+'</button>';}).join("")+'</div>'+
+    '<table class="aa-pm"><thead><tr><th scope="col">Aba</th>'+N.map(function(n){return'<th scope="col">'+n[1]+'</th>';}).join("")+'</tr></thead><tbody>'+
+    AA_ABAS.map(function(a){var v=p?p[a[0]]||"":"editar";return'<tr data-aba="'+a[0]+'"><th scope="row">'+a[1]+'</th>'+N.map(function(n){return'<td><label><input type="radio" name="'+(nome||"pm_")+a[0]+'" value="'+n[0]+'" aria-label="'+a[1]+": "+n[1]+'"'+(v===n[0]?" checked":"")+'></label></td>';}).join("")+'</tr>';}).join("")+'</tbody></table>';
+}
+function aaPmLe(b){var o={};AA_ABAS.forEach(function(a){var v=b.querySelector('tr[data-aba="'+a[0]+'"] input:checked').value;if(v)o[a[0]]=v;});return o;}
+function aaPmPoe(b,p){AA_ABAS.forEach(function(a){b.querySelector('tr[data-aba="'+a[0]+'"] input[value="'+(p[a[0]]||"")+'"]').checked=true;});}
+function aaPmLiga(b,mudou){
+  b.querySelectorAll("[data-td]").forEach(function(x){x.onclick=function(){b.querySelectorAll('.aa-pm input[value="'+x.dataset.td+'"]').forEach(function(i){i.checked=true;});if(mudou)mudou();};});
+  if(mudou)b.querySelector(".aa-pm").onchange=mudou;
+}
+async function aaPermAbre(id,email){
+  try{await aaPerfisLe();}catch(e){aaAdminMsg(e.message,"err");return;}
+  var u=aaContas[id];
+  if(!u){aaAdminMsg("Esta conta não tem papel no app.","err");return;}
+  if(u.papel==="admin"){aaAdminMsg("Administrador sempre tem acesso total.","err");return;}
+  var bg=ensureModal("permBg","Permissões"),b=bg.querySelector(".mbody");
+  b.innerHTML='<p style="margin:0 0 12px;font-weight:600;overflow-wrap:anywhere">'+esc(email)+'</p>'+
+    '<div class="fld"><label for="pm_perfil">Perfil</label><select id="pm_perfil">'+aaPerfilOpcoes("Sem perfil",u.perfil)+'</select></div>'+
+    '<p class="aa-pm-a" id="pm_aj" aria-live="polite"></p>'+aaPmTabela(u.permissoes)+
+    '<p class="aa-pm-n">Hoje, busca e passagem de função mostram só o que vem das abas liberadas. Importar aparece para quem edita Horas, CLG, PPSS ou CONDEF.<br>CLG e Horas usam as comissões do CONDEF: sem ver o CONDEF, a pessoa não importa planilhas dessas duas abas.<br>Quem vê Agenda ou Obras recebe posto, nome e divisão dos militares, para escolher o responsável.<br>Finanças: tirar o acesso esconde a aba, mas as atas ficam no arquivo público do app.</p>'+
+    '<div class="aa-admin-row" style="justify-content:flex-end;margin-top:14px"><button type="button" class="btn" id="pm_nao">Cancelar</button><button type="button" class="btn primary" id="pm_ok">Salvar permissões</button></div>';
+  var sel=b.querySelector("#pm_perfil"),aj=b.querySelector("#pm_aj");
+  function marca(){
+    var p=aaPerfil(sel.value),o=aaPmLe(b),n=0;
+    AA_ABAS.forEach(function(a){var d=!!p&&(o[a[0]]||"")!==(p.permissoes[a[0]]||"");if(d)n++;b.querySelector('tr[data-aba="'+a[0]+'"]').classList.toggle("aj",d);});
+    aj.innerHTML=!p?"Sem perfil: vale só o que está marcado aqui.":!n?"Igual ao perfil. Se o perfil mudar, esta conta acompanha.":(n>1?n+" abas ajustadas":"1 aba ajustada")+" só para esta conta. O ajuste fica mesmo se o perfil mudar. <button type='button' class='btn' id='pm_volta'>Voltar ao perfil</button>";
+    var v=aj.querySelector("#pm_volta");if(v)v.onclick=function(){aaPmPoe(b,p.permissoes);marca();};
+  }
+  aaPmLiga(b,marca);marca();
+  sel.onchange=function(){var p=aaPerfil(sel.value);if(p)aaPmPoe(b,p.permissoes);marca();};
+  b.querySelector("#pm_nao").onclick=function(){bg.classList.remove("open");};
+  b.querySelector("#pm_ok").onclick=async function(){
+    var o=aaPmLe(b),btn=this,pf=sel.value?+sel.value:null;
+    if(!pf&&AA_ABAS.every(function(a){return o[a[0]]==="editar";}))o=null; // sem perfil e tudo em editar = acesso total, inclusive aba criada depois
+    btn.disabled=true;
+    try{await aaRpc("permissoes_definir",{alvo:id,novo_perfil:pf,novas:o});bg.classList.remove("open");await aaAdminReload();aaAdminMsg("Permissões de "+email+" salvas. Valem no banco agora; na tela da pessoa, quando ela abrir ou voltar ao app.","ok");}
+    catch(e){toast(e.message,"err");}
+    btn.disabled=false;
+  };
+  bg.classList.add("open");
+}
+/* Perfis: modelos de acesso por divisão e função. Mudar um perfil muda quem o usa, menos os ajustes de cada conta. */
+async function aaPerfisAbre(){
+  try{await aaPerfisLe();}catch(e){aaAdminMsg(e.message,"err");return;}
+  var bg=ensureModal("perfisBg","Perfis"),b=bg.querySelector(".mbody"),g={};
+  aaPerfis.forEach(function(p){(g[p.divisao]=g[p.divisao]||[]).push(p);});
+  function abas(p,n){return AA_ABAS.filter(function(a){return p.permissoes[a[0]]===n;}).map(function(a){return a[1];}).join(", ");}
+  b.innerHTML='<div class="aa-pm-ini"><button type="button" class="btn primary" data-pf="">+ Novo perfil</button></div>'+Object.keys(g).map(function(d){
+    return'<h4 class="aa-pf-d">'+esc(d)+'</h4>'+g[d].map(function(p){var e=abas(p,"editar"),v=abas(p,"ver");
+      return'<div class="aa-pf"><div><b>'+esc(p.nome)+'</b><small>'+(e?"Edita: "+e+". ":"")+(v?"Só vê: "+v+". ":"")+(e||v?"":"Nenhuma aba. ")+(+p.contas?p.contas+(p.contas>1?" contas":" conta"):"Nenhuma conta usa")+'</small></div><button type="button" class="btn" data-pf="'+p.id+'" aria-label="Editar '+esc(p.nome)+'">Editar</button></div>';}).join("");}).join("");
+  b.querySelectorAll("[data-pf]").forEach(function(x){x.onclick=function(){aaPerfilEdita(aaPerfil(x.dataset.pf));};});
+  bg.classList.add("open");
+}
+function aaPerfilEdita(p){
+  var bg=ensureModal("perfisBg",p?"Editar perfil":"Novo perfil"),b=bg.querySelector(".mbody"),ds=[];
+  aaPerfis.forEach(function(x){if(ds.indexOf(x.divisao)<0)ds.push(x.divisao);});
+  b.innerHTML='<div class="fld"><label for="pf_div">Divisão</label><input id="pf_div" list="pf_divs" autocomplete="off" value="'+esc(p?p.divisao:"")+'"><datalist id="pf_divs">'+ds.map(function(d){return'<option value="'+esc(d)+'">';}).join("")+'</datalist></div>'+
+    '<div class="fld"><label for="pf_nome">Função</label><input id="pf_nome" autocomplete="off" value="'+esc(p?p.nome:"")+'"></div>'+aaPmTabela(p?p.permissoes:{},"pf_")+
+    (p&&+p.contas?'<p class="aa-pm-n">Salvar muda o acesso de '+p.contas+(p.contas>1?" contas":" conta")+'. Os ajustes individuais ficam.</p>':"")+
+    '<div class="aa-admin-row" style="justify-content:flex-end;margin-top:14px">'+(p&&!+p.contas?'<button type="button" class="btn" id="pf_del" style="margin-right:auto">Excluir perfil</button>':"")+'<button type="button" class="btn" id="pf_volta">Voltar</button><button type="button" class="btn primary" id="pf_ok">Salvar perfil</button></div>';
+  aaPmLiga(b);
+  async function vai(btn,nome,corpo,msg){btn.disabled=true;try{await aaRpc(nome,corpo);toast(msg);await aaAdminReload();await aaPerfisAbre();}catch(e){toast(e.message,"err");btn.disabled=false;}}
+  b.querySelector("#pf_volta").onclick=aaPerfisAbre;
+  b.querySelector("#pf_ok").onclick=function(){vai(this,"perfil_salvar",{alvo:p?p.id:null,nova_divisao:b.querySelector("#pf_div").value,novo_nome:b.querySelector("#pf_nome").value,novas:aaPmLe(b)},"Perfil salvo.");};
+  var x=b.querySelector("#pf_del");if(x)x.onclick=function(){if(x.dataset.sim)vai(x,"perfil_excluir",{alvo:p.id},"Perfil excluído.");else{x.dataset.sim=1;x.textContent="Confirmar exclusão";}};
+  bg.classList.add("open");
 }
 /* Aba Configurações: tudo que vale para o app inteiro mora nela, nunca no menu de outra aba. Usuários e o freio da maquete são do administrador. */
 function cfgAbre(){
@@ -4096,7 +4288,8 @@ function cfgPinta(){
 (function aaWireAdmin(){
   document.addEventListener("DOMContentLoaded",function(){
     var rl=document.getElementById("aa_admin_reload");if(rl)rl.addEventListener("click",aaAdminReload);
-    var nw=document.getElementById("aa_admin_new");if(nw)nw.addEventListener("click",function(){document.getElementById("aa_admin_newform").style.display="";});
+    var nw=document.getElementById("aa_admin_new");if(nw)nw.addEventListener("click",async function(){document.getElementById("aa_admin_newform").style.display="";try{await aaPerfisLe();}catch(e){}document.getElementById("aa_new_perfil").innerHTML=aaPerfilOpcoes("Escolher depois (sem acesso)");});
+    var pb=document.getElementById("aa_admin_perfis");if(pb)pb.addEventListener("click",aaPerfisAbre);
     var nc=document.getElementById("aa_new_cancel");if(nc)nc.addEventListener("click",function(){document.getElementById("aa_admin_newform").style.display="none";});
     var nf=document.getElementById("aa_admin_newform");
     if(nf)nf.addEventListener("submit",async function(ev){
@@ -4104,7 +4297,15 @@ function cfgPinta(){
       var email=(document.getElementById("aa_new_email").value||"").trim();
       var pw=document.getElementById("aa_new_pw").value||"";
       if(!email||pw.length<8){aaAdminMsg("E-mail e senha (mín. 8) obrigatórios.","err");return;}
-      try{await aaAdminCall("create",{email:email,password:pw});aaAdminMsg("Conta criada: "+email,"ok");nf.reset();nf.style.display="none";await aaAdminReload();}
+      var pf=document.getElementById("aa_new_perfil").value;
+      try{
+        await aaAdminCall("create",{email:email,password:pw});nf.reset();nf.style.display="none";await aaAdminReload();
+        var nb=[].find.call(document.querySelectorAll("#aa_admin_list [data-act=perm]"),function(x){return x.dataset.email.toLowerCase()===email.toLowerCase();}),p=aaPerfil(pf);
+        if(nb&&pf){
+          try{await aaRpc("permissoes_definir",{alvo:nb.dataset.id,novo_perfil:+pf,novas:null});}catch(e){throw new Error("Conta criada, mas sem o perfil: "+e.message+" Use Permissões na lista.");}
+          await aaAdminReload();aaAdminMsg("Conta criada: "+email+", com o perfil "+(p?p.nome:"escolhido")+". Para ajustar só esta conta, use Permissões.","ok");
+        }else{aaAdminMsg("Conta criada: "+email,"ok");if(nb)await aaPermAbre(nb.dataset.id,email);}
+      }
       catch(e){aaAdminMsg(e.message,"err");}
     });
   });
@@ -4291,6 +4492,7 @@ function schedFlushKey(k){
 var flushRetryTimers={},flushWarnAt=0,flushWarnAuth=false,flushHeld={}; // flushHeld: conflito já visto, à espera de a edição aberta fechar
 function sbFlushFailed(k,status){
   flushFailed[k]=(flushFailed[k]||0)+1;
+  if(status===403&&aaLoggedIn()&&flushFailed[k]<4){aaLoadRole();clearTimeout(flushRetryTimers[k]);flushRetryTimers[k]=setTimeout(function(){delete flushRetryTimers[k];if(!flushTimers[k]&&flushFailed[k]&&bk==="supabase")flushKeyNow(k);},3000);return;} // a permissão pode ter mudado agora
   var renova=status===401&&aaLoggedIn()&&flushFailed[k]<4; // token vencido (computador dormiu): renova e tenta de novo; aaRefresh mostra o login se a sessão acabou
   if(renova)aaRefresh();
   else if(status===401||(status===403&&!pendBack[k])){var lg=document.getElementById("aa_login");if(lg&&!lg.classList.contains("on")){aaAuthRequired=true;aaShowLogin(true);}}
@@ -4408,6 +4610,7 @@ function sbPendRecover(d){
       delete p[id];return;
     }
     if(e.u!==pendUid)return; // de outro usuário deste navegador: fica para ele
+    if(!aaPodeGravar(k)){delete p[id];lost++;return;} // perdeu a edição desta aba enquanto a alteração esperava
     if(d[k]===e.v){delete p[id];return;} // chegou ao servidor antes de a página fechar
     var g=/^aa_(clg|horas)_(estoque_hist|readings)_v1$/.exec(k);
     if(g&&Object.keys(lostK).some(function(x){return x.indexOf("aa_"+g[1]+"_")===0;})){delete p[id];return;} // a curva acompanha a tabela descartada
@@ -4443,6 +4646,7 @@ document.addEventListener("visibilitychange",function(){
 });
 
 async function svs(k,v){
+  if(bk==="supabase"&&!DEVICE_KEYS[k]&&!aaPodeGravar(k)){aaRecusa(k);return;}
   var val=typeof v==="string"?v:JSON.stringify(v);
   dataRev++;
   if(redoStack.length&&!histBusy&&!DEVICE_KEYS[k]&&k!==AUDIT_KEY&&k!==LASTEDIT_KEY){redoStack=[];updHist();} // refazer restaura o estado inteiro: apagaria esta gravação
@@ -4481,7 +4685,7 @@ function sbBumpMeta(){
   clearTimeout(metaBumpTimer);
   metaBumpTimer=setTimeout(function(){
     var ts=Date.now();
-    fetch(SB_TABLE,{method:"POST",headers:sbHeaders({"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"}),body:JSON.stringify([{key:"_meta",value:String(ts),updated_at:new Date().toISOString()}])})
+    fetch(SB_BASE,{method:"POST",headers:sbHeaders({"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"}),body:JSON.stringify([{key:"_meta",value:String(ts),updated_at:new Date().toISOString()}])})
       .then(function(r){if(r.ok){
         lastSeenMetaTs=ts;rtBroadcastSync();
         sbFetchFullAndApply(); // o aviso de um colega pode ter sido coberto pelo nosso
@@ -5278,7 +5482,7 @@ function wireCardsGrid(o){
 var LASTEDIT_KEY="aa_lastedit_v1";
 var lastEdits={};
 async function loadLastEdits(){lastEdits=(await gtj(LASTEDIT_KEY))||{};}
-function touchLastEdit(id){lastEdits[id]=new Date().toISOString();svs(LASTEDIT_KEY,lastEdits);}
+function touchLastEdit(id){if(aaPerm()&&aaAbaTrilha(id)&&!aaEdita(aaAbaTrilha(id)))return;lastEdits[id]=new Date().toISOString();svs(LASTEDIT_KEY,lastEdits);}
 function fmtLastEdit(iso){
   if(!iso)return"";
   var d=new Date(iso);
@@ -5299,6 +5503,7 @@ function auditIsLanc(e){
   return /^clg_t(1|3nav|3emb)$/.test(e.scope)&&/^(Consumo |Abastecimento)/.test(e.action||"")||/^horas_/.test(e.scope||"")&&/^Lançamento de horas: /.test(e.action||"");
 }
 function auditPush(entries){
+  if(aaPerm())entries=entries.filter(function(e){return aaEdita(aaAbaTrilha(e.scope));});
   if(!entries.length)return;
   auditLog=auditLog.concat(entries);
   var extra=auditLog.length-1000;
@@ -5315,7 +5520,7 @@ function auditPush(entries){
 function arqKey(key,ano){return key.replace(/_v1$/,"_"+ano+"_v1");}
 async function rollList(key,rows,keep){
   var yk=arqKey(key,"ano"),y=+(await gts(yk))||2026; // sem marcador: a lista é de 2026, ano em que esta virada entrou
-  if(y>=CUR_YEAR||clockBad())return null;
+  if(y>=CUR_YEAR||clockBad()||!aaPodeGravar(key))return null; // quem só vê não vira o ano
   await svs(yk,String(CUR_YEAR));
   if(await gts(arqKey(key,y)))return null; // outra abertura já arquivou (o marcador é que não gravou): regravar poria a lista já reduzida por cima do arquivo
   if(!rows.length)return null;
@@ -8978,6 +9183,7 @@ var SPLASH_MIN_MS=450; // piso só para a animação de entrada não piscar; o r
     try{localStorage.removeItem("aa_last_activity");localStorage.removeItem("aa_mob_lock");}catch(e){} // chaves da trava antiga
     if(aaLoggedIn()&&aaSession.expires_at&&(aaSession.expires_at-Date.now())<60000)await aaRefresh();
     aaPaintAuth();aaStartExpiryWatch();
+    aaPorta();aaLimpaCopias();aaPintaPermissoes();
     splashStep(15,"Conectando ao servidor…");
     if(aaLoggedIn()&&BACKEND_OVERRIDE!=="local"){dcPre=sbLoadFetch();dcPre.then(function(r){dcPreOk=r.ok;},function(){});}
     await initBk();
@@ -8990,7 +9196,8 @@ var SPLASH_MIN_MS=450; // piso só para a animação de entrada não piscar; o r
     // Se o servidor exige login (RLS fechada) e não estamos logados: para no login, sem carregar nada.
     if(aaAuthRequired&&!aaLoggedIn()){aaPaintAuth();hideSplash();aaShowLogin(true);return;}
     splashStep(40,"Sincronizando dados…");
-    await Promise.all([loadAll(),aaLoggedIn()?aaLoadRole():null]);
+    if((await Promise.all([loadAll(),aaLoggedIn()?aaLoadRole():null]))[1])return; // acesso mudou: a página está reabrindo
+    aaPintaPermissoes();
     paintSyncBanner();
     splashStep(65,"Verificando auditoria…");
     await loadLastEdits();
@@ -10772,6 +10979,7 @@ var SPLASH_MIN_MS=450; // piso só para a animação de entrada não piscar; o r
   })().catch(function(e){navInitP=null;throw e;}));}
   var VIEW_ID={hoje:"viewHoje",agenda:"viewAgenda",navios:"viewNavios",clg:"viewCLG",horas:"viewHoras",pessoal:"viewPessoal",ppss:"viewPpss",garagem:"viewGaragem",importar:"viewImportar",licitacoes:"viewLicitacoes",obras:"viewObras",config:"viewConfig"};
   function switchAppView(view){
+    if(!aaVeTela(view)){toast("Sua conta não tem acesso a esta aba.","info");return;}
     var wasOff=document.getElementById(VIEW_ID[view]).style.display==="none";
     Object.keys(VIEW_ID).forEach(function(v){document.getElementById(VIEW_ID[v]).style.display=v===view?"":"none";});
     document.querySelectorAll(".nav-item").forEach(function(b){var on=b.dataset.view===view;b.classList.toggle("active",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
@@ -10795,8 +11003,8 @@ var SPLASH_MIN_MS=450; // piso só para a animação de entrada não piscar; o r
   document.querySelectorAll(".nav-item").forEach(function(b){
       b.onclick=function(){switchAppView(b.dataset.view);};
   });
-  var abriu=false;abrirInicio=function(){if(abriu)return;abriu=true;var v=hojeInicio();if(v!=="agenda"&&VIEW_ID[v])switchAppView(v);};
-  switchAppView("agenda");
+  var abriu=false;abrirInicio=function(){if(abriu)return;abriu=true;var v=hojeInicio();if(!VIEW_ID[v]||!aaVeTela(v))v="hoje";if(v!=="agenda")switchAppView(v);};
+  if(aaVe("agenda"))switchAppView("agenda");
 })();
 document.getElementById("detailDrawerClose").onclick=closeDetailDrawer;
 document.getElementById("detailDrawerBg").onclick=function(e){if(e.target.id==="detailDrawerBg")closeDetailDrawer();};
@@ -19435,7 +19643,7 @@ window.aaMq.regras.agenda=agMqCamada;
     hs.forEach(function(rs,i){rs.forEach(function(r){var op=num(r.horasOperacao),mn=num(r.horasManutencao),cr=num(r.cronograma);if(isNaN(op)||isNaN(mn)||!(cr>0))return;
       o.mot.push({meio:MOTORES[i][1],nome:(r.tipoMotor||"Motor")+(r.bordo?" "+r.bordo:""),falta:mn+cr-op,crono:cr});});});
     var ex=null;try{ex=await gtj("aa_lic_extra_v1");}catch(e){}
-    o.atas=atasLer(ex);
+    o.atas=aaVe("licitacoes")?atasLer(ex):[];if(!aaVe("pessoal"))o.mil=[];
     return o;
   }
   function milNome(D,n){var r=D.mil.find(function(x){return x.nome===n;});return r?((r.posto||"")+" "+r.nome).trim():n;}
@@ -19571,7 +19779,8 @@ window.aaMq.regras.agenda=agMqCamada;
   function dobra(k,rot,h){var ab=!!abertos[k];return'<button type="button" class="hj-mais" data-abre="'+k+'" aria-expanded="'+ab+'">'+IC.ab+esc(rot)+'</button><div class="hj-dob"'+(ab?"":" hidden")+'>'+h+'</div>';}
   function corta(k,ls,n){return ls.length<=n+1?ls.join(""):ls.slice(0,n).join("")+dobra(k,"Mais "+(ls.length-n),ls.slice(n).join(""));}
   function painel(a,sub,h){
-    var m=ARE[a],s=document.querySelector('.nav-item[data-view="'+m[2]+'"] svg');
+    var m=ARE[a].slice();if(a==="nav"&&!aaVe("navios"))m[2]=["clg","horas"].find(aaVe)||"hoje";
+    var s=document.querySelector('.nav-item[data-view="'+m[2]+'"] svg');
     return h?'<section class="hj-p" data-area="'+a+'" style="--m:var('+m[1]+')"><button type="button" class="hj-ph" data-v="'+m[2]+'" title="Abrir a aba">'+(s?s.outerHTML:"")+'<b>'+m[0]+'</b><span>'+esc(sub||"")+'</span></button>'+h+'</section>':"";
   }
 
@@ -19579,6 +19788,7 @@ window.aaMq.regras.agenda=agMqCamada;
      tarefa; a mesma tarefa só aparece em dois grupos se tiver prazo atrasado e outro por vencer. */
   var fechados={};try{fechados=JSON.parse(localStorage.getItem("aa_hj_fech_v1"))||{};}catch(e){}
   function pTarefas(l){
+    if(!aaVe("agenda"))return"";
     var cx=spots.filter(function(x){return!sDn(x);}).length;
     function linhas(k,its){
       return agrupa(its).map(function(g){
@@ -19613,7 +19823,7 @@ window.aaMq.regras.agenda=agMqCamada;
       var me=id(nome),its=por[me]||[],lancha=mqMeio(nome)&&mqLugar(me)==="lanchas",h="";conhece[me]=1;
       if(flt!==""&&!its.length)return;
       var a=n?mqCondef.avaliar(n,hj):null,sg=a&&a.sigla,co=D.com.find(function(c){return id(c.meio)===me&&c.status!=="Cancelada"&&c.status!=="Concluída"&&daysUntil(c.inicio)<=0&&daysUntil(c.fim)>=0;});
-      h='<article class="hj-n"><header>'+(sg?'<span class="hj-sg" style="--sg:'+SG[sg]+'">'+sg+'</span>':"")+'<div><h4>'+esc(mqCurto(me)||nome)+'</h4><small>'+esc(co?"Em comissão até "+String(co.fim).slice(0,5)+": "+(co.comissao||""):!sg?"CONDEF não lançado":a.diasNaCondicao!==null?pl(a.diasNaCondicao,"dia","dias")+" nesta condição":a.restr.length?pl(a.restr.length,"restrição","restrições"):"Sem restrição lançada")+'</small></div></header>';
+      h='<article class="hj-n"><header>'+(sg?'<span class="hj-sg" style="--sg:'+SG[sg]+'">'+sg+'</span>':"")+'<div><h4>'+esc(mqCurto(me)||nome)+'</h4><small>'+esc(co?"Em comissão até "+String(co.fim).slice(0,5)+": "+(co.comissao||""):!sg?(aaVe("navios")?"CONDEF não lançado":""):a.diasNaCondicao!==null?pl(a.diasNaCondicao,"dia","dias")+" nesta condição":a.restr.length?pl(a.restr.length,"restrição","restrições"):"Sem restrição lançada")+'</small></div></header>';
       var r=D.t1.find(function(x){return id(x.meio)===me;}),e=r&&num(r.estoque),cap=r&&(num(r.extra0)||num(r.capacidade)),rop=r&&num(r.rop);
       if(r&&!isNaN(e)&&cap>0&&flt===""){var bx=rop>0&&e<=rop;h+='<div class="hj-od'+(bx?" baixo":"")+'" title="Último estoque de ODM lançado: '+lit(e)+" de "+lit(cap)+(rop>0?" · ROP "+lit(rop):"")+'"><span>ODM</span><div><i style="width:'+Math.min(100,e/cap*100).toFixed(1)+'%"></i>'+(rop>0?'<u style="left:'+Math.min(99,rop/cap*100).toFixed(1)+'%"></u>':"")+'</div><b>'+lit(e)+'</b></div>';}
       function t(k){return its.filter(function(x){return x.tp===k;});}
@@ -19666,8 +19876,8 @@ window.aaMq.regras.agenda=agMqCamada;
     $h("hj_faixa").innerHTML=faixa(l);
     var v=flt===""?l:l.filter(function(x){return balde(x)===flt;}),P={};Object.keys(ARE).forEach(function(a){P[a]=v.filter(function(x){return AREA[x.mod]===a;});});
     var A=pTarefas(P.tar)+pGrupos("fin",P.fin,"",5)+pPessoal(D,P.pes,f),B=pNavios(D,P.nav)+pGrupos("vtr",P.vtr)+pGrupos("obr",P.obr);
-    var ok=flt===""?["vtr","obr","fin"].filter(function(a){return!P[a].length;}).map(function(a){return ARE[a][0];}).concat(P.pes.length||f.length?[]:["Pessoal"]):[];
-    $h("hj_lista").innerHTML='<div class="hj-g'+(A&&B?"":" um")+'">'+(A?'<div class="hj-col">'+A+'</div>':"")+(B?'<div class="hj-col">'+B+'</div>':"")+'</div>'+(ok.length?'<p class="hj-p hj-pe hj-dia-ok">Sem aviso em '+ok.join(", ").replace(/, ([^,]*)$/," e $1")+'.</p>':"");
+    var ok=flt===""?["vtr","obr","fin"].filter(function(a){return!P[a].length;}).map(function(a){return aaVe(ARE[a][2])?ARE[a][0]:"";}).concat(P.pes.length||f.length||!aaVe("pessoal")?[]:["Pessoal"]).filter(Boolean):[];
+    $h("hj_lista").innerHTML=(aaPerm()&&!AA_ABAS.some(function(a){return aaVe(a[0]);})?'<p class="hj-p hj-pe">Sua conta ainda não tem nenhuma aba liberada. Fale com o administrador.</p>':"")+'<div class="hj-g'+(A&&B?"":" um")+'">'+(A?'<div class="hj-col">'+A+'</div>':"")+(B?'<div class="hj-col">'+B+'</div>':"")+'</div>'+(ok.length?'<p class="hj-p hj-pe hj-dia-ok">Sem aviso em '+ok.join(", ").replace(/, ([^,]*)$/," e $1")+'.</p>':"");
     if(!entrou){entrou=true;[$h("hj_cab"),w.querySelector(".hj-g")].forEach(function(e){e.classList.add("entra");});setTimeout(function(){$h("hj_cab").classList.remove("entra");},1600);}
     if(fs){var nf=w.querySelector(fs);if(nf)nf.focus({preventScroll:true});}
     mqPintaHoje(l);
@@ -19703,7 +19913,7 @@ window.aaMq.regras.agenda=agMqCamada;
   async function indexar(){
     var D=await dados(),o=[];
     function add(mod,txt,sub,go,mais){o.push({mod:mod,txt:String(txt||""),sub:String(sub||""),go:go,h:buscaNorm(txt+" "+sub+" "+(mais||"")+" "+MOD[mod][0])});}
-    document.querySelectorAll("#appnav .nav-item[data-view]").forEach(function(b){var l=b.querySelector(".nav-lbl").textContent;o.push({mod:"",txt:l,sub:"Abrir módulo",go:function(){b.click();},h:buscaNorm(l+" "+(b.title||b.getAttribute("data-ttl")||""))});});
+    document.querySelectorAll("#appnav .nav-item[data-view]").forEach(function(b){if(!aaVeTela(b.dataset.view))return;var l=b.querySelector(".nav-lbl").textContent;o.push({mod:"",txt:l,sub:"Abrir módulo",go:function(){b.click();},h:buscaNorm(l+" "+(b.title||b.getAttribute("data-ttl")||""))});});
     var prox={};activeYears.forEach(function(Y){allYrInst(Y).forEach(function(i){if(!i.deadline)return;var p=prox[i.id],f=isDone(i)?1:0,q=Math.abs(i.deadline-TODAY);if(!p||f<p.f||(f===p.f&&q<p.q))prox[i.id]={i:i,f:f,q:q};});});
     Object.keys(prox).forEach(function(k){var i=prox[k].i;add("agenda",i.tarefa,[i.divisao,i.resp,i.deadline.toLocaleDateString("pt-BR"),prox[k].f?"concluída":""].filter(function(x){return x&&x!=="—";}).join(" · "),function(){irAgenda(i);},[i.assunto,i.ref,i.destino,i.msg].join(" "));});
     spots.forEach(function(s){add("caixa",s.desc,[s.from,sDn(s)?"concluída":""].filter(Boolean).join(" · "),function(){ir("agenda",s.desc);},(s.steps||[]).map(function(x){return x.t;}).join(" "));});
@@ -19746,23 +19956,23 @@ window.aaMq.regras.agenda=agMqCamada;
   /* ── PASSAGEM DE FUNÇÃO: situação dos módulos ── */
   passagemModulos=async function(el){
     if(!el)return;var D=await dados(),h="";
-    function tab(t,cab,ls,vazio){return'<div class="rsec"><h3>'+t+' <span>'+ls.length+'</span></h3>'+(ls.length?'<table class="r-tab"><thead><tr>'+cab.map(function(c){return'<th>'+c+'</th>';}).join("")+'</tr></thead><tbody>'+ls.map(function(r){return'<tr>'+r.map(function(c){return'<td>'+esc(c==null||c===""?"—":c)+'</td>';}).join("")+'</tr>';}).join("")+'</tbody></table>':'<div class="rempty">'+(vazio||"Nada a registrar.")+'</div>')+'</div>';}
+    function tab(aba,t,cab,ls,vazio){return!aaVe(aba)?"":'<div class="rsec"><h3>'+t+' <span>'+ls.length+'</span></h3>'+(ls.length?'<table class="r-tab"><thead><tr>'+cab.map(function(c){return'<th>'+c+'</th>';}).join("")+'</tr></thead><tbody>'+ls.map(function(r){return'<tr>'+r.map(function(c){return'<td>'+esc(c==null||c===""?"—":c)+'</td>';}).join("")+'</tr>';}).join("")+'</tbody></table>':'<div class="rempty">'+(vazio||"Nada a registrar.")+'</div>')+'</div>';}
     var cx=spots.filter(function(s){return!sDn(s);});
-    h+=tab("Caixa de entrada",["Demanda","De","Prazo"],cx.map(function(s){return[s.desc,s.from,bR(s.due)];}));
-    h+=tab("CONDEF dos meios",["Meio","Condição","Restrições e prazos"],D.ships.filter(function(n){return!lvadN(n);}).map(function(n){var p=linhas(n.previsao);return[n.nome,n.condef,linhas(n.restricao).map(function(r,i){return r+(p[i]?" ("+p[i]+")":"");}).join("; ")];}));
-    h+=tab("Comissões previstas ou em andamento",["Meio","Comissão","Período","CLG autorizado","Situação"],D.com.filter(function(c){return c.status!=="Concluída"&&c.status!=="Cancelada";}).map(function(c){return[c.meio,c.comissao,(c.inicio||"?")+" a "+(c.fim||"?"),c.clg,c.status];}));
-    h+=tab("Combustível a bordo",["Meio","Estoque","Utilizável","ROP"],D.t1.map(function(r){var e=num(r.estoque);return[r.meio,isNaN(e)?"":lit(e),isNaN(e)?"":lit(Math.max(0,e-(num(r.naoAsp)||0))),(num(r.rop)>0?lit(num(r.rop))+(e<=num(r.rop)?" (abaixo)":""):"")];}));
-    h+=tab("Motores com revisão ultrapassada ou perto",["Meio","Motor","Situação"],D.mot.filter(function(m){return m.falta<=m.crono*0.1;}).sort(function(a,b){return a.falta-b.falta;}).map(function(m){return[m.meio,m.nome,m.falta<=0?"passou "+Math.round(-m.falta)+" h":"faltam "+Math.round(m.falta)+" h"];}));
+    h+=tab("agenda","Caixa de entrada",["Demanda","De","Prazo"],cx.map(function(s){return[s.desc,s.from,bR(s.due)];}));
+    h+=tab("navios","CONDEF dos meios",["Meio","Condição","Restrições e prazos"],D.ships.filter(function(n){return!lvadN(n);}).map(function(n){var p=linhas(n.previsao);return[n.nome,n.condef,linhas(n.restricao).map(function(r,i){return r+(p[i]?" ("+p[i]+")":"");}).join("; ")];}));
+    h+=tab("navios","Comissões previstas ou em andamento",["Meio","Comissão","Período","CLG autorizado","Situação"],D.com.filter(function(c){return c.status!=="Concluída"&&c.status!=="Cancelada";}).map(function(c){return[c.meio,c.comissao,(c.inicio||"?")+" a "+(c.fim||"?"),c.clg,c.status];}));
+    h+=tab("clg","Combustível a bordo",["Meio","Estoque","Utilizável","ROP"],D.t1.map(function(r){var e=num(r.estoque);return[r.meio,isNaN(e)?"":lit(e),isNaN(e)?"":lit(Math.max(0,e-(num(r.naoAsp)||0))),(num(r.rop)>0?lit(num(r.rop))+(e<=num(r.rop)?" (abaixo)":""):"")];}));
+    h+=tab("horas","Motores com revisão ultrapassada ou perto",["Meio","Motor","Situação"],D.mot.filter(function(m){return m.falta<=m.crono*0.1;}).sort(function(a,b){return a.falta-b.falta;}).map(function(m){return[m.meio,m.nome,m.falta<=0?"passou "+Math.round(-m.falta)+" h":"faltam "+Math.round(m.falta)+" h"];}));
     var ps={};D.ppss.forEach(function(r){var s=r.situacao||(num(String(r.orcamento||"").split("R$").pop())>0?"Com orçamento, sem situação lançada":"Sem orçamento lançado"),k=r.navio||"—";ps[k]=ps[k]||{};ps[k][s]=(ps[k][s]||0)+1;});
-    h+=tab("PPSS por meio",["Meio","Pedidos por situação"],Object.keys(ps).sort().map(function(k){return[k,Object.keys(ps[k]).map(function(s){return ps[k][s]+" "+s.toLowerCase();}).join("; ")];}));
+    h+=tab("ppss","PPSS por meio",["Meio","Pedidos por situação"],Object.keys(ps).sort().map(function(k){return[k,Object.keys(ps[k]).map(function(s){return ps[k][s]+" "+s.toLowerCase();}).join("; ")];}));
     var al=coletar(D);function dos(m){return al.filter(function(x){return x.mod===m;}).map(function(x){return[x.txt,x.sub,x.d===null||x.d===undefined?"":quando(x.d)];});}
-    h+=tab("Viaturas",["Viatura","Placa","Situação","Motivo"],D.vtr.filter(function(r){return r.existencia!=="0";}).map(function(r){return[r.modelo,r.placa,r.sit,r.sitMotivo];}));
-    h+=tab("Pendências da Garagem",["Pendência","Detalhe","Prazo"],dos("garagem"));
-    h+=tab("Obras em aberto",["Ocorrência","Local","Responsável","Etapa","Prazo"],D.os.filter(function(o){return o.etapa!=="concluida"&&o.etapa!=="cancelada";}).map(function(o){return[o.titulo,o.local,o.resp,o.etapa,bR(o.prazo)];}));
+    h+=tab("garagem","Viaturas",["Viatura","Placa","Situação","Motivo"],D.vtr.filter(function(r){return r.existencia!=="0";}).map(function(r){return[r.modelo,r.placa,r.sit,r.sitMotivo];}));
+    h+=tab("garagem","Pendências da Garagem",["Pendência","Detalhe","Prazo"],dos("garagem"));
+    h+=tab("obras","Obras em aberto",["Ocorrência","Local","Responsável","Etapa","Prazo"],D.os.filter(function(o){return o.etapa!=="concluida"&&o.etapa!=="cancelada";}).map(function(o){return[o.titulo,o.local,o.resp,o.etapa,bR(o.prazo)];}));
     var lim=iso(new Date(TODAY.getFullYear(),TODAY.getMonth(),TODAY.getDate()+60)),hj=hojeS();
-    h+=tab("Férias e afastamentos nos próximos 60 dias",["Militar","Tipo","Período"],D.fer.filter(function(f){return f.fim>=hj&&f.inicio<=lim;}).sort(function(a,b){return a.inicio.localeCompare(b.inicio);}).map(function(f){return[milNome(D,f.militar),f.categoria==="ferias"?(f.tipo==="gozo"?"Férias":"Previsão de férias"):"Afastamento",bR(f.inicio)+" a "+bR(f.fim)];}));
+    h+=tab("pessoal","Férias e afastamentos nos próximos 60 dias",["Militar","Tipo","Período"],D.fer.filter(function(f){return f.fim>=hj&&f.inicio<=lim;}).sort(function(a,b){return a.inicio.localeCompare(b.inicio);}).map(function(f){return[milNome(D,f.militar),f.categoria==="ferias"?(f.tipo==="gozo"?"Férias":"Previsão de férias"):"Afastamento",bR(f.inicio)+" a "+bR(f.fim)];}));
     var ga={};D.atas.filter(function(a){var d=a.vig?dD(a.vig):null;return a.n&&d!==null&&d>=0&&d<=60;}).sort(function(a,b){return a.vig.localeCompare(b.vig);}).forEach(function(a){var k=a.vig+a.pe+a.obj,g=ga[k]||(ga[k]={a:a,l:[],n:0});g.l.push(a.ata);g.n+=a.n;});
-    h+=tab("Atas que vencem em até 60 dias",["PE","Objeto","Atas","Itens","Vigência"],Object.keys(ga).map(function(k){var g=ga[k];return[g.a.pe,g.a.obj.toLowerCase(),g.l.join(", "),g.n,bR(g.a.vig)];}));
+    h+=tab("licitacoes","Atas que vencem em até 60 dias",["PE","Objeto","Atas","Itens","Vigência"],Object.keys(ga).map(function(k){var g=ga[k];return[g.a.pe,g.a.obj.toLowerCase(),g.l.join(", "),g.n,bR(g.a.vig)];}));
     el.innerHTML=h;
   };
 })();
