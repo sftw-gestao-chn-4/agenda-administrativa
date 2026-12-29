@@ -8144,16 +8144,31 @@ function mqAtualiza(){
   mqItensCfg();
   if(!mqLigado()){mqDesmonta();return;}
   mqQuadros++;mqEstilo();
-  var v=Object.keys(MQ_TELAS).find(function(x){var e=document.getElementById(MQ_TELAS[x]);return e&&e.style.display!=="none";});
+  var v=mqVisao();
   if(v==="hoje")mqPintaHoje();
   var aba=mqOrdem.find(function(a){return mqReg[a].view===v&&mqReg[a].painel!==false;});
   if(aba)mqPintaPainel(aba);
 }
-function mqTela(){mqAtualiza();}
+function mqVisao(){return Object.keys(MQ_TELAS).find(function(x){var e=document.getElementById(MQ_TELAS[x]);return e&&e.style.display!=="none";});}
+/* Troca de aba: a maquete recomeça na vista mais ampla, sem ficha aberta. Quem chega por um aviso (mqIr) escolhe o objeto depois disto. */
+var mqNaTela;
+function mqTela(){
+  var v=mqVisao(),outra=v!==mqNaTela;mqNaTela=v;
+  if(outra){Object.keys(mqP).forEach(function(a){mqP[a].sel=null;});mqV.pedido=null;}
+  mqAtualiza();
+  if(outra)mqCasa();
+}
+function mqCasa(){
+  var m=mqV.m,so=mqAreas(mqV.aba);
+  if(!m||mqV.estado!=="pronta"||!m.pronta())return; // abrindo ou trocando de área: já chega na vista mais ampla
+  m.encerrar();
+  if(m.lugar()===so[0]){m.inicio();m.encerrar();}
+  m.abrir(so[0],so[0],{so:so}).catch(function(e){if(mqV.m===m)mqFalhou(e);}); // esquece também o caminho da seta
+}
 function mqInicia(){
   mqPronto=true;mqTelaLarga.addEventListener("change",mqAtualiza);
   document.addEventListener("visibilitychange",function(){if(!document.hidden)mqRelogio();});
-  mqRelogio();mqAtualiza();
+  mqRelogio();mqAtualiza();mqNaTela=mqVisao();
 }
 /* Relógio: meia-noite ou a hora que uma aba declarou. TODAY é fixo na carga, então o dia só vira recarregando: a mesma
    recarga que o app já faz ao voltar à tela, nas mesmas condições, e só com a pessoa longe do teclado. */
