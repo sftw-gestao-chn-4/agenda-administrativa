@@ -1663,6 +1663,36 @@ html:not(.fx-off):where(:not(.lq)) #toast-container .toast.ibx-toast::after{anim
 @keyframes ibx-out{0%{transform:none}40%{transform:translateY(3px) rotate(-9deg) scale(1.1)}100%{transform:none}}
 @keyframes ibx-need{0%,100%{box-shadow:0 0 0 3px color-mix(in srgb,var(--c-blue) 30%,transparent)}50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--c-blue) 14%,transparent)}}
 @media (max-width:768px){.spot-head h2 .ibx-hint{display:none}}
+/* Mural de fainas entre usuários */
+.mu-filtros{display:flex;gap:6px;flex-wrap:wrap;padding:10px 12px 0;background:var(--surface)}
+.mu-filtros:empty{display:none}
+.mu-filtros .chip-btn.active{background:var(--c-blue)!important;color:#fff!important}
+.mu-st{font-weight:700;padding:1px 8px;border-radius:99px;background:color-mix(in srgb,var(--c-amber) 22%,transparent);color:var(--text)}
+.mu-st.fz{background:color-mix(in srgb,var(--c-blue) 18%,transparent)}
+.mu-st.ok,.mu-st.ag{background:color-mix(in srgb,var(--c-teal) 20%,transparent)}
+.mu-st.dv{background:color-mix(in srgb,var(--c-red) 18%,transparent)}
+.mu-qm{color:var(--text2)}
+.mu-n.nv{font-weight:700;color:var(--ink-blue)}
+.spotcard.mu-nova{box-shadow:inset 0 0 0 1.5px var(--c-blue)!important}
+.spot-actions{align-items:center}
+.spot-actions .mu-ac{white-space:nowrap}
+.mu-dev{margin-top:10px}
+.mu-conv{margin-top:12px;max-width:760px}
+.mu-tt{font-size:var(--fs-sm);font-weight:700;color:var(--text2);margin-bottom:6px}
+.mu-l{display:flex;flex-direction:column;gap:6px;max-height:320px;overflow-y:auto;overscroll-behavior:contain;padding:2px}
+.mu-m{align-self:flex-start;max-width:82%;padding:7px 11px;border-radius:14px 14px 14px 4px;background:var(--surface);border:1px solid var(--border);color:var(--text)}
+.mu-m.eu{align-self:flex-end;border-radius:14px 14px 4px 14px;background:color-mix(in srgb,var(--c-blue) 14%,var(--surface))}
+.mu-m b{font-size:var(--fs-data);color:var(--text2)}
+.mu-m p{margin:1px 0;font-size:var(--fs-body);line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}
+.mu-m time,.mu-ev time{font-size:var(--fs-label);color:var(--text3)}
+.mu-ev{align-self:center;text-align:center;font-size:var(--fs-data);color:var(--text2);overflow-wrap:anywhere}
+.mu-esc{display:flex;gap:8px;align-items:flex-end;margin-top:8px}
+.mu-esc textarea{flex:1;min-width:0;resize:none;min-height:38px;padding:8px 11px;border:1.5px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);font:inherit;line-height:1.35}
+.mu-feitas{display:block;width:100%;min-height:40px;border:0;background:none;color:var(--text2);font:inherit;font-size:var(--fs-sm);font-weight:600;cursor:pointer}
+#viewAgenda.so-ver .spot-section .spot-btn{display:grid!important}
+#viewAgenda.so-ver .spot-section #spotAddBtn{display:inline-flex!important}
+@media(max-width:768px){.mu-esc textarea{font-size:16px}.mu-m{max-width:90%}}
+@media print{.mu-filtros,.mu-esc,.mu-dev,.mu-feitas,.mu-ac{display:none!important}}
 </style>
 <style id="hoje-css">
 .hj-cab,.hj-p{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-xl);box-shadow:var(--sh-sm,0 1px 3px rgba(0,0,0,.08));-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3)}
@@ -1950,8 +1980,9 @@ window.aaMob=function(){return matchMedia("(hover:none) and (pointer:coarse)").m
 </div>
 <div class="legend" id="legend"><span class="li"><span class="li-dot" style="background:var(--c-blue)"></span>Tarefas da Divisão</span><span class="li"><span class="li-dot" style="background:var(--c-amber)"></span>Subsídios das Unidades Subordinadas</span><span class="li"><span class="li-dot" style="background:var(--c-teal)"></span>Concluída</span><span style="margin-left:auto;font-size:var(--fs-label);color:var(--text3)">Hoje: <b style="color:var(--text2)">19/06/2026</b></span></div>
 <div class="spot-section">
-  <div class="spot-head"><i class="ibx-ico" aria-hidden="true">📥</i><h2>Caixa de entrada<small class="ibx-hint">arraste para a agenda</small></h2><span class="sh-count" id="spotCount">0 ativas</span><button class="spot-add" id="spotAddBtn">+ Nova demanda</button></div>
-  <div class="spot-body" id="spotBody"><div class="spot-empty">Caixa vazia. Anote aqui o que chegar e arraste para a agenda quando tiver data.</div></div>
+  <div class="spot-head"><i class="ibx-ico" aria-hidden="true">📥</i><h2>Mural de fainas<small class="ibx-hint">arraste para a agenda</small></h2><span class="sh-count" id="spotCount">0 ativas</span><button class="spot-add" id="spotAddBtn">+ Nova faina</button></div>
+  <div class="mu-filtros" id="muFiltros"></div>
+  <div class="spot-body" id="spotBody"><div class="spot-empty">Mural vazio.</div></div>
 </div>
 <div class="ag-yearbar">
   <span class="ag-year-lbl">Ano</span>
@@ -3779,7 +3810,7 @@ start();
 <div class="mbg" id="fe2bg"><div class="modal"><div class="mh"><h3 id="fe2_title">Selecione o militar</h3><button class="mx" id="fe2_close">✕</button></div><div class="mbody"><div id="fe2_list" style="display:flex;flex-direction:column;gap:6px"></div></div></div></div>
 
 <div class="mbg" id="fe3bg"><div class="modal"><div class="mh"><h3 id="fe3_title">Períodos cadastrados</h3><button class="mx" id="fe3_close">✕</button></div><div class="mbody"><div id="fe3_list" style="display:flex;flex-direction:column;gap:8px"></div></div></div></div>
-<div class="mbg" id="sbg"><div class="modal"><div class="mh"><h3 id="s_title">Demanda</h3><button class="mx" id="s_close">✕</button></div><div class="mbody"><div class="mgrid"><div class="fld full"><label>Descrição</label><textarea id="s_desc" rows="2" placeholder="Ex: Elaborar relatório mensal de consumo de CLG"></textarea></div><div class="fld"><label>Demandante</label><input id="s_from" placeholder="Ex: Comandante / Diretor"></div><div class="fld"><label>Prazo</label><input type="date" id="s_due"></div><div class="fld full"><label>Etapas (uma por linha)</label><textarea id="s_steps" rows="3" placeholder="Etapa 1
+<div class="mbg" id="sbg"><div class="modal"><div class="mh"><h3 id="s_title">Demanda</h3><button class="mx" id="s_close">✕</button></div><div class="mbody"><div class="mgrid"><div class="fld full"><label>Descrição</label><textarea id="s_desc" rows="2" placeholder="Ex: Elaborar relatório mensal de consumo de CLG"></textarea></div><div class="fld full"><label>Quem deve realizar</label><select id="s_para"><option value="">Ninguém: só anotar</option></select></div><div class="fld"><label>Demandante</label><input id="s_from" placeholder="Ex: Comandante / Diretor"></div><div class="fld"><label>Prazo</label><input type="date" id="s_due"></div><div class="fld full"><label>Etapas (uma por linha)</label><textarea id="s_steps" rows="3" placeholder="Etapa 1
 Etapa 2"></textarea></div></div></div><div class="mfoot"><button class="brestore left" id="s_del" style="display:none">Excluir</button><button class="bcancel" id="s_cancel">Cancelar</button><button class="bsave" id="s_save">Salvar</button></div></div></div>
 
 <div class="mbg" id="hmbg"><div class="modal"><div class="mh"><h3>Inserir manutenção</h3><button class="mx" id="hm_close">✕</button></div><div class="mbody"><div class="mgrid">
@@ -4287,7 +4318,7 @@ async function aaPermAbre(id,email){
   b.innerHTML='<p style="margin:0 0 12px;font-weight:600;overflow-wrap:anywhere">'+esc(email)+'</p>'+
     '<div class="fld"><label for="pm_perfil">Perfil</label><select id="pm_perfil">'+aaPerfilOpcoes("Sem perfil",u.perfil)+'</select></div>'+
     '<p class="aa-pm-a" id="pm_aj" aria-live="polite"></p>'+aaPmTabela(u.permissoes)+
-    '<p class="aa-pm-n">Faina delegada a um militar de outra divisão aparece para ele sem mexer aqui, se a conta estiver ligada a ele no botão Militar.<br>Acumula função? Libere também a Agenda da outra divisão: a conta passa a ver ou editar as fainas dela.<br>Cada demanda da Caixa de entrada fica com a divisão de quem lançou. As lançadas por quem tem acesso total só aparecem para quem vê as três divisões.<br>Hoje, busca e passagem de função mostram só o que vem das abas liberadas. Importar aparece para quem edita Horas, CLG, PPSS ou CONDEF.<br>CLG e Horas usam as comissões do CONDEF: sem ver o CONDEF, a pessoa não importa planilhas dessas duas abas.<br>Quem vê Agenda ou Obras recebe posto, nome e divisão dos militares, para escolher o responsável.<br>Finanças: tirar o acesso esconde a aba, mas as atas ficam no arquivo público do app.</p>'+
+    '<p class="aa-pm-n">Faina delegada a um militar de outra divisão aparece para ele sem mexer aqui, se a conta estiver ligada a ele no botão Militar.<br>Acumula função? Libere também a Agenda da outra divisão: a conta passa a ver ou editar as fainas dela.<br>Cada faina do Mural fica com a divisão de quem propôs; quem deve realizar vê a faina mesmo sendo de outra divisão. As lançadas por quem tem acesso total só aparecem para quem vê as três divisões.<br>Hoje, busca e passagem de função mostram só o que vem das abas liberadas. Importar aparece para quem edita Horas, CLG, PPSS ou CONDEF.<br>CLG e Horas usam as comissões do CONDEF: sem ver o CONDEF, a pessoa não importa planilhas dessas duas abas.<br>Quem vê Agenda ou Obras recebe posto, nome e divisão dos militares, para escolher o responsável.<br>Finanças: tirar o acesso esconde a aba, mas as atas ficam no arquivo público do app.</p>'+
     '<div class="aa-admin-row" style="justify-content:flex-end;margin-top:14px"><button type="button" class="btn" id="pm_nao">Cancelar</button><button type="button" class="btn primary" id="pm_ok">Salvar permissões</button></div>';
   var sel=b.querySelector("#pm_perfil"),aj=b.querySelector("#pm_aj");
   function marca(){
@@ -4781,7 +4812,7 @@ function applyDcToState(keys){
     var nt=p(K.tsh);if(nt)ovTaskShips=nt;
     var no=p(K.ord);if(no)ovOrder=no;
     var nie=p(K.ie);if(nie)ovInstEdit=nie;
-    var nsp=p(K.sp);if(nsp)spots=nsp;
+    var nsp=p(K.sp);if(nsp){spots=nsp;if(keys.indexOf(K.sp)>=0)muAvisos();}
     var nfe=p(K.fer);if(nfe)feriadosCfg=nfe;
     var yy=p(K.yrs);if(yy&&yy.length)activeYears=yy;
     if(keys.indexOf(K.ob)>=0)obsText=dc[K.ob]||"";
@@ -5020,7 +5051,7 @@ async function loadAll(){
   userTasks=(await gtj(K.us))||[];ovDone=(await gtj(K.dn))||{};ovHist=(await gtj(K.hi))||{};ovNup=(await gtj(K.np))||{};
   ovSubsids=(await gtj(K.sb))||{};ovSubtasks=(await gtj(K.sub))||{};ovTaskShips=(await gtj(K.tsh))||{};ovOrder=(await gtj(K.ord))||{};
   ovInstEdit=(await gtj(K.ie))||{};
-  spots=(await gtj(K.sp))||[];feriadosCfg=(await gtj(K.fer))||{};
+  spots=(await gtj(K.sp))||[];muAvisos();feriadosCfg=(await gtj(K.fer))||{};
   userTasks.forEach(function(t){if(t.assunto&&t.assunto!=="—")t.assunto=t.assunto.toUpperCase();});
   operador=(await gts(K.op))||"";theme=(await gts(K.th))||"light";temaSis();
   obsText=(await gts(K.ob))||"";funcText=(await gts(K.fn))||"";
@@ -7219,71 +7250,223 @@ function enablePointerReorder(container,itemSel,handleSel,getId,onCommit){
   container.addEventListener("pointerup",end);
   container.addEventListener("pointercancel",end);
 }
+/* ── MURAL DE FAINAS (ex-"Demandas do dia" e "Caixa de entrada"; chave ag_spots) ──
+   Anotação simples: só desc, from, due e steps. Grava a lista inteira, como sempre.
+   Faina entre usuários: por/porN = quem propôs (login e nome), para/paraN = militar que deve realizar, sit = "" aguarda |
+   "aceita" | "devolvida", msgs = conversa e registro do que foi feito, ag = tarefa criada na Agenda. Passa pela função
+   mural_agir do banco, uma ação por vez: ele confere quem é, assina a mensagem e não deixa duas pessoas se apagarem.
+   Quem propôs e quem realiza veem a faina seja qual for a divisão (aa_agenda_visivel). */
+var muFlt="",muFeitas=false,muGente=null,muVisto=null,muOcupado=false;
+function muUid(){return aaSession&&aaSession.user_id||"";}
+function muDono(s){return!!s.por&&s.por===muUid();}
+function muMinha(s){var m=aaMilitar();return!!m&&s.para===m;}
+function muEdita(s){return!aaPerm()||muDono(s)||(s.div?aaEdita(s.div):aaAgToda());}
+function muFaz(s){return muMinha(s)||muEdita(s);}
+function muDiv(){var d=aaPerm()&&aaDivs(true)[0];return d?{div:AA_DIV[d]}:{};} // conta restrita: a mesma divisão que o banco vai pôr
+function muEntre(s){return!!(s.para||s.ag||s.msgs&&s.msgs.length);}
+function muDireto(s){return!muEntre(s)&&muEdita(s)&&aaPodeGravar(K.sp);} // anotação simples: caminho de sempre, com Desfazer
+/* mensagens lidas: contagem por faina, neste aparelho */
+function muLidas(){try{return JSON.parse(localStorage.getItem("aa_mural_lido_"+muUid()))||{};}catch(e){return{};}}
+function muLe(s){var l=muLidas(),n=(s.msgs||[]).length;if(l[s.id]===n)return;Object.keys(l).forEach(function(k){if(!spots.some(function(x){return x.id===k;}))delete l[k];});l[s.id]=n;try{localStorage.setItem("aa_mural_lido_"+muUid(),JSON.stringify(l));}catch(e){}}
+function muNovas(s){if(!muDono(s)&&!muMinha(s))return[];return(s.msgs||[]).slice(muLidas()[s.id]||0).filter(function(m){return m.u!==muUid();});}
+function muEstado(s){
+  if(s.ag)return["ag","Na agenda"];
+  if(sDn(s))return["ok","Concluída"];
+  if(!s.para)return null;
+  return s.sit==="aceita"?["fz","Em andamento"]:s.sit==="devolvida"?["dv","Devolvida"]:["ag0","Aguardando "+(muMinha(s)?"você assumir":"assumir")];
+}
+/* uma ação no banco; devolve true se valeu */
+async function mural(acao,sid,dados){
+  if(bk!=="supabase"){toast("Fainas entre usuários só funcionam com o app ligado ao servidor.","err");return false;}
+  if(muOcupado)return false;
+  muOcupado=true;
+  try{
+    for(var t0=Date.now();(flushTimers[K.sp]||flushBusy[K.sp])&&Date.now()-t0<6000;)await new Promise(function(z){setTimeout(z,100);}); // reordenação a caminho chega antes
+    await aaRpc("mural_agir",{acao:acao,alvo:sid,dados:dados||{}});
+  }catch(e){toast("⚠ "+e.message,"err");sbFetchFullAndApply();return false;}
+  finally{muOcupado=false;}
+  return true;
+}
+async function muSinc(){await sbFetchFullAndApply();sbBumpMeta();}
+async function muFazer(acao,sid,dados,msg){var ok=await mural(acao,sid,dados);if(ok){await muSinc();if(msg)toast(msg,"ok");}return ok;}
+/* aviso do que chegou de outra pessoa, com o app aberto em qualquer aba */
+function muAvisos(){
+  var a={};spots.forEach(function(s){a[s.id]={n:(s.msgs||[]).length,p:s.para||""};});
+  if(muVisto)spots.forEach(function(s){
+    var v=muVisto[s.id];
+    if(muMinha(s)&&!muDono(s)&&!sDn(s)&&(!v||v.p!==s.para)){toast("📥 Faina para você: "+s.desc,"info");return;}
+    if(!muDono(s)&&!muMinha(s))return;
+    var m=(s.msgs||[]).slice(v?v.n:0).filter(function(x){return x.u!==muUid();}).pop();
+    if(m)toast(m.n+(m.s?" "+m.t:": "+m.t)+" · "+s.desc,"info");
+  });
+  muVisto=a;
+}
+function muQuando(iso){var d=new Date(iso);if(isNaN(d))return"";var h=d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});return d.toDateString()===new Date().toDateString()?h:d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})+" "+h;}
+function muConversa(s){
+  var pode=!!muUid()&&bk==="supabase",l=(s.msgs||[]).map(function(m){
+    return m.s?'<div class="mu-ev">'+esc(m.n)+" "+esc(m.t)+' <time>'+muQuando(m.em)+'</time></div>':
+      '<div class="mu-m'+(m.u===muUid()?" eu":"")+'"><b>'+esc(m.u===muUid()?"Você":m.n)+'</b><p>'+esc(m.t)+'</p><time>'+muQuando(m.em)+'</time></div>';}).join("");
+  if(!l&&!pode)return"";
+  return'<div class="mu-conv"><div class="mu-tt">Conversa</div>'+(l?'<div class="mu-l">'+l+'</div>':"")+
+    (pode?'<div class="mu-esc"><textarea rows="1" maxlength="2000" data-mumsg="'+s.id+'" aria-label="Mensagem sobre esta faina" placeholder="Escreva sobre esta faina…"></textarea><button type="button" class="btn" data-mu="msg" data-sid="'+s.id+'">Enviar</button></div>':"")+'</div>';
+}
+function muFiltro(s){return muFlt==="para"?muMinha(s):muFlt==="por"?muDono(s):true;}
 function renderSpots(){
-  var body=document.getElementById("spotBody");
+  var body=document.getElementById("spotBody"),foco=document.activeElement,fSid=foco&&foco.dataset?foco.dataset.mumsg:"";
   var ativos=spots.filter(function(s){return!sDn(s);}).length;
   document.getElementById("spotCount").textContent=ativos+(ativos===1?" ativa":" ativas");
-  var ibxSec=body.closest(".spot-section");if(ibxSec)ibxSec.classList.toggle("ibx-none",!ativos);
+  var ibxSec=body.closest(".spot-section");if(ibxSec)ibxSec.classList.toggle("ibx-none",!ativos||!aaEdita("agenda"));
   if(ibxN!=null&&spots.length>ibxN){var ibxIc=document.querySelector(".spot-head .ibx-ico");if(ibxIc){ibxIc.classList.remove("ibx-in");void ibxIc.offsetWidth;ibxIc.classList.add("ibx-in");}}ibxN=spots.length;
-  if(!spots.length){body.innerHTML='<div class="spot-empty">Caixa vazia. Anote aqui o que chegar e arraste para a agenda quando tiver data.</div>';return;}
-  var ord=spots.map(function(s,i){return{s:s,i:i};}).sort(function(a,b){var da=sDn(a.s)?1:0,db=sDn(b.s)?1:0;return da!==db?da-db:a.i-b.i;});
-  body.innerHTML=ord.map(function(obj,pos){
-    var s=obj.s,pr=sProg(s),done=sDn(s),pN=pos+1;
+  // filtros: só aparecem quando há faina entre usuários
+  var fl=document.getElementById("muFiltros"),ab=spots.filter(function(s){return!sDn(s);}),nPara=ab.filter(muMinha).length,nPor=ab.filter(muDono).length;
+  if(!spots.some(function(s){return muMinha(s)||muEntre(s);})){muFlt="";fl.innerHTML="";}
+  else fl.innerHTML=[["","Todas",ab.length],["para","Para mim",nPara],["por","Que eu propus",nPor]].map(function(f){return'<button type="button" class="chip-btn'+(muFlt===f[0]?" active":"")+'" data-muf="'+f[0]+'" aria-pressed="'+(muFlt===f[0])+'">'+f[1]+" ("+f[2]+")</button>";}).join("");
+  if(document.getElementById("viewAgenda").style.display!=="none")spots.forEach(function(s){if(spotOpen.has(s.id))muLe(s);}); // cartão aberto na tela = lido
+  var ls=spots.filter(muFiltro);
+  if(!ls.length){body.innerHTML='<div class="spot-empty">'+(muFlt==="para"?"Nenhuma faina para você.":muFlt==="por"?"Você não tem faina proposta em aberto.":"Mural vazio. Proponha uma faina a um militar ou anote o que chegar e arraste para a agenda quando tiver data.")+'</div>';return;}
+  var ord=ls.filter(function(s){return!sDn(s);}),feitas=ls.filter(sDn),nf=feitas.filter(function(s){return muNovas(s).length;});
+  if(muFeitas)ord=ord.concat(feitas);else ord=ord.concat(nf);
+  body.innerHTML=ord.map(function(s,pos){
+    var pr=sProg(s),done=sDn(s),pN=pos+1,ed=muEdita(s),fz=muFaz(s),es=muEstado(s),nv=muNovas(s).length,nm=(s.msgs||[]).filter(function(m){return!m.s;}).length;
     var pc=done?"prio-n":(pN===1?"prio-1":pN===2?"prio-2":pN===3?"prio-3":"prio-n");
     var pt="",pCls="";
-    if(s.due){var dd=Math.round((new Date(s.due+"T00:00:00")-TODAY)/86400000);pt=new Date(s.due+"T00:00:00").toLocaleDateString("pt-BR")+(dd<0?" ("+dd+"d)":dd===0?" (hoje)":" (+"+dd+"d)");pCls=(!done&&dd<0)?"venc":"";}
-    var stH=(s.steps||[]).map(function(e,ei){return'<div class="step-row'+(e.done?" done":"")+'"><input type="checkbox" data-sid="'+s.id+'" data-step="'+ei+'" '+(e.done?"checked":"")+'><span class="st-text">'+esc(e.t)+'</span><button class="st-del" data-sid="'+s.id+'" data-delstep="'+ei+'">✕</button></div>';}).join("");
-    return'<div class="spotcard'+(s.div&&!aaEdita(s.div)?" so-ver":"")+(done?" done":"")+(pr.total?" has-steps":"")+'" data-sid="'+s.id+'">'+
+    if(s.due){var dd=Math.round((new Date(s.due+"T00:00:00")-TODAY)/86400000);pt=new Date(s.due+"T00:00:00").toLocaleDateString("pt-BR")+(done?"":dd<0?" ("+dd+"d)":dd===0?" (hoje)":" (+"+dd+"d)");pCls=(!done&&dd<0)?"venc":"";}
+    var stH=(s.steps||[]).map(function(e,ei){return'<div class="step-row'+(e.done?" done":"")+'"><input type="checkbox" data-sid="'+s.id+'" data-step="'+ei+'" '+(e.done?"checked":"")+(fz&&!s.ag?"":" disabled")+' aria-label="'+esc(e.t)+'"><span class="st-text">'+esc(e.t)+'</span>'+(ed&&!s.ag?'<button class="st-del" data-sid="'+s.id+'" data-delstep="'+ei+'" aria-label="Excluir etapa">✕</button>':"")+'</div>';}).join("");
+    var quem=s.para?'<span class="mu-qm">'+(s.porN?"<b>"+esc(muDono(s)?"Você":s.porN)+"</b> propôs a ":"Para ")+"<b>"+esc(muMinha(s)?"você":s.paraN||"—")+"</b></span>":s.porN&&!muDono(s)?'<span class="mu-qm"><b>'+esc(s.porN)+"</b> anotou</span>":"";
+    var ac="";
+    if(!done&&muMinha(s)&&s.sit!=="aceita")ac+='<button type="button" class="btn mu-ac" data-mu="assumir" data-sid="'+s.id+'">Assumir</button>';
+    if(!done&&s.sit==="devolvida"&&ed&&!muMinha(s))ac+='<button type="button" class="btn mu-ac" data-mu="editar" data-sid="'+s.id+'">Reencaminhar</button>';
+    return'<div class="spotcard has-steps'+(done?" done":"")+(nv?" mu-nova":"")+'" data-sid="'+s.id+'">'+
       '<div class="spot-top"><span class="drag-handle">⠿</span><span class="prio-badge '+pc+'">'+(done?"✓":pN)+"</span>"+
-      '<div class="spot-info"><div class="spot-title">'+esc(s.desc)+'</div><div class="spot-meta">'+(s.from?"<span>👤 "+esc(s.from)+"</span>":"")+
+      '<div class="spot-info"><div class="spot-title">'+esc(s.desc)+'</div><div class="spot-meta">'+(es?'<span class="mu-st '+es[0]+'">'+es[1]+"</span>":"")+quem+(s.from?"<span>👤 "+esc(s.from)+"</span>":"")+
       (pt?'<span class="sm-prazo'+( pCls?" "+pCls:"")+'">📅 '+pt+"</span>":"")+
-      (pr.total?"<span>☑ "+pr.done+"/"+pr.total+"</span>":"")+"</div></div>"+
+      (pr.total?"<span>☑ "+pr.done+"/"+pr.total+"</span>":"")+
+      (nm||nv?'<span class="mu-n'+(nv?" nv":"")+'">'+(nv?nv+(nv===1?" novidade":" novidades"):nm+(nm===1?" mensagem":" mensagens"))+"</span>":"")+"</div></div>"+
       '<div class="spot-tail"><div class="spot-prog-wrap">'+(pr.total?'<div class="spot-prog-bar"><div class="spot-prog-fill" style="width:'+pr.pct+'%"></div></div><span style="font-size:var(--fs-label);color:var(--text3);font-family:var(--mono)">'+pr.pct+"%</span>":"")+"</div>"+
-      '<div class="spot-actions">'+(pr.total?'<button class="spot-btn tgl-s" data-sid="'+s.id+'">▼</button>':"")+
-      (!pr.total?'<button class="spot-btn qd" data-sid="'+s.id+'">'+(done?"↺":"✓")+"</button>":"")+
-      (!done?'<button class="spot-btn ibx-go" data-sid="'+s.id+'" title="Colocar na agenda" aria-label="Colocar na agenda">📅</button>':"")+
-      '<button class="spot-btn es" data-sid="'+s.id+'">✎</button>'+
-      '<button class="spot-btn ds" data-sid="'+s.id+'">🗑</button></div></div></div>'+
-      '<div class="spot-steps" id="steps_'+s.id+'">'+stH+'<div class="step-add"><input type="text" placeholder="Adicionar etapa…" data-addstep="'+s.id+'"><button data-addbtn="'+s.id+'">+ Etapa</button></div></div></div>';
-  }).join("");
+      '<div class="spot-actions">'+ac+'<button class="spot-btn tgl-s" data-sid="'+s.id+'" aria-label="Abrir etapas e conversa" title="Etapas e conversa">▼</button>'+
+      (!pr.total&&fz&&!s.ag&&!(muMinha(s)&&!ed&&s.sit!=="aceita"&&!done)?'<button class="spot-btn qd" data-sid="'+s.id+'" title="'+(done?"Reabrir":"Concluir")+'" aria-label="'+(done?"Reabrir":"Concluir")+'">'+(done?"↺":"✓")+"</button>":"")+
+      (!done&&ed&&aaEdita("agenda")?'<button class="spot-btn ibx-go" data-sid="'+s.id+'" title="Colocar na agenda" aria-label="Colocar na agenda">📅</button>':"")+
+      (ed&&!s.ag?'<button class="spot-btn es" data-sid="'+s.id+'" title="Editar" aria-label="Editar">✎</button>':"")+
+      (ed?'<button class="spot-btn ds" data-sid="'+s.id+'" title="Excluir" aria-label="Excluir">🗑</button>':"")+'</div></div></div>'+
+      '<div class="spot-steps" id="steps_'+s.id+'">'+stH+(fz&&!s.ag?'<div class="step-add"><input type="text" placeholder="Adicionar etapa…" data-addstep="'+s.id+'"><button data-addbtn="'+s.id+'">+ Etapa</button></div>':"")+
+      (!done&&muMinha(s)?'<button type="button" class="btn mu-dev" data-mu="devolver" data-sid="'+s.id+'">Não posso realizar: devolver</button>':"")+muConversa(s)+'</div></div>';
+  }).join("")+(feitas.length&&(muFeitas||feitas.length>nf.length)?'<button type="button" class="mu-feitas" data-mu="feitas" aria-expanded="'+muFeitas+'">'+(muFeitas?"Esconder concluídas":"Mostrar concluídas ("+feitas.length+")")+"</button>":"");
 
-  spotOpen.forEach(function(sid){var el=document.getElementById("steps_"+sid);if(el){el.classList.add("open");var tb=document.querySelector('.tgl-s[data-sid="'+sid+'"]');if(tb)tb.textContent="▲";}});
-  document.querySelectorAll(".tgl-s").forEach(function(b){b.onclick=function(e){e.stopPropagation();var sid=b.dataset.sid;var el=document.getElementById("steps_"+sid);var op=el.classList.toggle("open");b.textContent=op?"▲":"▼";if(op)spotOpen.add(sid);else spotOpen.delete(sid);};});
-  document.querySelectorAll(".qd").forEach(function(b){b.onclick=async function(){var s=spots.find(function(x){return x.id===b.dataset.sid;});s.done=!s.done;await saveSpots();renderSpots();};});
-  document.querySelectorAll('.step-row input[type=checkbox]').forEach(function(c){c.onchange=async function(){var s=spots.find(function(x){return x.id===c.dataset.sid;});s.steps[+c.dataset.step].done=c.checked;await saveSpots();renderSpots();if(sDn(s))toast("✓ Todas etapas concluídas","ok");};});
-  document.querySelectorAll(".st-del").forEach(function(b){b.onclick=async function(){var s=spots.find(function(x){return x.id===b.dataset.sid;});var prev=JSON.parse(JSON.stringify(s.steps));s.steps.splice(+b.dataset.delstep,1);await saveSpots();pushUndo("Excluir etapa",async function(){var x=spots.find(function(y){return y.id===b.dataset.sid;});if(x){x.steps=prev;await saveSpots();}});renderSpots();toast("Etapa excluída","info");};});
-  document.querySelectorAll("[data-addbtn]").forEach(function(b){b.onclick=async function(){var sid=b.dataset.addbtn,inp=document.querySelector('[data-addstep="'+sid+'"]'),v=inp.value.trim();if(!v)return;var s=spots.find(function(x){return x.id===sid;});if(!s.steps)s.steps=[];s.steps.push({t:v,done:false});await saveSpots();renderSpots();var el=document.getElementById("steps_"+sid);if(el)el.classList.add("open");};});
-  document.querySelectorAll("[data-addstep]").forEach(function(inp){inp.onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();document.querySelector('[data-addbtn="'+inp.dataset.addstep+'"]').click();}};});
-  document.querySelectorAll(".es").forEach(function(b){b.onclick=function(){openSpotModal(b.dataset.sid);};});
-  document.querySelectorAll(".ibx-go").forEach(function(b){b.onclick=function(e){e.stopPropagation();ibxGoBtn(b.dataset.sid);};});
-  document.querySelectorAll(".ds").forEach(function(b){b.onclick=async function(){var prev=[...spots];spots=spots.filter(function(x){return x.id!==b.dataset.sid;});await saveSpots();pushUndo("Excluir demanda",async function(){spots=prev;await saveSpots();});renderSpots();toast("Demanda excluída","info");};});
-  document.querySelectorAll(".spotcard").forEach(function(card){
-    card.onclick=function(e){if(e.target.closest("button")||e.target.closest("input")||e.target.closest(".drag-handle"))return;var tb=card.querySelector(".tgl-s");if(!tb)return;var sid=card.dataset.sid;var el=document.getElementById("steps_"+sid);var op=el.classList.toggle("open");tb.textContent=op?"▲":"▼";if(op)spotOpen.add(sid);else spotOpen.delete(sid);};
+  var acha=function(id){return spots.find(function(x){return x.id===id;});},q=function(sel,fn){body.querySelectorAll(sel).forEach(fn);};
+  function abre(sid,sim){
+    var el=document.getElementById("steps_"+sid),tb=body.querySelector('.tgl-s[data-sid="'+sid+'"]'),s=acha(sid);if(!el)return;
+    el.classList.toggle("open",sim);if(tb){tb.textContent=sim?"▲":"▼";tb.setAttribute("aria-expanded",sim);}
+    if(!sim){spotOpen.delete(sid);return;}
+    spotOpen.add(sid);var l=el.querySelector(".mu-l");if(l)l.scrollTop=l.scrollHeight;
+    if(s&&muNovas(s).length){muLe(s);var n=el.parentNode.querySelector(".mu-n");if(n)n.remove();el.parentNode.classList.remove("mu-nova");}
+  }
+  spotOpen.forEach(function(sid){if(document.getElementById("viewAgenda").style.display!=="none")abre(sid,true);});
+  if(fSid){var fi=body.querySelector('[data-mumsg="'+fSid+'"]');if(fi)fi.focus({preventScroll:true});}
+  q(".tgl-s",function(b){b.onclick=function(e){e.stopPropagation();abre(b.dataset.sid,!document.getElementById("steps_"+b.dataset.sid).classList.contains("open"));};});
+  q(".qd",function(b){b.onclick=async function(){var s=acha(b.dataset.sid);if(!s)return;
+    if(!muDireto(s)){await muFazer(sDn(s)?"reabrir":"concluir",s.id,{},sDn(s)?"Reaberta":"✓ Concluída");return;}
+    s.done=!s.done;await saveSpots();renderSpots();};});
+  q(".step-row input[type=checkbox]",function(c){c.onchange=async function(){var s=acha(c.dataset.sid),i=+c.dataset.step;if(!s)return;
+    if(!muDireto(s)){if(!await muFazer("etapa",s.id,{i:i,t:s.steps[i].t,feita:c.checked}))renderSpots();return;}
+    s.steps[i].done=c.checked;await saveSpots();renderSpots();if(sDn(s))toast("✓ Todas etapas concluídas","ok");};});
+  q(".st-del",function(b){b.onclick=async function(){var s=acha(b.dataset.sid),i=+b.dataset.delstep;if(!s)return;
+    if(!muDireto(s)){await muFazer("etapa_tirar",s.id,{i:i,t:s.steps[i].t},"Etapa excluída");return;}
+    var prev=JSON.parse(JSON.stringify(s.steps));s.steps.splice(i,1);await saveSpots();pushUndo("Excluir etapa",async function(){var x=acha(b.dataset.sid);if(x){x.steps=prev;await saveSpots();}});renderSpots();toast("Etapa excluída","info");};});
+  q("[data-addbtn]",function(b){b.onclick=async function(){var sid=b.dataset.addbtn,inp=body.querySelector('[data-addstep="'+sid+'"]'),v=inp.value.trim(),s=acha(sid);if(!v||!s)return;
+    if(!muDireto(s)){inp.value="";if(!await muFazer("etapa_nova",sid,{t:v})){var i2=body.querySelector('[data-addstep="'+sid+'"]');if(i2)i2.value=v;}return;}
+    if(!s.steps)s.steps=[];s.steps.push({t:v,done:false});spotOpen.add(sid);await saveSpots();renderSpots();};});
+  q("[data-addstep]",function(inp){inp.onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();body.querySelector('[data-addbtn="'+inp.dataset.addstep+'"]').click();}};});
+  q("[data-mumsg]",function(t){
+    t.oninput=function(){t.style.height="auto";t.style.height=Math.min(140,t.scrollHeight+2)+"px";};
+    t.onkeydown=function(e){if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&matchMedia("(hover:hover)").matches){e.preventDefault();body.querySelector('[data-mu="msg"][data-sid="'+t.dataset.mumsg+'"]').click();}};
   });
+  q(".es",function(b){b.onclick=function(){openSpotModal(b.dataset.sid);};});
+  q(".ibx-go",function(b){b.onclick=function(e){e.stopPropagation();ibxGoBtn(b.dataset.sid);};});
+  q(".ds",function(b){b.onclick=function(){muExclui(b.dataset.sid);};});
+  q("[data-mu]",function(b){b.onclick=async function(){
+    var a=b.dataset.mu,sid=b.dataset.sid;
+    if(a==="feitas"){muFeitas=!muFeitas;renderSpots();}
+    else if(a==="editar")openSpotModal(sid);
+    else if(a==="assumir")await muFazer("assumir",sid,{},"Faina assumida");
+    else if(a==="devolver"){var pq=await aaTexto("Devolver a faina","",{txt:"Diga o motivo a quem propôs.",sim:"Devolver",min:3});if(pq&&pq.trim())await muFazer("devolver",sid,{t:pq.trim()},"Faina devolvida");}
+    else if(a==="msg"){
+      var t=body.querySelector('[data-mumsg="'+sid+'"]'),v=t.value.trim();if(!v){t.focus();return;}
+      t.value="";spotOpen.add(sid);b.disabled=true;
+      if(!await muFazer("mensagem",sid,{t:v})){var t2=body.querySelector('[data-mumsg="'+sid+'"]');if(t2&&!t2.value)t2.value=v;}
+      b.disabled=false;var t3=body.querySelector('[data-mumsg="'+sid+'"]');if(t3)t3.focus({preventScroll:true});
+    }
+  };});
+  q(".spotcard",function(card){card.onclick=function(e){if(e.target.closest("button,input,textarea,.drag-handle,.spot-steps"))return;var tb=card.querySelector(".tgl-s");if(tb)tb.click();};});
 }
+document.getElementById("muFiltros").onclick=function(e){var b=e.target.closest("[data-muf]");if(b){muFlt=b.dataset.muf;renderSpots();}};
+async function muExclui(sid){
+  var s=spots.find(function(x){return x.id===sid;});if(!s)return false;
+  if(muDireto(s)){var prev=[...spots];spots=spots.filter(function(x){return x.id!==sid;});await saveSpots();pushUndo("Excluir faina",async function(){spots=prev;await saveSpots();});renderSpots();toast("Faina excluída","info");return true;}
+  if(!await aaPergunta("Excluir esta faina?",{txt:"A conversa também é apagada, para todos, e não dá para desfazer.",sim:"Excluir",exc:true}))return false;
+  return muFazer("excluir",sid,{},"Faina excluída");
+}
+/* Da tela Hoje: abre a Agenda já na faina */
+function muAbrir(sid){
+  muFlt="";var s=spots.find(function(x){return x.id===sid;});if(s&&sDn(s))muFeitas=true;spotOpen.add(sid);
+  document.querySelector('#appnav .nav-item[data-view="agenda"]').click();
+  setTimeout(function(){renderSpots();var c=document.querySelector('.spotcard[data-sid="'+sid+'"]');if(c)c.scrollIntoView({block:"center",behavior:"smooth"});},250);
+}
+/* O que espera por mim: [faina, texto] */
+function muPendentes(){
+  return spots.map(function(s){
+    var n=muNovas(s).length,f=sDn(s);
+    var t=!f&&muMinha(s)&&!s.sit?"Faina para você"+(s.porN&&!muDono(s)?", de "+s.porN:""):!f&&muDono(s)&&s.sit==="devolvida"?"Devolvida por "+s.paraN:n?n+(n===1?" novidade":" novidades")+" na conversa":"";
+    return t?{id:s.id,desc:s.desc,t:t}:null;}).filter(Boolean);
+}
+window.muAbrir=muAbrir;
 
-var spEId=null;
-function openSpotModal(id){spEId=id||null;var s=id?spots.find(function(x){return x.id===id;}):null;document.getElementById("s_title").textContent=(id?"Editar":"Nova")+" demanda";document.getElementById("s_desc").value=s?s.desc:"";document.getElementById("s_from").value=s?(s.from||""):"";document.getElementById("s_due").value=s?(s.due||""):"";document.getElementById("s_steps").value=s&&s.steps?s.steps.map(function(e){return e.t;}).join("\n"):"";document.getElementById("s_del").style.display=id?"block":"none";document.getElementById("sbg").classList.add("open");spForm0=spRead();setTimeout(function(){document.getElementById("s_desc").focus();},50);}
-var spForm0=null;
-function spRead(){return{desc:document.getElementById("s_desc").value.trim(),from:document.getElementById("s_from").value.trim(),due:document.getElementById("s_due").value,sl:document.getElementById("s_steps").value.split("\n").map(function(x){return x.trim();}).filter(Boolean)};}
+var spEId=null,spForm0=null;
+async function muMilitares(sel,v,vN){
+  var l=[];try{l=(await gtj("aa_pessoal_v1"))||[];}catch(e){}
+  if(muGente===null&&bk==="supabase")try{muGente=await aaRpc("militares_com_conta")||[];}catch(e){muGente=null;}
+  var g={};l.forEach(function(m){if(m&&m.id&&m.nome)(g[m.divisao||"Sem divisão"]=g[m.divisao||"Sem divisão"]||[]).push(m);});
+  sel.innerHTML='<option value="">Ninguém: só anotar</option>'+(v&&!l.some(function(m){return m.id===v;})?'<option value="'+esc(v)+'">'+esc(vN||v)+"</option>":"")+
+    Object.keys(g).map(function(d){return'<optgroup label="'+esc(d)+'">'+g[d].map(function(m){return'<option value="'+esc(m.id)+'">'+esc(((m.posto||"")+" "+m.nome).trim())+(muGente&&muGente.indexOf(m.id)<0?" (ainda sem login)":"")+"</option>";}).join("")+"</optgroup>";}).join("");
+  sel.value=v||"";
+}
+async function openSpotModal(id){
+  spEId=id||null;var s=id?spots.find(function(x){return x.id===id;}):null,g=function(i){return document.getElementById(i);};
+  await muMilitares(g("s_para"),s&&s.para,s&&s.paraN);
+  g("s_title").textContent=(id?"Editar":"Nova")+" faina";g("s_desc").value=s?s.desc:"";g("s_from").value=s?(s.from||""):"";g("s_due").value=s?(s.due||""):"";
+  g("s_steps").value=s&&s.steps?s.steps.map(function(e){return e.t;}).join("\n"):"";g("s_del").style.display=id?"block":"none";
+  g("sbg").classList.add("open");spForm0=spRead();setTimeout(function(){g("s_desc").focus();},50);
+}
+function spRead(){return{para:document.getElementById("s_para").value,desc:document.getElementById("s_desc").value.trim(),from:document.getElementById("s_from").value.trim(),due:document.getElementById("s_due").value,sl:document.getElementById("s_steps").value.split("\n").map(function(x){return x.trim();}).filter(Boolean)};}
+function spFecha(){document.getElementById("sbg").classList.remove("open");}
 document.getElementById("spotAddBtn").onclick=function(){openSpotModal(null);};
-["s_close","s_cancel"].forEach(function(id){document.getElementById(id).onclick=function(){document.getElementById("sbg").classList.remove("open");};});
-document.getElementById("sbg").onclick=function(e){if(e.target.id==="sbg")document.getElementById("sbg").classList.remove("open");};
+["s_close","s_cancel"].forEach(function(id){document.getElementById(id).onclick=spFecha;});
+document.getElementById("sbg").onclick=function(e){if(e.target.id==="sbg")spFecha();};
 document.getElementById("s_save").onclick=async function(){
-  var desc=document.getElementById("s_desc").value.trim();if(!desc){document.getElementById("s_desc").focus();toast("Descreva a demanda.","err");return;}
-  var from=document.getElementById("s_from").value.trim(),due=document.getElementById("s_due").value;
-  var sl=document.getElementById("s_steps").value.split("\n").map(function(x){return x.trim();}).filter(Boolean);
-  if(spEId){var s=spots.find(function(x){return x.id===spEId;});if(!s){toast("⚠ Esta demanda foi excluída por outra pessoa.","err");document.getElementById("sbg").classList.remove("open");return;}
-    var f0=spForm0;if(desc!==f0.desc)s.desc=desc;if(from!==f0.from)s.from=from;if(due!==f0.due)s.due=due;
+  var f=spRead(),f0=spForm0,sl=f.sl,b=this;if(!f.desc){document.getElementById("s_desc").focus();toast("Descreva a faina.","err");return;}
+  var s=spEId?spots.find(function(x){return x.id===spEId;}):null;
+  if(spEId&&!s){toast("⚠ Esta faina foi excluída por outra pessoa.","err");spFecha();return;}
+  if(s){
     // etapas: aplica o que mudou no formulário e mantém as que um colega acrescentou ou tirou
-    if(sl.join("\n")!==f0.sl.join("\n")){var om={};(s.steps||[]).forEach(function(e){var t=String(e.t).trim();if(t)om[t]=e.done;});
+    var om={},muda={};(s.steps||[]).forEach(function(e){var t=String(e.t).trim();if(t)om[t]=e.done;});
+    ["desc","from","due","para"].forEach(function(k){if(f[k]!==f0[k])muda[k]=f[k];});
+    if(sl.join("\n")!==f0.sl.join("\n")){
       sl=sl.filter(function(t){return f0.sl.indexOf(t)<0||t in om;});
       Object.keys(om).forEach(function(t){if(f0.sl.indexOf(t)<0&&sl.indexOf(t)<0)sl.push(t);});
-      s.steps=sl.map(function(t){return{t:t,done:om[t]||false};});}toast("✓ Atualizada","ok");}
-  else{spots.push({id:"s"+Date.now(),desc:desc,from:from,due:due,steps:sl.map(function(t){return{t:t,done:false};}),done:false,createdAt:nowISO()});toast("✓ Registrada","ok");}
-  await saveSpots();document.getElementById("sbg").classList.remove("open");renderSpots();
+      muda.steps=sl.map(function(t){return{t:t,done:om[t]||false};});}
+    if(!muda.para&&muDireto(s)){delete muda.para;Object.assign(s,muda);await saveSpots();}
+    else{
+      if(s.sit==="devolvida"&&muda.para===undefined)muda.para=f.para; // reencaminhar à mesma pessoa
+      b.disabled=true;var ok=await mural("editar",s.id,muda);b.disabled=false;if(!ok)return;
+    }
+    spFecha();if(!muDireto(s)||muda.para!==undefined)await muSinc();else renderSpots();toast("✓ Atualizada","ok");return;
+  }
+  var nova={id:"s"+Date.now(),desc:f.desc,from:f.from,due:f.due,steps:sl.map(function(t){return{t:t,done:false};}),done:false,createdAt:nowISO()};
+  if(!f.para&&aaPodeGravar(K.sp)){spots.push(Object.assign(nova,muDiv()));await saveSpots();spFecha();renderSpots();toast("✓ Registrada","ok");return;}
+  nova.para=f.para;b.disabled=true;var fez=await mural("criar",nova.id,nova);b.disabled=false;if(!fez)return;
+  spFecha();await muSinc();
+  toast(f.para&&muGente&&muGente.indexOf(f.para)<0?"✓ Proposta. Esse militar ainda não tem login: ele só verá a faina quando tiver.":f.para?"✓ Faina proposta":"✓ Registrada","ok");
 };
-document.getElementById("s_del").onclick=async function(){if(spEId){var prev=[...spots];spots=spots.filter(function(x){return x.id!==spEId;});await saveSpots();pushUndo("Excluir demanda",async function(){spots=prev;await saveSpots();});document.getElementById("sbg").classList.remove("open");renderSpots();toast("Excluída","info");}};
+document.getElementById("s_del").onclick=async function(){if(spEId&&await muExclui(spEId))spFecha();};
 
 /* ── CAIXA DE ENTRADA (ex-"Demandas do dia"): a demanda sai da caixa e entra na agenda ──
    Vira tarefa ESPORÁDICA de uma data (chave esp|id|0); as etapas viram subtarefas.
@@ -7303,6 +7486,7 @@ function ibxTask(s,dt){return{id:"u"+Date.now(),tarefa:String(s.desc||"").trim()
 async function ibxCommit(s,t){
   var i=spots.indexOf(s);
   if(i<0){toast("⚠ Esta demanda foi excluída por outra pessoa.","err");renderSpots();return null;}
+  if(muEntre(s))return ibxCommitMural(s,t);
   var key="esp|"+t.id+"|0";
   var steps=(s.steps||[]).filter(function(e){return e&&String(e.t||"").trim();}).map(function(e){return{t:String(e.t).trim(),done:!!e.done};});
   userTasks.push(t);spots.splice(i,1);
@@ -7317,7 +7501,21 @@ async function ibxCommit(s,t){
   });
   return{key:key,entry:undoStack[undoStack.length-1]};
 }
+async function ibxCommitMural(s,t){
+  var key="esp|"+t.id+"|0",steps=(s.steps||[]).map(function(e){return{t:e.t,done:!!e.done};}),mil=((await gtj("aa_pessoal_v1"))||[]).find(function(m){return m.id===s.para;});
+  if(!t.resp||t.resp==="—")t.resp=mil&&mil.nome||s.paraN||"—";
+  if(!await mural("agendar",s.id,{ag:t.id,quando:ibxFmt(t.dates[0])}))return null;
+  userTasks.push(t);if(steps.length)ovSubtasks[key]=steps;
+  await svs(K.us,userTasks);if(steps.length)await svs(K.sub,ovSubtasks);await muSinc();
+  pushUndo("Agendar faina",async function(){
+    if(!await mural("desagendar",s.id))return;
+    userTasks=userTasks.filter(function(x){return x.id!==t.id;});delete ovSubtasks[key];
+    await svs(K.us,userTasks);if(steps.length)await svs(K.sub,ovSubtasks);await muSinc();
+  });
+  return{key:key,entry:undoStack[undoStack.length-1]};
+}
 async function ibxGo(s,dt,how){
+  if(!muEdita(s)||!aaEdita("agenda")){toast("Só quem edita a Agenda e a faina pode agendá-la.","info");return;}
   if(sDn(s)){toast("Demanda concluída: não precisa ir para a agenda.","info");return;}
   var t=ibxTask(s,dt),r=await ibxCommit(s,t);if(r)ibxAfter(t,r,how);
 }
@@ -7509,7 +7707,7 @@ async function ibxFormSave(o){
   function pill(){
     var d=ibxDrag;if(!d||!d.g)return;
     var t=d.tgt,due=ibxS2d(d.s.due),p=d.g.querySelector(".ibx-g-pill"),txt,st="";
-    if(d.done){txt="✓ Concluída: fica na caixa";st="no";}
+    if(d.done){txt="✓ Concluída: fica no mural";st="no";}
     else if(!t){txt="Solte sobre a agenda";st="no";}
     else if(t.spring){txt="Abrindo "+t.spring.textContent.replace(/\s+/g," ").trim()+"…";st="wait";}
     else if(t.dt){txt="Agendar em "+ibxFmt(t.dt);if(due&&ibxIso(due)!==ibxIso(t.dt))txt+=" · prazo era "+String(due.d).padStart(2,"0")+"/"+String(due.m).padStart(2,"0");st="day";}
@@ -7577,8 +7775,8 @@ async function ibxFormSave(o){
       if(d.g)d.g.remove();
       var ids=order();if(ids.join()===d.ord.join())return;
       var map={};spots.forEach(function(s){map[s.id]=s;});var old=spots;
-      spots=ids.filter(function(id,i){return map[id]&&ids.indexOf(id)===i;}).map(function(id){return map[id];});
-      old.forEach(function(s){if(ids.indexOf(s.id)<0)spots.push(s);});
+      ids=ids.filter(function(id){return map[id];}); // as escondidas pelo filtro ficam onde estavam
+      var fila=ids.slice();spots=old.map(function(s){return ids.indexOf(s.id)<0?s:map[fila.shift()];});
       saveSpots();renderSpots();return;
     }
     restore(d.ord);
@@ -7655,7 +7853,7 @@ document.getElementById("importfile").onchange=function(e){
     var obj;try{obj=JSON.parse(rd.result);}catch(er){iomsg("err","Arquivo inválido.");e.target.value="";return;}
     if(!obj||!obj.data){iomsg("err","Não é um backup válido.");e.target.value="";return;}
     pImp=obj.data;
-    iomsg("","⚠ Importar substitui todos os dados da Agenda, a Caixa de entrada e a lista de feriados. <button class=\"bsave\" id=\"io_ok\" style=\"margin-left:8px\">Confirmar</button> <button class=\"bcancel\" id=\"io_no\" style=\"margin-left:4px\">Cancelar</button>");
+    iomsg("","⚠ Importar substitui todos os dados da Agenda, o Mural de fainas e a lista de feriados. <button class=\"bsave\" id=\"io_ok\" style=\"margin-left:8px\">Confirmar</button> <button class=\"bcancel\" id=\"io_no\" style=\"margin-left:4px\">Cancelar</button>");
     document.getElementById("io_ok").onclick=async function(){
       var d=pImp;
       ovStatus=d.status||{};ovShips=d.ships||{};ovEdit=d.edits||{};userTasks=d.user||[];ovDone=d.done||{};ovHist=d.hist||{};ovNup=d.nup||{};ovSubsids=d.subsids||{};ovSubtasks=d.subtasks||{};ovTaskShips=d.tships||{};ovOrder=d.order||{};ovInstEdit=d.instedit||{};spots=d.spots||[];operador=d.op||"";obsText=d.obs||"";funcText=d.func||"";
@@ -19683,7 +19881,7 @@ window.aaMq.regras.agenda=agMqCamada;
    ter sido aberta nem dispara as gravações automáticas delas.
    ═══════════════════════════════════════════════════════════ */
 (function(){
-  var MOD={agenda:["Agenda","--c-blue"],navios:["CONDEF","--c-teal"],clg:["CLG","--c-amber"],horas:["Horas motores","--c-gold"],ppss:["PPSS","--c-purple"],garagem:["Garagem","--c-blue"],obras:["Obras","--c-gold"],pessoal:["Pessoal","--c-teal"],licitacoes:["Finanças","--c-purple"],caixa:["Caixa de entrada","--c-red"]};
+  var MOD={agenda:["Agenda","--c-blue"],navios:["CONDEF","--c-teal"],clg:["CLG","--c-amber"],horas:["Horas motores","--c-gold"],ppss:["PPSS","--c-purple"],garagem:["Garagem","--c-blue"],obras:["Obras","--c-gold"],pessoal:["Pessoal","--c-teal"],licitacoes:["Finanças","--c-purple"],caixa:["Mural","--c-red"]};
   var MOTORES=[["nsampaio","NHoGSampaio"],["castelo","NHiBTenCastelo"],["tocantins","AvHoFluRioTocantins"],["xingu","AvHoFluRioXingu"],["vega","AvBVega"],["denebola","AvBDenébola"],["regulus","AvBRégulus"],["boto","Boto"]];
   var SEM=["Domingo","Segunda-feira","Terça-feira","Quarta-feira","Quinta-feira","Sexta-feira","Sábado"];
   function $h(id){return document.getElementById(id);}
@@ -19849,7 +20047,7 @@ window.aaMq.regras.agenda=agMqCamada;
     if(x.fim)return'<button type="button" class="hj-b" data-fim="'+x.ix+'" title="Concluir" aria-label="Concluir '+esc(x.txt)+'">'+IC.fim+'</button>';
     if(x.mod==="caixa")return'<span class="hj-b oco"></span>';
     var na=spots.some(function(s){return s.src===x.k&&!sDn(s);});
-    return'<button type="button" class="hj-b" data-cx="'+x.ix+'"'+(na?' disabled title="Já está na caixa de entrada"':' title="Mandar para a caixa de entrada"')+' aria-label="Mandar para a caixa de entrada: '+esc(x.txt)+'">'+(na?IC.ok:IC.cx)+'</button>';
+    return'<button type="button" class="hj-b" data-cx="'+x.ix+'"'+(na?' disabled title="Já está no mural"':' title="Mandar para o mural"')+' aria-label="Mandar para o mural: '+esc(x.txt)+'">'+(na?IC.ok:IC.cx)+'</button>';
   }
   function corpo(t,s,d){return'<span class="hj-t">'+esc(t)+'</span>'+(d!==null&&d!==undefined?'<span class="hj-d">'+quando(d)+'</span>':'')+(s?'<span class="hj-s">'+esc(s)+'</span>':'');}
   function simples(x,t,s){return'<div class="hj-l n'+x.nv+'"><button type="button" class="hj-m" data-ir="'+x.ix+'">'+corpo(t||x.txt,s===undefined?x.sub:s,x.d)+'</button>'+acao(x)+'</div>';}
@@ -19878,7 +20076,7 @@ window.aaMq.regras.agenda=agMqCamada;
       return agrupa(its).map(function(g){
         g.its.sort(function(a,b){return k==="atr"?b.d-a.d:a.d-b.d;});
         var r=g.its[0],i=r.inst,n=g.its.length-1,s=[];
-        if(r.mod==="caixa")s.push("Caixa de entrada",r.sub);
+        if(r.mod==="caixa")s.push("Mural de fainas",r.sub);
         else{
           if(i.resp&&i.resp!=="—")s.push(i.resp);
           if(i.cat==="NAVIOS"){var f=agMqPend(i).length;if(f)s.push("falta receber de "+pl(f,"navio","navios"));}
@@ -19895,7 +20093,9 @@ window.aaMq.regras.agenda=agMqCamada;
         (rec.length?corta("t"+k,so(rec),7):"")+(vel.length?dobra("t3",pl(vel.length,"parada","paradas")+" há mais de 30 dias",so(vel).join("")):"")+'</div>';
     }
     var h=grupo("atr","Atrasadas",0,l.filter(function(x){return x.d<0;}))+grupo("hoj","Hoje",1,l.filter(function(x){return x.d===0;}))+grupo("prx","Próximos 7 dias",2,l.filter(function(x){return x.d>0;}));
-    return painel("tar",cx?pl(cx,"demanda","demandas")+" na caixa de entrada":"",h);
+    var mp=flt===""?muPendentes():[];
+    if(mp.length)h='<div class="hj-sh">Esperando por você no mural</div>'+mp.map(function(x){return'<div class="hj-l n1"><button type="button" class="hj-m" data-mural="'+esc(x.id)+'"><span class="hj-t">'+esc(x.desc)+'</span><span class="hj-s">'+esc(x.t)+'</span></button></div>';}).join("")+h;
+    return painel("tar",cx?pl(cx,"faina","fainas")+" no mural":"",h);
   }
 
   /* Navios: um quadro por navio, na ordem do CONDEF, com tudo o que as abas dizem dele. */
@@ -19977,13 +20177,13 @@ window.aaMq.regras.agenda=agMqCamada;
   }
   async function paraCaixa(x){
     var ant=spots.slice(),v=x.d!==null&&x.d!==undefined&&x.d>0?new Date(TODAY.getFullYear(),TODAY.getMonth(),TODAY.getDate()+x.d):null;
-    spots.push({id:"s"+Date.now(),desc:x.txt,from:MOD[x.mod][0],due:v?iso(v):"",steps:x.sub?[{t:x.sub,done:false}]:[],done:false,createdAt:nowISO(),src:x.k});await saveSpots();
-    pushUndo("Mandar para a caixa de entrada",async function(){spots=ant;await saveSpots();});
-    agendaDirty=true;toast("📥 Na caixa de entrada","ok");render();
+    spots.push({id:"s"+Date.now(),desc:x.txt,from:MOD[x.mod][0],due:v?iso(v):"",steps:x.sub?[{t:x.sub,done:false}]:[],done:false,createdAt:nowISO(),src:x.k,...muDiv()});await saveSpots();
+    pushUndo("Mandar para o mural",async function(){spots=ant;await saveSpots();});
+    agendaDirty=true;toast("📥 No mural de fainas","ok");render();
   }
   $h("viewHoje").addEventListener("click",function(e){
     var b=e.target.closest("button");if(!b)return;var t=b.dataset;
-    if(t.grp!==undefined){var gf=b.getAttribute("aria-expanded")==="true";if(flt==="")fechados[t.grp]=gf;try{localStorage.setItem("aa_hj_fech_v1",JSON.stringify(fechados));}catch(e){}b.setAttribute("aria-expanded",!gf);b.nextElementSibling.hidden=gf;}else if(t.abre!==undefined){var ab=b.getAttribute("aria-expanded")!=="true",al=b.closest(".hj-l")||b;abertos[t.abre]=ab;b.setAttribute("aria-expanded",ab);al.nextElementSibling.hidden=!ab;}else if(t.ir!==undefined)ult[+t.ir].go();else if(t.fim!==undefined)concluir(ult[+t.fim].fim);else if(t.cx!==undefined)paraCaixa(ult[+t.cx]);
+    if(t.grp!==undefined){var gf=b.getAttribute("aria-expanded")==="true";if(flt==="")fechados[t.grp]=gf;try{localStorage.setItem("aa_hj_fech_v1",JSON.stringify(fechados));}catch(e){}b.setAttribute("aria-expanded",!gf);b.nextElementSibling.hidden=gf;}else if(t.abre!==undefined){var ab=b.getAttribute("aria-expanded")!=="true",al=b.closest(".hj-l")||b;abertos[t.abre]=ab;b.setAttribute("aria-expanded",ab);al.nextElementSibling.hidden=!ab;}else if(t.mural)muAbrir(t.mural);else if(t.ir!==undefined)ult[+t.ir].go();else if(t.fim!==undefined)concluir(ult[+t.fim].fim);else if(t.cx!==undefined)paraCaixa(ult[+t.cx]);
     else if(t.n!==undefined){flt=flt===t.n?"":t.n;render();}else if(t.limpa){flt="";render();}
     else if(t.v)ir(t.v,"");
   });
@@ -20000,7 +20200,7 @@ window.aaMq.regras.agenda=agMqCamada;
     document.querySelectorAll("#appnav .nav-item[data-view]").forEach(function(b){if(!aaVeTela(b.dataset.view))return;var l=b.querySelector(".nav-lbl").textContent;o.push({mod:"",txt:l,sub:"Abrir módulo",go:function(){b.click();},h:buscaNorm(l+" "+(b.title||b.getAttribute("data-ttl")||""))});});
     var prox={};activeYears.forEach(function(Y){allYrInst(Y).forEach(function(i){if(!i.deadline)return;var p=prox[i.id],f=isDone(i)?1:0,q=Math.abs(i.deadline-TODAY);if(!p||f<p.f||(f===p.f&&q<p.q))prox[i.id]={i:i,f:f,q:q};});});
     Object.keys(prox).forEach(function(k){var i=prox[k].i;add("agenda",i.tarefa,[i.divisao,i.resp,i.deadline.toLocaleDateString("pt-BR"),prox[k].f?"concluída":""].filter(function(x){return x&&x!=="—";}).join(" · "),function(){irAgenda(i);},[i.assunto,i.ref,i.destino,i.msg].join(" "));});
-    spots.forEach(function(s){add("caixa",s.desc,[s.from,sDn(s)?"concluída":""].filter(Boolean).join(" · "),function(){ir("agenda",s.desc);},(s.steps||[]).map(function(x){return x.t;}).join(" "));});
+    spots.forEach(function(s){add("caixa",s.desc,[s.from,s.paraN,sDn(s)?"concluída":""].filter(Boolean).join(" · "),function(){ir("agenda",s.desc);},(s.steps||[]).map(function(x){return x.t;}).join(" "));});
     D.ships.forEach(function(n){add("navios",n.nome,[n.condef,n.indicativo,linhas(n.restricao).join(", ")].filter(Boolean).join(" · "),function(){ir("navios",n.nome);},[n.obs,n.msg,n.comissao].join(" "));});
     D.com.forEach(function(c){add("navios",c.meio+": "+(c.comissao||"comissão"),[c.inicio,c.fim,c.localizacao,c.status].filter(Boolean).join(" · "),function(){ir("navios",c.comissao||c.meio);},c.pmpe);});
     D.t1.forEach(function(r){add("clg",r.meio,"estoque "+(r.estoque||"—")+" L",function(){ir("clg",r.meio);},"combustível diesel odm "+(r.obs||""));});
@@ -20042,7 +20242,7 @@ window.aaMq.regras.agenda=agMqCamada;
     if(!el)return;var D=await dados(),h="";
     function tab(aba,t,cab,ls,vazio){return!aaVe(aba)?"":'<div class="rsec"><h3>'+t+' <span>'+ls.length+'</span></h3>'+(ls.length?'<table class="r-tab"><thead><tr>'+cab.map(function(c){return'<th>'+c+'</th>';}).join("")+'</tr></thead><tbody>'+ls.map(function(r){return'<tr>'+r.map(function(c){return'<td>'+esc(c==null||c===""?"—":c)+'</td>';}).join("")+'</tr>';}).join("")+'</tbody></table>':'<div class="rempty">'+(vazio||"Nada a registrar.")+'</div>')+'</div>';}
     var cx=spots.filter(function(s){return!sDn(s);});
-    h+=tab("agenda","Caixa de entrada",["Demanda","De","Prazo"],cx.map(function(s){return[s.desc,s.from,bR(s.due)];}));
+    h+=tab("agenda","Mural de fainas",["Faina","De","Para","Prazo"],cx.map(function(s){return[s.desc,s.from||s.porN,s.paraN,bR(s.due)];}));
     h+=tab("navios","CONDEF dos meios",["Meio","Condição","Restrições e prazos"],D.ships.filter(function(n){return!lvadN(n);}).map(function(n){var p=linhas(n.previsao);return[n.nome,n.condef,linhas(n.restricao).map(function(r,i){return r+(p[i]?" ("+p[i]+")":"");}).join("; ")];}));
     h+=tab("navios","Comissões previstas ou em andamento",["Meio","Comissão","Período","CLG autorizado","Situação"],D.com.filter(function(c){return c.status!=="Concluída"&&c.status!=="Cancelada";}).map(function(c){return[c.meio,c.comissao,(c.inicio||"?")+" a "+(c.fim||"?"),c.clg,c.status];}));
     h+=tab("clg","Combustível a bordo",["Meio","Estoque","Utilizável","ROP"],D.t1.map(function(r){var e=num(r.estoque);return[r.meio,isNaN(e)?"":lit(e),isNaN(e)?"":lit(Math.max(0,e-(num(r.naoAsp)||0))),(num(r.rop)>0?lit(num(r.rop))+(e<=num(r.rop)?" (abaixo)":""):"")];}));
