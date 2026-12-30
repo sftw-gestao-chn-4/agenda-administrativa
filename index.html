@@ -1601,6 +1601,30 @@ p{text-wrap:pretty}
   .appnav.mn-col .mn-foot .nav-item,.appnav.mn-col .mn-user.on{height:30px}
 }
 </style>
+<style id="aud-css">
+.aud-fs{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px 12px;align-items:end;margin-bottom:8px}
+.aud-fs label{display:flex;flex-direction:column;gap:4px;min-width:0;font-size:var(--fs-sm);font-weight:600;color:var(--text2)}
+.aud-fs select,.aud-fs input{width:100%;min-width:0;max-width:none;box-sizing:border-box;min-height:36px;height:36px;padding:0 14px;border:1px solid var(--border);border-radius:99px;background:var(--surface);color:var(--text);font:500 var(--fs-ui) var(--sans)}
+.aud-fs .aud-bs{grid-column:span 2}.aud-fs .btn{min-height:36px;justify-content:center}
+#aud_lista[aria-busy]{opacity:.55}#aud_mais{margin-top:14px}
+.aud-dia{margin:18px 0 8px;font-size:var(--fs-ui);font-weight:700;color:var(--text)}.aud-dia::first-letter{text-transform:uppercase}
+.aud-v,.aud-n{margin:0;font-size:var(--fs-sm);color:var(--text2)}.aud-v{padding:18px 0}
+.aud-l+.aud-l{border-top:1px solid var(--border)}
+.aud-l>summary{display:grid;grid-template-columns:48px minmax(0,1fr) 16px;gap:4px 10px;align-items:baseline;padding:12px 16px;cursor:pointer;list-style:none;font-size:var(--fs-ui);line-height:1.4;color:var(--text)}
+.aud-l>summary::-webkit-details-marker{display:none}
+.aud-l>summary::after{content:"›";color:var(--text2);transition:transform .15s}.aud-l[open]>summary::after{transform:rotate(90deg)}
+.aud-l time{font-variant-numeric:tabular-nums;color:var(--text2)}.aud-q{overflow-wrap:anywhere}
+.aud-m{color:var(--text2)}.aud-t{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:var(--c-100);font-size:var(--fs-sm);font-weight:600;color:var(--text2)}
+.aud-u{display:block;font-size:var(--fs-sm);color:var(--text2)}.aud-off .aud-q>span:first-of-type{text-decoration:line-through;color:var(--text2)}
+.aud-c{padding:0 16px 14px 74px}.aud-i{padding:8px 0}.aud-i+.aud-i{border-top:1px solid var(--border)}.aud-f{margin:0 0 4px;font-size:var(--fs-ui);font-weight:600;overflow-wrap:anywhere}
+.aud-d{display:flex;flex-wrap:wrap;gap:2px 8px;padding:3px 0;font-size:var(--fs-ui);line-height:1.45;color:var(--text)}.aud-d>*{min-width:0;overflow-wrap:anywhere;white-space:pre-wrap}
+.aud-d>b{flex:0 0 150px;font-weight:600;color:var(--text2)}.aud-d>b+span:last-child{flex:1}.aud-a{color:var(--ink-red);text-decoration:line-through}.aud-s{color:var(--text2)}.aud-p{font-weight:600}
+.aud-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.aud-i .btn{margin-top:6px}
+.aud-x{margin-top:14px}.aud-x>summary{padding:8px 0;cursor:pointer;font-size:var(--fs-ui);font-weight:600;color:var(--text2)}
+.aud-xl{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--border);font-size:var(--fs-ui)}.aud-xl span{min-width:0;overflow-wrap:anywhere}.aud-xl small{display:block;color:var(--text2)}
+@media(pointer:coarse){.aud-fs select,.aud-fs input,.aud-fs .btn,.aud-c .btn,.aud-xl .btn,#aud_mais{min-height:44px}.aud-fs select,.aud-fs input{height:44px}}
+@media(max-width:768px){.aud-fs{grid-template-columns:1fr 1fr}.aud-fs select,.aud-fs input{font-size:16px}.aud-l>summary{padding:12px;grid-template-columns:44px minmax(0,1fr) 12px}.aud-c{padding:0 12px 14px}.aud-d>b{flex-basis:100%}#aud_mais{width:100%}}
+</style>
 <style id="ibx-css">
 /* Caixa de entrada (ex-"Demandas do dia"): arrastar a demanda para a agenda. JS no módulo ibx (closure principal). */
 .spot-head .ibx-ico{font-style:normal;font-size:17px;line-height:1;display:inline-block;transform-origin:50% 85%}
@@ -2955,7 +2979,7 @@ html.fx-off #obr_kpis .kpi.obr-pulse::after,html.fx-off .obr-card[data-g="seg"] 
         <p style="font-size:var(--fs-sm);color:var(--text3);margin:0 0 10px">Toda conta nova é criada como <b>Operador</b>. O perfil define as abas; dá para ajustar cada conta depois.</p>
         <div class="aa-admin-row"><button class="btn" type="button" id="aa_new_cancel">Cancelar</button><button class="btn primary" type="submit">Criar conta</button></div>
       </form>
-      <div id="aa_admin_list"></div>
+      <div id="aa_admin_list"></div><div id="aa_excl"></div>
   </section>
   <section class="cfg-c cfg-u"><h2>Regras gerais</h2><p>Mudam o app de todos os usuários.</p>
     <div class="cfg-l" id="cfg_todos"><button class="menu-item" id="feriadosbtn" type="button" data-d="Contam nos prazos da Agenda e no uso recorrente da Garagem">Feriados e dias sem expediente<span class="cfg-ir">›</span></button><button class="menu-item" id="mq_geral" type="button" data-d="Só o administrador vê esta opção"></button></div>
@@ -2973,6 +2997,19 @@ html.fx-off #obr_kpis .kpi.obr-pulse::after,html.fx-off .obr-card[data-g="seg"] 
     </div>
   </section>
 </div></div>
+<section class="cfg-c" id="aud" hidden><h2>Auditoria</h2><p>Quem fez o quê, quando, e como estava antes. Abra uma linha para ver os detalhes e desfazer. Só o administrador vê este quadro. <span id="aud_info"></span></p>
+  <div class="aud-fs">
+    <label>Pessoa<select class="tselect" id="aud_quem"><option value="">Todas</option></select></label>
+    <label>Área<select class="tselect" id="aud_area"></select></label>
+    <label>Ação<select class="tselect" id="aud_acao"><option value="">Todas</option><option value="criou">Criou</option><option value="editou">Editou</option><option value="prazo">Mudou prazo ou data</option><option value="excluiu">Excluiu</option><option value="desfez">Desfez ou refez</option><option value="reset_password">Trocou senha</option><option value="disable_user">Desativou conta</option></select></label>
+    <label>De<input type="date" id="aud_de"></label>
+    <label>Até<input type="date" id="aud_ate"></label>
+    <label class="aud-bs">Busca<input type="search" id="aud_txt" placeholder="Tarefa, navio, viatura, nome" autocomplete="off"></label>
+    <button type="button" class="btn" id="aud_limpa">Limpar filtros</button><button type="button" class="btn" id="aud_atu">Atualizar</button>
+  </div>
+  <div id="aud_lista" aria-live="polite"></div>
+  <button type="button" class="btn" id="aud_mais" hidden>Mostrar mais</button>
+</section>
 </div>
 
 <div class="wrap" role="main" id="viewObras" style="display:none;">
@@ -4274,6 +4311,7 @@ async function aaAdminCall(action,payload){
   if(r.status===404)throw new Error("A função de administração ainda não foi publicada (ver COMO-PUBLICAR.md).");
   var j={};try{j=await r.json();}catch(e){}
   if(!r.ok)throw new Error(j.error||("Erro "+r.status));
+  if(action!=="list")regPede();
   return j;
 }
 function aaAdminRenderList(users){
@@ -4298,13 +4336,13 @@ function aaAdminRenderList(users){
 }
 async function aaAdminReload(){
   aaAdminMsg("Carregando…");
-  try{var j=await aaAdminCall("list");try{await aaPerfisLe();}catch(e){aaContas={};}aaAdminMsg("");aaAdminRenderList(j.users);}
+  try{var j=await aaAdminCall("list");try{await aaPerfisLe();}catch(e){aaContas={};}aaAdminMsg("");aaAdminRenderList(await regExcluidas(j.users));}
   catch(e){aaAdminMsg(e.message,"err");document.getElementById("aa_admin_list").innerHTML="";}
 }
 // Quem decide é o banco (seguranca/excluir-usuario.sql): só administrador, nunca a própria conta nem outro administrador.
 async function aaExcluiConta(id){
   var tok=aaToken(),r;if(!tok)throw new Error("Sessão expirada. Entre novamente.");
-  try{r=await fetch(SB_URL+"/rest/v1/rpc/aa_excluir_usuario",{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+tok,"Content-Type":"application/json"},body:JSON.stringify({alvo:id})});}
+  try{r=await fetch(SB_URL+"/rest/v1/rpc/aa_excluir_usuario",{method:"POST",headers:sbHeaders(Object.assign({"Content-Type":"application/json"},regCab())),body:JSON.stringify({alvo:id})});}
   catch(e){throw new Error("Sem conexão com o servidor. Atualize a lista para ver se a conta saiu.");}
   if(r.status===404)throw new Error("Excluir ainda não foi liberado no banco. Falta rodar o SQL excluir-usuario no Supabase.");
   if(!r.ok){var j={};try{j=await r.json();}catch(e){}throw new Error(j.message||("Erro "+r.status));}
@@ -4328,20 +4366,20 @@ async function aaAdminAction(ev){
       await aaPermAbre(id,b.getAttribute("data-email"));
     }else if(act==="del"){
       var em=b.getAttribute("data-email");
-      if(!await aaPergunta("Excluir "+em+"?",{txt:"O acesso é apagado e não dá para desfazer. O que essa pessoa lançou no app continua. Para só bloquear a entrada, use Desativar.",sim:"Excluir conta",exc:true}))return;
+      if(!await aaPergunta("Excluir "+em+"?",{txt:(regOn?"A pessoa deixa de entrar e sai desta lista. Dá para restaurar depois, em Contas excluídas.":"O acesso é apagado e não dá para desfazer.")+" O que essa pessoa lançou no app continua. Para só bloquear a entrada, use Desativar.",sim:"Excluir conta",exc:true}))return;
       b.disabled=true;
       try{await aaExcluiConta(id);}catch(e){b.disabled=false;throw e;}
-      await aaAdminReload();aaAdminMsg("Conta "+em+" excluída.","ok");
+      await aaAdminReload();aaAdminMsg("Conta "+em+" excluída.","ok");regPede();
     }
   }catch(e){aaAdminMsg(e.message,"err");}
 }
 /* ── Permissões de uma conta: por aba, sem acesso, só ver ou editar. Lê e grava pelas funções do banco (só administrador). ── */
 async function aaRpc(nome,corpo){
-  var r;try{r=await fetch(SB_URL+"/rest/v1/rpc/"+nome,sbTimed({method:"POST",headers:sbHeaders({"Content-Type":"application/json"}),body:JSON.stringify(corpo||{})}));}catch(e){throw new Error("Sem conexão com o servidor.");}
+  var r;try{r=await fetch(SB_URL+"/rest/v1/rpc/"+nome,sbTimed({method:"POST",headers:sbHeaders(Object.assign({"Content-Type":"application/json"},regCab())),body:JSON.stringify(corpo||{})}));}catch(e){throw new Error("Sem conexão com o servidor.");}
   if(r.status===404)throw new Error("O banco ainda não tem as permissões por aba. Falta rodar o arquivo permissoes.sql no Supabase.");
   var j=null;try{j=await r.json();}catch(e){}
   if(!r.ok)throw new Error(j&&j.message||"Erro "+r.status);
-  return j;
+  regPede();return j;
 }
 /* Militar da conta: é por ele que o app sabe quais fainas foram delegadas a quem entrou. */
 function aaMilLinhas(){return(pessoalGetState&&pessoalGetState()||{}).rows||[];}
@@ -4457,6 +4495,7 @@ function aaPerfilEdita(p){
 function cfgAbre(){
   var adm=aaIsAdmin();document.getElementById("aa_admin").hidden=!adm;cfgPinta();mqItensCfg();
   if(adm){aaAdminMsg("");document.getElementById("aa_admin_newform").style.display="none";aaAdminReload();}
+  audAbre();
 }
 function cfgLe(k){try{return localStorage.getItem(k)||"";}catch(e){return"";}}
 function cfgPoe(k,v){try{if(v)localStorage.setItem(k,v);else localStorage.removeItem(k);}catch(e){}}
@@ -4481,6 +4520,7 @@ function cfgPinta(){
       var email=(document.getElementById("aa_new_email").value||"").trim();
       var pw=document.getElementById("aa_new_pw").value||"";
       if(!email||pw.length<8){aaAdminMsg("E-mail e senha (mín. 8) obrigatórios.","err");return;}
+      if(regExcl.some(function(c){return(c.email||"").toLowerCase()===email.toLowerCase();})){aaAdminMsg("Este e-mail é de uma conta excluída. Use Restaurar, em Contas excluídas.","err");return;}
       var pf=document.getElementById("aa_new_perfil").value,ml=document.getElementById("aa_new_mil").value;
       try{
         await aaAdminCall("create",{email:email,password:pw});nf.reset();nf.style.display="none";await aaAdminReload();
@@ -4592,7 +4632,7 @@ async function sbFlushKey(k,keepalive){
     // Proteção contra sobrescrita (P6): se já conhecemos a versão do servidor, gravamos CONDICIONADO a ela.
     if(known){
       var url=SB_TABLE+"?key=eq."+encodeURIComponent(k)+"&updated_at=eq."+encodeURIComponent(known)+"&select=updated_at"; // sem o eco do valor inteiro na resposta
-      var rc=await sbSend(url,{method:"PATCH",headers:sbHeaders({"Content-Type":"application/json",Prefer:"return=representation"}),body:JSON.stringify({value:val,updated_at:nowIso})},keepalive);
+      var rc=await sbSend(url,{method:"PATCH",headers:sbHeaders(Object.assign({"Content-Type":"application/json",Prefer:"return=representation"},regCab(k))),body:JSON.stringify({value:val,updated_at:nowIso})},keepalive);
       if(!rc.ok){console.error("sbFlushKey",k,"PATCH HTTP "+rc.status);sbFlushFailed(k,rc.status);return;} // a nova tentativa também é condicional
       var jc=await rc.json();
       if(jc&&jc.length){sbSeen(k,jc[0],val);sbFlushOk(k,val);sbBumpMeta();return;}
@@ -4605,7 +4645,7 @@ async function sbFlushKey(k,keepalive){
       insertOnly=!cur; // a linha não aparece (RLS ou apagada): só insere; se existir, o servidor recusa (409)
     }
     var body=[{key:k,value:val,updated_at:nowIso}];
-    var r=await sbSend(SB_TABLE+"?select=updated_at",{method:"POST",headers:sbHeaders({"Content-Type":"application/json",Prefer:(insertOnly?"":"resolution=merge-duplicates,")+"return=representation"}),body:JSON.stringify(body)},keepalive);
+    var r=await sbSend(SB_TABLE+"?select=updated_at",{method:"POST",headers:sbHeaders(Object.assign({"Content-Type":"application/json",Prefer:(insertOnly?"":"resolution=merge-duplicates,")+"return=representation"},regCab(k))),body:JSON.stringify(body)},keepalive);
     if(r.status===409&&!known){await sbServerChanged(k,sent);return;}
     if(!r.ok){console.error("sbFlushKey",k,"HTTP "+r.status);sbFlushFailed(k,r.status);return;}
     var j=await r.json();if(j[0])sbSeen(k,j[0],val);sbFlushOk(k,val);sbBumpMeta();
@@ -4837,7 +4877,7 @@ async function svs(k,v){
   dataRev++;
   if(redoStack.length&&!histBusy&&!DEVICE_KEYS[k]&&k!==AUDIT_KEY&&k!==LASTEDIT_KEY){redoStack=[];updHist();} // refazer restaura o estado inteiro: apagaria esta gravação
   if(bk==="supabase"&&!DEVICE_KEYS[k]){
-    if(dc){dc[k]=val;schedFlushKey(k);mqAviso([k]);return;}
+    if(dc){regMarca(k);dc[k]=val;schedFlushKey(k);mqAviso([k]);return;}
     // Os dados ainda não chegaram: o valor foi montado sobre o estado vazio e apagaria o do servidor (a versão
     // conhecida seria a recém-carregada, e o PATCH condicional passaria).
     if(Date.now()-flushWarnAt>15000){flushWarnAt=Date.now();toast("⚠ Os dados ainda estão sendo carregados: esta alteração NÃO foi salva. Espere a tela abrir e refaça.","err");}
@@ -4868,6 +4908,7 @@ async function gtj(k){var v=await gts(k);try{return v?JSON.parse(v):null;}catch(
 var lastSeenMetaTs=0,metaBumpTimer=null,syncHeld=false,conflictToastAt=0;
 var lastMaxUpdatedAt=""; // maior updated_at (do servidor) já aplicado — base do sync incremental
 function sbBumpMeta(){
+  regFim=Date.now();regPede();
   clearTimeout(metaBumpTimer);
   metaBumpTimer=setTimeout(function(){
     var ts=Date.now();
@@ -4945,6 +4986,7 @@ async function sbSyncRun(){
       if(docUpdateTimes[k]!==seen[k]||sbHeld(k)){syncHeld=true;return;} // já mudou enquanto a resposta vinha, ou abriu edição
       docUpdateTimes[k]=row.updated_at;
       if(row.updated_at>lastMaxUpdatedAt)lastMaxUpdatedAt=row.updated_at;
+      if(dc[k]===row.value&&docBase[k]===row.value)return; // só a versão mudou: nada a refazer na tela
       dc[k]=docBase[k]=row.value;
       changed.push(k);
     });
@@ -5172,7 +5214,7 @@ function aaTexto(t,v,o){o=o||{};return window.lqTexto?window.lqTexto(t,v,o):Prom
 window.aaPergunta=aaPergunta;window.aaTexto=aaTexto;window.toast=toast;window.uiBusy=uiBusy;window.feriadoNome=feriadoNome; // entrada, Finanças, menu do celular e visual novo rodam fora deste bloco
 function toast(msg,tp){
   if(window.lqAviso){ // exclusão que entrou na pilha do Desfazer agora há pouco leva o botão no próprio aviso
-    var u=tp!=="err"&&/exclu[ií]d|removid|cancelada/i.test(msg)&&!/^\d{4} /.test(msg)?undoStack[undoStack.length-1]:null;
+    var u=tp!=="err"&&/exclu[ií]d|removid|cancelada/i.test(msg)&&(regOn||!/^\d{4} /.test(msg))?undoStack[undoStack.length-1]:null;
     if(u&&(!u.t||u.oferta||Date.now()-u.t>6000))u=null;
     if(u)u.oferta=1;
     window.lqAviso(msg,tp,u?[{txt:"Desfazer",fn:function(){ibxUndo(u);}}]:null);return;
@@ -5189,15 +5231,247 @@ async function restoreState(j){
   var mods={clg:clgSetState,nav:navSetState,horas:horasSetState,pessoal:pessoalSetState,ppss:ppssSetState,gar:garSetState,obr:obrSetState};
   for(var m in mods)if(d[m]&&mods[m]&&ch(m))await mods[m](d[m]);
 }
-function updHist(){document.querySelectorAll(".undo-btn").forEach(function(u){u.disabled=!undoStack.length;u.title=undoStack.length?"Desfazer: "+undoStack[undoStack.length-1].d:"Nada para desfazer";});document.querySelectorAll(".redo-btn").forEach(function(r){r.disabled=!redoStack.length;r.title=redoStack.length?"Refazer: "+redoStack[redoStack.length-1].d:"Nada para refazer";});}
-function dropUndo(){undoStack=[];redoStack=[];updHist();}
-function pushUndo(d,fn){undoStack.push({d:d,fn:fn,t:Date.now()});if(undoStack.length>30)undoStack.shift();redoStack=[];updHist();}
+function updHist(){
+  if(regOn){
+    var pe=!!(Object.keys(flushTimers).length||Object.keys(flushBusy).length),d=regPilha.desfazer,f=regPilha.refazer;
+    document.querySelectorAll(".undo-btn").forEach(function(b){b.disabled=!d&&!pe;b.title=d?"Desfazer: "+regRot(d):"Nada seu para desfazer nas últimas 12 horas";});
+    document.querySelectorAll(".redo-btn").forEach(function(b){b.disabled=!f;b.title=f?"Refazer: "+regRot(f):"Nada para refazer";});
+    return;
+  }
+  document.querySelectorAll(".undo-btn").forEach(function(u){u.disabled=!undoStack.length;u.title=undoStack.length?"Desfazer: "+undoStack[undoStack.length-1].d:"Nada para desfazer";});document.querySelectorAll(".redo-btn").forEach(function(r){r.disabled=!redoStack.length;r.title=redoStack.length?"Refazer: "+redoStack[redoStack.length-1].d:"Nada para refazer";});}
+function dropUndo(){if(regOn)return;undoStack=[];redoStack=[];updHist();}
+function pushUndo(d,fn){undoStack.push({d:d,fn:fn,t:Date.now(),lote:regCod()});if(undoStack.length>30)undoStack.shift();redoStack=[];updHist();}
 function renderCurrentView(){var m=syncMods.find(function(x){return document.getElementById(x.view).style.display!=="none";});if(m)m.render();else agendaRender();}
 var histBusy=false; // gravações feitas pelo próprio desfazer/refazer não esvaziam a pilha do refazer
-async function doUndo(){if(!undoStack.length||histBusy)return;var u=undoStack.pop();var after=snapState();histBusy=true;try{await u.fn();}finally{histBusy=false;}redoStack.push({d:u.d,snap:after});if(redoStack.length>30)redoStack.shift();updHist();toast("↩ Desfeito: "+u.d,"info");renderCurrentView();}
-async function doRedo(){if(!redoStack.length||histBusy)return;var r=redoStack.pop();var before=snapState();histBusy=true;try{await restoreState(r.snap);}finally{histBusy=false;}undoStack.push({d:r.d,fn:function(){return restoreState(before);}});if(undoStack.length>30)undoStack.shift();updHist();toast("↪ Refeito: "+r.d,"info");renderCurrentView();}
+async function doUndo(){if(regOn)return regVolta("desfazer",{});if(!undoStack.length||histBusy)return;var u=undoStack.pop();var after=snapState();histBusy=true;try{await u.fn();}finally{histBusy=false;}redoStack.push({d:u.d,snap:after});if(redoStack.length>30)redoStack.shift();updHist();toast("↩ Desfeito: "+u.d,"info");renderCurrentView();}
+async function doRedo(){if(regOn)return regVolta("refazer",{});if(!redoStack.length||histBusy)return;var r=redoStack.pop();var before=snapState();histBusy=true;try{await restoreState(r.snap);}finally{histBusy=false;}undoStack.push({d:r.d,fn:function(){return restoreState(before);}});if(undoStack.length>30)undoStack.shift();updHist();toast("↪ Refeito: "+r.d,"info");renderCurrentView();}
 document.querySelectorAll(".undo-btn").forEach(function(b){b.onclick=doUndo;});
 document.querySelectorAll(".redo-btn").forEach(function(b){b.onclick=doRedo;});
+
+/* ═══════════ REGISTRO DE ALTERAÇÕES (registro.sql) ═══════════
+   O banco anota cada gravação: quem, quando, antes e depois. Aqui só vai o código da ação (x-aa-lote), para que o que um
+   clique grava em várias chaves seja uma linha só na Auditoria e volte junto. Desfazer e Refazer também são do banco:
+   valem para todas as abas, sobrevivem a recarregar a página e não apagam o que outra pessoa mudou depois.
+   Sem o registro.sql no banco (regOn = false), vale a pilha antiga, só na memória desta aba. */
+var regOn=false,regPilha={},regLote=null,regLoteG=-1,regG=0,regGT=0,regDe={},regFim=0,regT=null,regOcup=false;
+["pointerdown","keydown","change","drop"].forEach(function(ev){document.addEventListener(ev,function(e){
+  regG++;if(!e.target.closest||!e.target.closest("#appnav,#mb_root,#aa_login"))regGT=Date.now();},{passive:true,capture:true});});
+// Ação nova = outro gesto da pessoa, sem nada da anterior ainda a caminho do servidor (nem recém-chegado: quem grava em duas etapas continua logo depois).
+function regCod(){
+  if(!regLote||regLoteG!==regG&&Date.now()-regFim>300&&!Object.keys(flushTimers).length&&!Object.keys(flushBusy).length){regLote=Date.now().toString(36)+Math.random().toString(36).slice(2,10);regLoteG=regG;}
+  return regLote;
+}
+function regMarca(k){regDe[k]={l:regCod(),a:Date.now()-regGT>20000};} // sem gesto recente = rotina do app
+function regCab(k){var d=k&&regDe[k]||{l:regCod()},h={"x-aa-lote":d.l};if(d.a)h["x-aa-auto"]="1";return h;}
+async function regRpc(nome,corpo){
+  var r;try{r=await fetch(SB_URL+"/rest/v1/rpc/"+nome,sbTimed({method:"POST",headers:sbHeaders({"Content-Type":"application/json"}),body:JSON.stringify(corpo||{})}));}catch(e){throw new Error("Sem conexão com o servidor.");}
+  if(r.status===404){var f=new Error("O registro de alterações ainda não está no banco.");f.falta=true;throw f;}
+  var j=null;try{j=await r.json();}catch(e){}
+  if(!r.ok)throw new Error(j&&j.message||"Erro "+r.status);
+  return j;
+}
+async function regLe(){
+  if(bk!=="supabase"||!aaLoggedIn())return;
+  try{regPilha=await regRpc("registro_pilha")||{};regOn=true;}catch(e){if(e.falta){if(regOn)undoStack=[];regOn=false;regPilha={};}}
+  updHist();
+}
+function regPede(){clearTimeout(regT);regT=setTimeout(function(){regLe();if(aaIsAdmin()&&document.getElementById("viewConfig").style.display!=="none")audLe();},600);}
+/* Uma volta no banco. qual: "desfazer" | "refazer"; a: argumentos. Devolve true se valeu. */
+async function regVolta(qual,a,rot){
+  if(regOcup)return false;
+  if(GLOBAL_EDIT_LOCK||document.querySelector(".lq-veu")){toast("Salve ou cancele a edição aberta antes de "+qual+".","info");return false;}
+  regOcup=true;var feito=false;
+  try{
+    await aaDrain();
+    if(Object.keys(flushTimers).length||Object.keys(flushBusy).length||Object.keys(flushFailed).length)throw new Error("Há alteração ainda não salva no servidor. Espere salvar e tente de novo.");
+    if(!a.alvo&&!a.codigo){var p0=((await regRpc("registro_pilha"))||{})[qual];if(!p0)throw new Error("Nada para "+qual+".");rot=regRot(p0);}
+    var r=await regRpc("registro_"+qual,a);
+    if(r&&r.ok===false){
+      var c=r.conflitos||[],c0=c[0]||{},quem=c0.nome?c0.nome+", em "+regHora(c0.em):"outra ação",o="“"+(regNome(c0)||"Este item")+"” foi mudado depois por "+quem+(c.length>1?", e mais "+(c.length-1)+" no mesmo caso":"")+".";
+      if(!aaIsAdmin()){toast("⚠ "+o+" Nada foi desfeito. Se for preciso, peça ao administrador.","err");return false;}
+      if(!await aaPergunta("Voltar assim mesmo?",{txt:o+" Voltar passa por cima dessa mudança mais nova. Ela continua na Auditoria e também pode ser refeita.",sim:"Voltar assim mesmo",exc:true}))return false;
+      r=await regRpc("registro_"+qual,Object.assign({},a,{forcar:true}));
+      if(r&&r.ok===false)throw new Error("Não foi possível voltar esta alteração.");
+    }
+    feito=true;
+  }catch(e){toast("⚠ "+e.message,"err");return false;}
+  finally{
+    regOcup=false;regLote=null;
+    if(feito){
+      undoStack=[];redoStack=[];
+      freshBg=document.querySelector(".mbg.open"); // a janela aberta não segura a atualização do que voltou
+      try{await sbFetchFullAndApply();await new Promise(function(z){setTimeout(z,0);});}finally{freshBg=undefined;}
+      sbBumpMeta();toast((qual==="desfazer"?"↩ Desfeito":"↪ Refeito")+(rot?": "+rot:""),"info");
+      renderCurrentView();if(window.garFicha)window.garFicha();
+      if(aaIsAdmin()&&document.getElementById("viewConfig").style.display!=="none"){aaAdminReload();audLe();}
+    }
+    regLe();
+  }
+  return true;
+}
+function regRot(p){return p&&p.i?regFrase(p.i)+(p.n>1?" (+"+(p.n-1)+")":""):"";}
+/* ── Em português: de que se trata cada item ── */
+var REG_CHAVE={ag_base:"Tarefa",ag_user:"Tarefa",ag_spots:"Faina do mural",ag_edits:"Tarefa",ag_instedit:"Ocorrência",ag_status:"Situação",ag_done:"Conclusão",ag_subtasks:"Etapas",ag_subsids:"Subsídios",ag_tships:"Navios da tarefa",ag_ships:"Andamento por navio",ag_hist:"Histórico",ag_nup:"Mensagem",ag_order:"Ordem das tarefas",ag_years:"Anos da Agenda",ag_obs:"Observações do relatório",ag_func:"Função do relatório",ag_op:"Operador",ag_feriados:"Feriados",aa_mq_cfg_v1:"Maquete 3D para todos",
+  aa_navios_ships_v1:"CONDEF",aa_navios_comissoes_v1:"Comissão",aa_navios_micondef_v1:"Mensagem do CONDEF",aa_clg_estoque_hist_v1:"Curva de estoque",aa_horas_readings_v1:"Leituras de horas",aa_ppss_v1:"Pedido de serviço",aa_vtr_v1:"Viatura",aa_vtr_uso_v1:"Uso de viatura",aa_vtr_sit_v1:"Situação de viatura",aa_vtr_km_v1:"Odômetro",aa_vtr_manut_v1:"Manutenção de viatura",aa_vtr_abast_v1:"Abastecimento",aa_vtr_cond_v1:"Condutor",aa_pessoal_v1:"Militar",aa_lic_emp_v1:"Empenho",aa_lic_extra_v1:"Atas",app_roles:"Conta",perfis:"Perfil",aa_audit_v1:"Lançamento"};
+var REG_AREA=[["agenda","Agenda"],["mural","Mural de fainas"],["pessoal","Pessoal"],["navios","CONDEF e Comissões"],["clg","CLG"],["horas","Horas de motores"],["ppss","PPSS"],["garagem","Garagem"],["obras","Obras OM"],["licitacoes","Finanças"],["contas","Contas e perfis"],["config","Configurações"]];
+var REG_CAMPO={tarefa:"Tarefa",desc:"Descrição",due:"Prazo",deadline:"Prazo desta ocorrência",dates:"Datas",date:"Data",dayrule:"Regra do dia",month:"Mês",day:"Dia",weekday:"Dia da semana",resp:"Responsável",respcat:"Categoria",cat:"Categoria",kind:"Recorrência",divisao:"Divisão",assunto:"Assunto",destino:"Destino",atraves:"Através",ref:"Referência",msg:"Mensagem",fimSerie:"Fim da série",from:"Demandante",steps:"Etapas",done:"Concluída",para:"Militar",paraN:"Quem realiza",porN:"Quem propôs",sit:"Situação",msgs:"Conversa",ag:"Na agenda",nome:"Nome",posto:"Posto",funcao:"Função",navio:"Navio",placa:"Placa",modelo:"Modelo",title:"Título",obs:"Observação",role:"Papel",permissoes:"Permissões",perfil:"Perfil",ajustes:"Ajustes",militar:"Militar da conta",status:"Situação",situacao:"Situação",prazo:"Prazo",km:"Quilometragem",data:"Data",estornado:"Estornado",action:"Lançamento",subsidioUnits:"Subunidades",repeteAnual:"Repete todo ano",div:"Divisão"};
+var REG_FEZ={criou:"criou",editou:"mudou",excluiu:"excluiu",reordenou:"mudou a ordem",reset_password:"trocou a senha de",disable_user:"desativou",enable_user:"reativou",set_role_blocked:"tentou mudar o papel de"};
+function regChave(k){
+  if(REG_CHAVE[k])return REG_CHAVE[k];
+  var a=REG_AREA.find(function(x){return k.indexOf("aa_"+(x[0]==="garagem"?"vtr":x[0]==="licitacoes"?"lic":x[0])+"_")===0;}),n=a?a[1]:k;
+  return/_cols_v1$/.test(k)?"Colunas ("+n+")":/_cards_v1$/.test(k)?"Cartão ("+n+")":/_ferias_/.test(k)?"Afastamento":n;
+}
+function regMes(al){var m=/\|(\d{4})\|(\d{1,2})(?:[:|]|$)/.exec(al||"");return m&&+m[2]>=1&&+m[2]<=12?" ("+["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"][m[2]-1]+"/"+m[1]+")":"";}
+function regNome(i){
+  var t=i.titulo||"";
+  if(!t&&/^aa_vtr_/.test(i.chave)&&garGetState){var g=garGetState(),v=g&&g.rows.find(function(x){return x.id===i.alvo;});if(v)t=((v.modelo||"")+" "+(v.placa||"")).trim();}
+  if(!t&&/^aa_(clg|horas|navios)/.test(i.chave)&&i.alvo&&navGetState){var n=navGetState(),s=n&&n.ships.find(function(x){return x.id===i.alvo;});if(s)t=s.navio||"";}
+  if(!t&&i.chave==="aa_lic_emp_v1")t=(i.grupo||i.alvo||"").split("|").slice(1).join(" · ");
+  return t+(i.chave&&i.chave.indexOf("ag_")===0?regMes(i.alvo):"");
+}
+function regFrase(i){
+  var n=regNome(i),c=regChave(i.chave);
+  if(i.chave==="aa_audit_v1"&&i.acao!=="editou"&&n)return/^(Consumo|Abastecimento|Lançamento)/.test(n)?(i.acao==="excluiu"?"cancelou ":"lançou ")+n.replace(/^Lançamento de /,"").replace(/^./,function(c){return c.toLowerCase();}):"anotou: "+n;
+  if(i.tipo==="ordem")return"mudou a ordem de "+c;
+  if(i.tipo==="evento")return(REG_FEZ[i.acao]||i.acao)+" "+(n||"uma conta");
+  if(i.chave==="ag_status"){var v=String(i.depois||"").replace(/"/g,"");return i.acao==="excluiu"?"excluiu Tarefa: "+n:i.acao==="criou"?"trouxe de volta Tarefa: "+n:v==="CONCLUIDO"?"concluiu Tarefa: "+n:v?"marcou como "+regValor(v).toLowerCase()+" · Tarefa: "+n:"limpou a situação · Tarefa: "+n;}
+  if(i.acao==="editou"&&i.campos&&i.campos.length&&i.campos.length<4)return"mudou "+i.campos.map(function(f){return regCampo(i.chave,f).toLowerCase();}).join(", ")+" · "+c+(n?": "+n:"");
+  return(REG_FEZ[i.acao]||i.acao)+" "+c+(n?": "+n:"");
+}
+// Nome do campo: o título da coluna da própria tabela, quando há.
+function regCampo(k,f){
+  var p=/^(aa_[a-z]+)_/.exec(k),t="";
+  if(p&&dc)Object.keys(dc).some(function(x){if(x.indexOf(p[1]+"_")!==0||!/_cols_v1$/.test(x))return false;var c=null;try{c=JSON.parse(dc[x]);}catch(e){}c=Array.isArray(c)&&c.find(function(y){return y&&y.key===f&&y.title;});if(c)t=c.title;return!!t;});
+  return t||REG_CAMPO[f]||f;
+}
+function regHora(iso){var d=new Date(iso);return isNaN(d)?"":d.toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",year:d.getFullYear()===new Date().getFullYear()?undefined:"numeric",hour:"2-digit",minute:"2-digit"}).replace(", "," às ");}
+function regValor(v){
+  if(v===null||v===undefined||v==="")return"vazio";
+  if(v===true)return"sim";if(v===false)return"não";
+  if(typeof v==="string"){
+    if(v.length>5&&aaMilLinhas().some(function(m){return m.id===v;}))return aaMilNome(v);
+    var m=/^(\d{4})-(\d{2})-(\d{2})(T.*)?$/.exec(v);if(m)return m[4]&&!/^T00:00:00$/.test(m[4])?regHora(v):m[3]+"/"+m[2]+"/"+m[1];
+    return{ver:"só ver",editar:"editar",CONCLUIDO:"Concluída",PENDENTE:"Pendente",EXCLUIDA:"Excluída",aceita:"Assumida",devolvida:"Devolvida",operador:"Operador",admin:"Administrador"}[v]||v;
+  }
+  if(typeof v!=="object")return String(v);
+  if(Array.isArray(v))return v.length?v.map(regValor).join("; "):"vazio";
+  if(v.y&&v.m&&v.d)return String(v.d).padStart(2,"0")+"/"+String(v.m).padStart(2,"0")+"/"+v.y;
+  if(v.t!==undefined&&v.done!==undefined)return(v.done?"☑ ":"☐ ")+v.t;
+  if(v.n&&v.t&&v.em)return v.n+": "+v.t;
+  var ks=Object.keys(v);return ks.length?ks.map(function(k){return(REG_CAMPO[k]||aaAbaNome(k))+": "+regValor(v[k]);}).join(", "):"vazio";
+}
+function aaAbaNome(k){var a=AA_ABAS.find(function(x){return x[0]===k;});return a?a[1]:k;}
+/* ═══════════ AUDITORIA (Configurações, só o administrador) ═══════════ */
+var audLotes=[],audSeq=0,audBuscaT=null;
+function audEl(id){return document.getElementById(id);}
+function audFiltro(antes){
+  var f={limite:30},v=function(i){return audEl(i).value;};
+  if(v("aud_quem"))f.quem=v("aud_quem");if(v("aud_area"))f.area=v("aud_area");
+  if(v("aud_acao")==="prazo")f.prazo=true;else if(v("aud_acao"))f.acao=v("aud_acao");
+  if(v("aud_txt").trim())f.texto=v("aud_txt").trim();
+  if(v("aud_de"))f.de=new Date(v("aud_de")+"T00:00:00").toISOString();
+  if(v("aud_ate")){var a=new Date(v("aud_ate")+"T00:00:00");a.setDate(a.getDate()+1);f.ate=a.toISOString();}
+  if(antes)f.antes_de=antes;return f;
+}
+async function audLe(mais){
+  var box=audEl("aud_lista"),n=++audSeq,bm=audEl("aud_mais");if(!aaIsAdmin())return;
+  if(!mais)box.setAttribute("aria-busy","true");
+  try{
+    var r=await regRpc("registro_listar",{f:audFiltro(mais&&audLotes.length?audLotes[audLotes.length-1].id:null)});
+    if(n!==audSeq)return;
+    audLotes=mais?audLotes.concat(r.lotes):r.lotes;bm.hidden=r.lotes.length<r.limite;
+    if(r.pessoas){var s=audEl("aud_quem"),q=s.value;s.innerHTML='<option value="">Todas</option>'+r.pessoas.map(function(p){return'<option value="'+esc(p.id)+'">'+esc(p.nome||p.id)+'</option>';}).join("");s.value=q;}
+    if(r.desde!==undefined)audEl("aud_info").textContent=r.desde?"Registrando desde "+regHora(r.desde)+". Ocupa "+(r.bytes/1048576).toFixed(1).replace(".",",")+" MB no banco.":"Registro ligado. Ainda não há alteração anotada.";
+    audPinta();
+  }catch(e){if(n===audSeq){box.innerHTML='<p class="aud-v">'+(e.falta?"O registro ainda não está ligado no banco. Falta rodar o arquivo registro.sql no Supabase.":esc(e.message))+'</p>';bm.hidden=true;audEl("aud_info").textContent="";}}
+  finally{if(n===audSeq)box.removeAttribute("aria-busy");}
+}
+function audVolta(i){return i.tipo!=="evento"||/^(dis|en)able_user$/.test(i.acao);}
+function audJ(t){if(t===null||t===undefined)return null;try{return JSON.parse(t);}catch(e){return t;}}
+function audObj(v){return v&&typeof v==="object"&&!Array.isArray(v);}
+function audDif(i){
+  if(i.tipo==="evento")return"";
+  if(i.grande)return'<p class="aud-n">Conteúdo grande demais para mostrar aqui. O desfazer funciona do mesmo jeito.</p>';
+  var a=audJ(i.antes),d=audJ(i.depois),l=[];
+  function par(n,x,y){if(/^(vazio|—)$/.test(x)&&/^(vazio|—)$/.test(y))return'';return'<div class="aud-d"><b>'+esc(n)+'</b><span class="aud-a">'+esc(x)+'</span><span class="aud-s" aria-label="passou a">→</span><span class="aud-p">'+esc(y)+'</span></div>';}
+  if((i.chave==="ag_edits"||i.chave==="ag_instedit")&&(!a||!d)){ // ajuste novo ou retirado: do outro lado vale a tarefa como foi criada
+    var pt=i.alvo.split("|"),t0=MT.concat(MO,userTasks).find(function(t){return pt.indexOf(t.id)>=0;})||{};t0=Object.assign({},t0);
+    if(/^\d{4}$/.test(pt[1])&&pt[2]&&+t0.day)t0.deadline=pt[1]+"-"+String(pt[2]).padStart(2,"0")+"-"+String(t0.day).padStart(2,"0");else t0.deadline="data da regra";
+    if(!a)a=t0;else d=t0;
+  }
+  if(i.tipo==="ordem")return'<p class="aud-n">Só a ordem dos itens mudou.</p>';
+  if(i.acao==="editou"&&audObj(a)&&audObj(d)){
+    (i.campos&&i.campos.length?i.campos:Object.keys(Object.assign({},a,d)).filter(function(k){return JSON.stringify(a[k])!==JSON.stringify(d[k]);})).forEach(function(k){l.push(par(regCampo(i.chave,k),regValor(a[k]),regValor(d[k])));});
+  }else if(i.acao==="editou")l.push(par(regChave(i.chave),regValor(a),regValor(d)));
+  else{
+    var v=i.acao==="excluiu"?a:d;
+    if(audObj(v))Object.keys(v).forEach(function(k){if(k==="id"||k==="user_id"||v[k]===""||v[k]===null||Array.isArray(v[k])&&!v[k].length)return;l.push('<div class="aud-d"><b>'+esc(regCampo(i.chave,k))+'</b><span>'+esc(regValor(v[k]))+'</span></div>');});
+    else l.push('<div class="aud-d"><b>'+esc(regChave(i.chave))+'</b><span>'+esc(regValor(v))+'</span></div>');
+  }
+  return l.join("");
+}
+function audPinta(){
+  var dia="",h="",aberto={};
+  audEl("aud_lista").querySelectorAll("details[open]").forEach(function(x){aberto[x.dataset.l]=1;});
+  audLotes.forEach(function(l){
+    var d=new Date(l.em),dd=d.toLocaleDateString("pt-BR",{weekday:"long",day:"2-digit",month:"long",year:"numeric"});
+    if(dd!==dia){h+=(dia?"</div>":"")+'<h3 class="aud-dia">'+esc(dd)+'</h3><div class="cfg-l">';dia=dd;}
+    var it=l.itens; // o banco já manda na ordem: lançamento, excluído, criado, editado
+    var p=it[0]||{},vivos=l.itens.filter(function(i){return!i.desf&&audVolta(i);}),desf=l.itens.filter(function(i){return i.desf;}),n=l.n;
+    var ch=l.tipo==="desfazer"?"ao desfazer, ":l.tipo==="refazer"?"ao refazer, ":"";
+    var tags=(l.auto?'<span class="aud-t">automático</span>':"")+(l.origem==="assistente"?'<span class="aud-t">pelo assistente</span>':l.origem==="banco"?'<span class="aud-t">direto no banco</span>':"");
+    var q=desf[0]&&(desf[0].desfN||"").split("|");
+    h+='<details class="aud-l'+(desf.length&&!vivos.length?" aud-off":"")+'" data-l="'+l.id+'"'+(aberto[l.id]?" open":"")+'><summary><time>'+d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})+'</time><span class="aud-q"><b>'+esc(l.nome||l.conta||"Sem identificação")+'</b> <span>'+esc(ch+regFrase(p))+(n>1?' <span class="aud-m">e mais '+(n-1)+'</span>':"")+'</span>'+tags+(q?'<span class="aud-u">'+(vivos.length?"Desfeito em parte":"Desfeito")+" por "+esc(q[0])+", em "+esc(regHora(q[1]))+'</span>':"")+'</span></summary><div class="aud-c">';
+    if(l.conta&&l.conta!==l.nome)h+='<p class="aud-n">Conta: '+esc(l.conta)+'</p>';
+    it.forEach(function(i){
+      h+='<div class="aud-i">'+(it.length>1?'<p class="aud-f">'+esc(regFrase(i))+(i.desf?' <span class="aud-t">desfeito</span>':"")+'</p>':"")+audDif(i)+(it.length>1&&l.tipo==="normal"&&!i.desf&&audVolta(i)?'<button type="button" class="btn" data-aud="item" data-l="'+l.id+'" data-i="'+i.id+'">Desfazer só este</button>':"")+'</div>';
+    });
+    if(l.n>l.itens.length)h+='<button type="button" class="btn" data-aud="tudo" data-l="'+l.id+'">Mostrar os '+l.n+' itens</button>';
+    h+='<div class="aud-b">';
+    if(l.tipo==="normal"&&vivos.length)h+='<button type="button" class="btn primary" data-aud="desf" data-l="'+l.id+'">Desfazer'+(n>1?" tudo":"")+'</button>';
+    var rs={};desf.forEach(function(i){rs[i.desf]=1;});
+    if(l.tipo==="normal")Object.keys(rs).forEach(function(x){h+='<button type="button" class="btn" data-aud="ref" data-r="'+x+'" data-l="'+l.id+'">Refazer</button>';});
+    h+='</div></div></details>';
+  });
+  audEl("aud_lista").innerHTML=h?h+"</div>":'<p class="aud-v">Nenhuma alteração com estes filtros.</p>';
+}
+function audAbre(){
+  audEl("aud").hidden=!aaIsAdmin();if(!aaIsAdmin())return;
+  if(!audEl("aud_area").options.length)audEl("aud_area").innerHTML='<option value="">Todas</option>'+REG_AREA.map(function(a){return'<option value="'+a[0]+'">'+a[1]+'</option>';}).join("");
+  audLe();
+}
+document.addEventListener("DOMContentLoaded",function(){
+  ["aud_quem","aud_area","aud_acao","aud_de","aud_ate"].forEach(function(i){audEl(i).onchange=function(){audLe();};});
+  audEl("aud_txt").oninput=function(){clearTimeout(audBuscaT);audBuscaT=setTimeout(function(){audLe();},400);};
+  audEl("aud_limpa").onclick=function(){["aud_quem","aud_area","aud_acao","aud_de","aud_ate","aud_txt"].forEach(function(i){audEl(i).value="";});audLe();};
+  audEl("aud_mais").onclick=function(){audLe(true);};audEl("aud_atu").onclick=function(){audLe();};
+  audEl("aud_lista").onclick=async function(e){
+    var b=e.target.closest("[data-aud]");if(!b)return;
+    var l=audLotes.find(function(x){return String(x.id)===b.dataset.l;}),a=b.dataset.aud;if(!l)return;
+    b.disabled=true;
+    if(a==="tudo"){try{var r=await regRpc("registro_listar",{f:{lote:l.id}});if(r.lotes[0]){audLotes[audLotes.indexOf(l)]=r.lotes[0];audPinta();}}catch(x){toast("⚠ "+x.message,"err");}}
+    else{
+      var it=a==="item"&&l.itens.find(function(x){return String(x.id)===b.dataset.i;}),p=it||l.itens[0],rot=(l.nome||"")+" "+regFrase(p)+(!it&&l.n>1?" (+"+(l.n-1)+")":"");
+      await regVolta(a==="ref"?"refazer":"desfazer",a==="ref"?{alvo:+b.dataset.r}:it?{alvo:l.id,so_item:it.id}:{alvo:l.id},rot.trim());
+    }
+    b.disabled=false;
+  };
+});
+/* Contas excluídas: guardadas bloqueadas, voltam com o mesmo login, senha, perfil e militar. */
+var regExcl=[];
+async function regExcluidas(us){
+  var box=audEl("aa_excl");regExcl=[];box.innerHTML="";
+  if(regOn)try{regExcl=await regRpc("contas_excluidas")||[];}catch(e){}
+  if(regExcl.length){
+    box.innerHTML='<details class="aud-x"><summary>Contas excluídas ('+regExcl.length+')</summary>'+regExcl.map(function(c){return'<div class="aud-xl"><span>'+esc(c.email)+'<small>Excluída em '+esc(regHora(c.em))+'</small></span><button type="button" class="btn" data-id="'+esc(c.id)+'">Restaurar</button></div>';}).join("")+'</details>';
+    box.querySelectorAll("button").forEach(function(b){b.onclick=async function(){
+      b.disabled=true;
+      try{var r=await regRpc("conta_restaurar",{alvo:b.dataset.id});if(r&&r.ok===false)throw new Error("A conta mudou depois da exclusão. Desfaça pela Auditoria.");await aaAdminReload();aaAdminMsg("Conta restaurada. Entra com a mesma senha.","ok");audLe();regPede();}
+      catch(e){b.disabled=false;aaAdminMsg(e.message,"err");}
+    };});
+  }
+  return us.filter(function(u){return!regExcl.some(function(c){return c.id===u.id;});});
+}
 
 /* ── EXPORTAR ── */
 function collectState(){return{app:"agenda-adm",version:3,exportedAt:new Date().toISOString(),by:operador,data:{status:ovStatus,ships:ovShips,edits:ovEdit,user:userTasks,done:ovDone,hist:ovHist,nup:ovNup,subsids:ovSubsids,subtasks:ovSubtasks,tships:ovTaskShips,order:ovOrder,op:operador,theme:theme,obs:obsText,func:funcText,instedit:ovInstEdit,profile:profile,spots:spots,years:activeYears,feriados:feriadosCfg}};}
@@ -5696,6 +5970,7 @@ function auditIsLanc(e){
 function auditPush(entries){
   if(aaPerm())entries=entries.filter(function(e){return aaEdita(aaAbaTrilha(e.scope));});
   if(!entries.length)return;
+  var eu=aaSession?aaMilitar()?aaMilNome(aaMilitar()):(aaSession.email||"").split("@")[0]:"";if(eu)entries.forEach(function(e){if(!e.por)e.por=eu;});
   auditLog=auditLog.concat(entries);
   var extra=auditLog.length-1000;
   if(extra>0)auditLog=auditLog.filter(function(e,i){return i>=extra||auditIsLanc(e);});
@@ -5792,7 +6067,7 @@ function openDetailDrawer(scope,row,cols){
   var histHtml=hist.length?hist.map(function(h){
     var lbl=cols.find(function(c){return c.key===h.field;});
     var what=h.field?('<b>'+esc(lbl?lbl.title:h.field)+'</b>: '+esc(fmtAuditVal(h.before))+' → '+esc(fmtAuditVal(h.after))):('<b>Registro '+esc(h.action)+'</b>');
-    return '<div class="drawer-hist-item">'+fmtAuditTs(h.ts)+' — '+what+'</div>';
+    return '<div class="drawer-hist-item">'+fmtAuditTs(h.ts)+(h.por?' · '+esc(h.por):"")+' — '+what+'</div>';
   }).join(""):'<div class="drawer-hist-item" style="font-style:italic;color:var(--text3)">Sem histórico registrado ainda.</div>';
   document.getElementById("detailDrawerTitle").textContent=row.navio||row.placa||row.modelo||row.meio||row.nome||("Item "+row.id);
   document.getElementById("detailDrawerBody").innerHTML=fields+'<div class="drawer-hist"><h4 style="margin:0 0 8px;font-size:var(--fs-data);color:var(--text2);text-transform:uppercase">Histórico de alterações</h4>'+histHtml+'</div>';
@@ -7585,8 +7860,9 @@ document.getElementById("muFiltros").onclick=function(e){var b=e.target.closest(
 async function muExclui(sid){
   var s=spots.find(function(x){return x.id===sid;});if(!s)return false;
   if(muDireto(s)){var prev=[...spots];spots=spots.filter(function(x){return x.id!==sid;});await saveSpots();pushUndo("Excluir faina",async function(){spots=prev;await saveSpots();});renderSpots();toast("Faina excluída","info");return true;}
-  if(!await aaPergunta("Excluir esta faina?",{txt:"A conversa também é apagada, para todos, e não dá para desfazer.",sim:"Excluir",exc:true}))return false;
-  return muFazer("excluir",sid,{},"Faina excluída");
+  if(!await aaPergunta("Excluir esta faina?",{txt:regOn?"Ela some para todos, com a conversa. Dá para desfazer.":"A conversa também é apagada, para todos, e não dá para desfazer.",sim:"Excluir",exc:true}))return false;
+  if(regOn)pushUndo("Excluir faina",null);
+  var foi=await muFazer("excluir",sid,{},"Faina excluída");if(!foi&&regOn)undoStack.pop();return foi;
 }
 /* Da tela Hoje: abre a Agenda já na faina */
 function muAbrir(sid){
@@ -7742,6 +8018,7 @@ function ibxToast(msg,entry,key){
   c.appendChild(t);setTimeout(function(){t.remove();},6500);
 }
 function ibxUndo(entry){
+  if(regOn){regVolta("desfazer",{codigo:entry.lote},entry.d);return;}
   var i=undoStack.indexOf(entry);if(i<0)return;
   if(i===undoStack.length-1){doUndo();return;}
   undoStack.splice(i,1);updHist();
@@ -8345,13 +8622,14 @@ document.getElementById("ay_confirm").onclick=async function(){
 document.getElementById("delyearbtn").onclick=function(){
   var Y=curYear;
   if(activeYears.length<=1){toast("Não é possível excluir o único ano ativo.","err");return;}
-  var msg="Excluir o ano "+Y+"?\n\nEsta ação irá remover TODOS os status (concluídas, pendentes, etc.) registrados para "+Y+".\n\nATENÇÃO: A função Desfazer NÃO consegue restaurar a exclusão de um ano.\n\nConfirmar?";
+  var msg="Excluir o ano "+Y+"?\n\nEsta ação irá remover TODOS os status (concluídas, pendentes, etc.) registrados para "+Y+"."+(regOn?"\n\nDá para desfazer.":"\n\nATENÇÃO: A função Desfazer NÃO consegue restaurar a exclusão de um ano.")+"\n\nConfirmar?";
   confirmDel(msg,async function(){
     activeYears=activeYears.filter(function(a){return a!==Y;});
     curYear=activeYears[activeYears.length-1];
     // Remover todos os status do ano excluído
     Object.keys(ovStatus).filter(function(k){return k.indexOf("|"+Y+"|")>=0||k.endsWith("|"+Y);}).forEach(function(k){delete ovStatus[k];});
     await svs(K.yrs,activeYears);await svs(K.st,ovStatus);
+    if(regOn)pushUndo("Excluir o ano "+Y,null);
     toast(Y+" excluído.","info");renderAll();
   });
 };
@@ -9663,7 +9941,7 @@ var SPLASH_MIN_MS=450; // piso só para a animação de entrada não piscar; o r
     splashStep(40,"Sincronizando dados…");
     if((await Promise.all([loadAll(),aaLoggedIn()?aaLoadRole():null]))[1])return; // acesso mudou: a página está reabrindo
     aaPintaPermissoes();
-    paintSyncBanner();
+    paintSyncBanner();regLe();
     splashStep(65,"Verificando auditoria…");
     await loadLastEdits();
     await loadAudit();
@@ -15776,6 +16054,7 @@ function openPpssKpiDrawer(navio,metric,tipo){
     ensureModal("garFichaBg","Nova viatura").classList.add("open");
     garFichaPaint();
   }
+  window.garFicha=garFichaPaint;
   function garFichaPaint(){
     if(!garFichaOpen())return;
     var bg=document.getElementById("garFichaBg"),dr=garFichaSt.draft,r=dr||garRow(garFichaSt.vid);
