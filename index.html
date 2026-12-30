@@ -1749,9 +1749,11 @@ tr.hj-flash{box-shadow:none}tr.hj-flash>td{box-shadow:none;background:color-mix(
 </style>
 <style id="aa-sover-css">
 .aa-sover{margin:0 0 12px;padding:8px 12px;border-radius:var(--r-md);background:color-mix(in srgb,var(--c-blue) 9%,transparent);color:var(--ink-blue);font-size:var(--fs-data);font-weight:600}
-.so-ver :is(.undo-btn,.redo-btn,[id$="_edit"],[id$="_addcol"],[id$="_save"],[id$="_cancel"],[id$="addcard"],.card-edit,#spotAddBtn,.spot-btn,#addyearbtn,#delyearbtn,#addbtn,#importbtn,.editb,.delb,.subsid-ai,.subsid-ab,.subtask-inp,.subtask-btn,.sbtn,.ships-ai,.ships-ab,.ship-del,#nv_condef_alt_btn,#nv_condef_edit_btn,#nv_ppsslink_open_btn,#clg_consumo_btn,#clg_lanc_btn,#horas_lanc_btn,#horas_editlanc_btn,#horas_add_maint,#horas_edit_maint,#ferias_add_btn,#ferias_edit_btn,#gar_cal_add,#gar_btn_nova,.gar-act,#lic_imp_btn,.lic-emp){display:none!important}
+.so-ver :is(.undo-btn,.redo-btn,[id$="_edit"],[id$="_addcol"],[id$="_save"],[id$="_cancel"],[id$="addcard"],.card-edit,#spotAddBtn,.spot-btn,#addyearbtn,#delyearbtn,#addbtn,#importbtn,.editb,.delb,.subsid-ai,.subsid-ab,.subtask-inp,.subtask-btn,.ships-ai,.ships-ab,.ship-del,#nv_condef_alt_btn,#nv_condef_edit_btn,#nv_ppsslink_open_btn,#clg_consumo_btn,#clg_lanc_btn,#horas_lanc_btn,#horas_editlanc_btn,#horas_add_maint,#horas_edit_maint,#ferias_add_btn,#ferias_edit_btn,#gar_cal_add,#gar_btn_nova,.gar-act,#lic_imp_btn,.lic-emp){display:none!important}
 .so-ver#viewObras :is([data-obr^="nov"],[data-obr="locais"],.obr-empty .obr-lnk){display:none!important}
-.so-ver :is(.nv-condef,.gar-miniseg,.chip-btn[data-st],.shipchk,.dhinput,.nupinput){pointer-events:none}
+.so-ver .sbtn:not(.so-anda .sbtn),.so-ver :is(.sr-del,.sub-del),.so-anda :is(.editb,.delb,.subsid-ai,.subsid-ab,.subtask-inp,.subtask-btn,.ships-ai,.ships-ab,.ship-del,.sr-del,.sub-del){display:none!important}
+.so-ver :is(.nv-condef,.gar-miniseg,.chip-btn[data-st]),.so-ver :is(.shipchk,.dhinput,.nupinput,.sub-chk,.subsid-chk,.doneinput):not(.so-anda *){pointer-events:none}
+.so-ver .task-dh,.so-anda .task-dh{visibility:hidden}
 .aa-pm{border-collapse:collapse;width:100%;font-size:var(--fs-ui)}
 .aa-pm th,.aa-pm td{padding:2px 8px;height:40px;border-bottom:1px solid var(--border);text-align:center}
 .aa-pm th:first-child,.aa-pm td:first-child{text-align:left}
@@ -2830,6 +2832,7 @@ html.fx-off #obr_kpis .kpi.obr-pulse::after,html.fx-off .obr-card[data-g="seg"] 
         <h3>Nova conta</h3>
         <label>E-mail <input id="aa_new_email" type="email" autocomplete="off" required></label>
         <label>Senha provisória (mín. 8) <input id="aa_new_pw" type="text" autocomplete="off" required></label>
+        <label>Militar <select id="aa_new_mil"><option value="">Escolher depois</option></select></label>
         <label>Perfil <select id="aa_new_perfil"><option value="">Escolher depois (sem acesso)</option></select></label>
         <p style="font-size:var(--fs-sm);color:var(--text3);margin:0 0 10px">Toda conta nova é criada como <b>Operador</b>. O perfil define as abas; dá para ajustar cada conta depois.</p>
         <div class="aa-admin-row"><button class="btn" type="button" id="aa_new_cancel">Cancelar</button><button class="btn primary" type="submit">Criar conta</button></div>
@@ -3912,12 +3915,31 @@ var AA_PREFIXO={ag_:"agenda",aa_pessoal_:"pessoal",aa_navios_:"navios",aa_clg_:"
 function aaPerm(){return aaSession&&aaSession.role!=="admin"&&aaSession.permissoes||null;} // null = acesso total
 function aaNivel(aba){
   var p=aaPerm();if(!p)return"editar";
-  if(aba==="agenda"){var n=Object.keys(AA_DIV).map(function(d){return aaNivel(AA_DIV[d]);});return n.indexOf("editar")>=0?"editar":n.indexOf("ver")>=0?"ver":"";} // a tela da Agenda abre com qualquer divisão
+  if(aba==="agenda"){var n=Object.keys(AA_DIV).map(function(d){return aaNivel(AA_DIV[d]);});return n.indexOf("editar")>=0?"editar":n.indexOf("ver")>=0||aaMilitar()?"ver":"";} // a tela da Agenda abre com qualquer divisão, e para quem pode receber faina de outra
   return p[aba]||(aba.indexOf("agenda_")===0&&p.agenda)||""; // p.agenda: banco ainda na versão sem divisão
 }
 function aaDivs(edita){return CFG0.divisoes.filter(function(d){return!aaPerm()||(edita?aaEdita:aaVe)(AA_DIV[d]);});}
 function aaEditaDiv(d){return!aaPerm()||!!AA_DIV[d]&&aaEdita(AA_DIV[d]);}
 function aaEditaTarefa(id){if(!aaPerm())return true;var b=allBase().find(function(x){return String(x.id)===String(id);});return!!b&&aaEditaDiv(eff(b).divisao);}
+/* ── Militar da conta (app_roles.militar = id em aa_pessoal_v1). Quem é o responsável por uma faina de outra divisão vê essa faina e marca o
+   andamento dela; texto, prazo e exclusão ficam com a divisão. A comparação é a mesma do banco (aa_designados_calcula). ── */
+var AA_ANDA={ag_status:1,ag_done:1,ag_subtasks:1,ag_subsids:1,ag_ships:1,ag_hist:1,ag_nup:1};
+function aaMilitar(){return aaSession&&aaSession.militar||"";}
+function aaNome(x){return String(x==null?"":x).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z0-9]+/g," ").trim();}
+var aaMilC={};
+function aaMilitares(){var v=dc&&dc.aa_pessoal_v1;if(aaMilC.v!==v){var l=[];try{l=JSON.parse(v)||[];}catch(e){}aaMilC={v:v,q:{},l:l.map(function(m){return{id:m.id,n:aaNome(m.nome),pn:aaNome((m.posto||"")+" "+(m.nome||""))};}).filter(function(m){return m.id&&m.n;})};}return aaMilC;}
+function aaDesignados(resp){
+  var M=aaMilitares(),r=String(resp||"");
+  return M.q[r]||(M.q[r]=r.split(/[\/,;]/).map(function(x){
+    x=aaNome(x);var c=M.l.filter(function(m){return x===m.n||x.slice(-m.n.length-1)===" "+m.n;}),k=Math.max.apply(null,c.map(function(m){return m.n.length;}));
+    c=c.filter(function(m){return m.n.length===k;});if(c.length>1)c=c.filter(function(m){return m.pn===x;});
+    return c.length===1?c[0].id:"";
+  }).filter(Boolean));
+}
+function aaMinha(i){var m=aaMilitar();return!!m&&aaDesignados(i.resp).indexOf(m)>=0;}
+function aaDivSerie(i){if(!(ovInstEdit[i.key]||{}).divisao)return i.divisao;var b=allBase().find(function(x){return String(x.id)===String(i.id);});return b?eff(b).divisao:i.divisao;}
+function aaDeOutra(i){return!!aaPerm()&&!!aaMilitar()&&!aaVe(AA_DIV[aaDivSerie(i)]||"-");} // só chegou por haver ocorrência delegada a esta conta
+function aaAnda(i){return aaEditaTarefa(i.id)||aaMinha(i);}
 function aaAgToda(){return aaDivs(true).length===CFG0.divisoes.length;}
 var AA_SOLTAS={ag_years:1,ag_func:1,ag_op:1,ag_obs:1}; // da Agenda inteira, não de uma tarefa: só quem edita as três divisões grava
 function aaVe(aba){return!!aaNivel(aba);}
@@ -3931,7 +3953,7 @@ function aaAbaTrilha(sc){
 function aaPodeGravar(k){
   if(!aaPerm()||k==="_meta")return true;
   if(k===AUDIT_KEY||k===LASTEDIT_KEY)return AA_ABAS.some(function(a){return aaEdita(a[0]);});
-  return k!=="ag_feriados"&&aaEdita(aaAbaDe(k));
+  return AA_ANDA[k]&&aaMilitar()?true:k!=="ag_feriados"&&aaEdita(aaAbaDe(k));
 }
 /* Tela que não é de uma aba só: Importar pede edição em alguma aba de destino (e o que a leitura consulta). */
 var AA_IMP={horas:function(){return aaEdita("horas")&&aaVe("clg")&&aaVe("navios");},clg:function(){return aaEdita("clg")&&aaVe("navios");},ppss:function(){return aaEdita("ppss");},pmpe:function(){return aaEdita("navios");}};
@@ -3940,7 +3962,7 @@ function aaPorta(){SB_TABLE=aaPerm()?SB_URL+"/rest/v1/agenda_restrita":SB_BASE;}
 // Computador compartilhado: as abas deixam cópia no navegador, e quem não pode ver a aba não pode herdar a cópia.
 function aaLimpaCopias(){
   if(!aaPerm())return;
-  var dv=aaSession.user_id+aaDivs().join();
+  var dv=aaSession.user_id+aaMilitar()+aaDivs().join();
   try{var mudou=localStorage.getItem("aa_ag_div")!==dv;localStorage.setItem("aa_ag_div",dv);Object.keys(localStorage).forEach(function(k){var a=aaAbaDe(k);if(a&&!DEVICE_KEYS[k]&&(!aaVe(a)||a==="agenda"&&mudou)||k===AUDIT_KEY)localStorage.removeItem(k);});}catch(e){}
 }
 function aaPintaPermissoes(){
@@ -3951,14 +3973,14 @@ function aaPintaPermissoes(){
   document.querySelectorAll("#appnav .nav-grp").forEach(function(g){for(var n=g.nextElementSibling,tem=false;n&&!n.matches(".nav-grp,.nav-sep");n=n.nextElementSibling)if(n.matches(".nav-item")&&esc1.indexOf(n.dataset.view)<0)tem=true;if(!tem)css+='.nav-grp[data-grp="'+g.dataset.grp+'"]{display:none!important}';});
   if(!aaVeTela("importar")&&!["navios","clg","horas","ppss"].some(aaVe))css+='.mb-tab[data-arc="meios"]{display:none!important}';
   Object.keys(AA_IMP).forEach(function(k){if(!AA_IMP[k]()){var c=document.getElementById("imp_"+k+"_file");c=c&&c.closest(".stats-card");if(c){c.classList.add("aa-fora");c.previousElementSibling.classList.add("aa-fora");}}});
-  if(p)css+=".aa-fora,#feriadosbtn{display:none!important}"+(aaAgToda()?"":"#addyearbtn,#delyearbtn,#importbtn{display:none!important}")+(aaEdita("agenda")?"":"#viewHoje .hj-b[data-cx],#viewHoje .hj-b[data-fim]{visibility:hidden!important}");
+  if(p)css+=".aa-fora,#feriadosbtn{display:none!important}"+(aaAgToda()?"":"#addyearbtn,#delyearbtn,#importbtn{display:none!important}")+(aaEdita("agenda")?"":"#viewHoje .hj-b[data-cx]"+(aaMilitar()?"":",#viewHoje .hj-b[data-fim]")+"{visibility:hidden!important}");
   var st=document.getElementById("aa_perm_css");if(!st){st=document.createElement("style");st.id="aa_perm_css";document.head.appendChild(st);}
   st.textContent=css;
   var V={agenda:"viewAgenda",pessoal:"viewPessoal",navios:"viewNavios",clg:"viewCLG",horas:"viewHoras",ppss:"viewPpss",garagem:"viewGaragem",obras:"viewObras",licitacoes:"viewLicitacoes"};
   Object.keys(V).forEach(function(a){
     var w=document.getElementById(V[a]),so=aaVe(a)&&!aaEdita(a),h=w&&w.querySelector("header"),f=w&&w.querySelector(".aa-sover");if(!w)return;
     w.classList.toggle("so-ver",so);
-    if(so&&!f&&h){f=document.createElement("div");f.className="aa-sover";f.textContent="Você só visualiza esta aba.";h.insertAdjacentElement("afterend",f);}else if(!so&&f)f.remove();
+    if(so&&!f&&h){f=document.createElement("div");f.className="aa-sover";f.textContent="Você só visualiza esta aba."+(a==="agenda"&&aaMilitar()?" Nas fainas delegadas a você, marque o andamento.":"");h.insertAdjacentElement("afterend",f);}else if(!so&&f)f.remove();
   });
 }
 // Gravação sem permissão não sai, e a tela volta ao que está no servidor. Rotina automática (sem clique) é barrada calada.
@@ -3996,7 +4018,8 @@ function aaSessionFromAuth(j){
     email:(j.user&&j.user.email)||prevEmail||"",
     user_id:(j.user&&j.user.id)||prevId||"",
     role:prevRole||"",
-    permissoes:aaSession&&aaSession.permissoes||null
+    permissoes:aaSession&&aaSession.permissoes||null,
+    militar:aaMilitar()
   };
 }
 
@@ -4051,13 +4074,14 @@ function aaScheduleRefresh(){
 async function aaLoadRole(){
   if(!aaLoggedIn()||!aaSession.user_id){return;}
   try{
-    var url=SB_BASE.replace("agenda_data","app_roles")+"?user_id=eq."+encodeURIComponent(aaSession.user_id)+"&select=role",antes=JSON.stringify(aaPerm());
-    var r=await fetch(url+",permissoes",sbTimed({headers:sbHeaders()}));
+    var url=SB_BASE.replace("agenda_data","app_roles")+"?user_id=eq."+encodeURIComponent(aaSession.user_id)+"&select=role",antes=JSON.stringify([aaPerm(),aaMilitar()]);
+    var r=await fetch(url+",permissoes,militar",sbTimed({headers:sbHeaders()}));
+    if(r.status===400)r=await fetch(url+",permissoes",sbTimed({headers:sbHeaders()}));
     if(r.status===400)r=await fetch(url,sbTimed({headers:sbHeaders()})); // banco ainda sem a coluna de permissões
     if(!r.ok)return; // tabela ainda não existe (404) → segue como operador
     var rows=await r.json();
-    aaSession.role=(rows[0]&&rows[0].role)||"operador";aaSession.permissoes=(rows[0]&&rows[0].permissoes)||null;
-    var mudou=JSON.stringify(aaPerm())!==antes;
+    aaSession.role=(rows[0]&&rows[0].role)||"operador";aaSession.permissoes=(rows[0]&&rows[0].permissoes)||null;aaSession.militar=(rows[0]&&rows[0].militar)||"";
+    var mudou=JSON.stringify([aaPerm(),aaMilitar()])!==antes;
     try{localStorage.setItem(AA_SESS_KEY,JSON.stringify(aaSession));}catch(e){}
     aaPaintAuth();
     // O administrador mudou o acesso desta conta: abre de novo, já com as abas certas.
@@ -4140,12 +4164,13 @@ function aaAdminRenderList(users){
   var h='<table class="aa-admin-utable"><thead><tr><th>E-mail</th><th>Papel</th><th>Status</th><th>Ações</th></tr></thead><tbody>';
   users.forEach(function(u){
     var off=u.disabled;
-    h+='<tr class="'+(off?"u-off":"")+'"><td>'+esc(u.email)+'</td>'
+    h+='<tr class="'+(off?"u-off":"")+'"><td>'+esc(u.email)+(aaContas[u.id]&&aaContas[u.id].militar?'<span class="aa-u-pf">'+esc(aaMilNome(aaContas[u.id].militar))+'</span>':"")+'</td>'
       +'<td>'+(u.role==="admin"?"Administrador":"Operador")+(aaContas[u.id]&&u.role!=="admin"?'<span class="aa-u-pf">'+esc(aaContaResumo(aaContas[u.id]))+'</span>':"")+'</td>'
       +'<td>'+(off?"Desativado":"Ativo")+'</td>'
       +'<td>'
       +'<button class="btn" data-act="reset" data-id="'+esc(u.id)+'" data-email="'+esc(u.email)+'">Resetar senha</button>'
       +'<button class="btn" data-act="toggle" data-id="'+esc(u.id)+'" data-dis="'+(off?"0":"1")+'">'+(off?"Reativar":"Desativar")+'</button>'
+      +'<button class="btn" data-act="mil" data-id="'+esc(u.id)+'" data-email="'+esc(u.email)+'">Militar</button>'
       +(u.role==="admin"?'':'<button class="btn" data-act="perm" data-id="'+esc(u.id)+'" data-email="'+esc(u.email)+'">Permissões</button><button class="btn" data-act="del" data-id="'+esc(u.id)+'" data-email="'+esc(u.email)+'">Excluir</button>')
       +'</td></tr>';
   });
@@ -4179,6 +4204,8 @@ async function aaAdminAction(ev){
       if(dis&&!await aaPergunta("Desativar esta conta?",{txt:"Ela deixa de entrar no app. Dá para reativar depois, nesta mesma lista.",sim:"Desativar",exc:true}))return;
       await aaAdminCall("set_disabled",{user_id:id,disabled:dis});
       aaAdminMsg(dis?"Conta desativada.":"Conta reativada.","ok");await aaAdminReload();
+    }else if(act==="mil"){
+      await aaMilAbre(id,b.getAttribute("data-email"));
     }else if(act==="perm"){
       await aaPermAbre(id,b.getAttribute("data-email"));
     }else if(act==="del"){
@@ -4197,6 +4224,30 @@ async function aaRpc(nome,corpo){
   var j=null;try{j=await r.json();}catch(e){}
   if(!r.ok)throw new Error(j&&j.message||"Erro "+r.status);
   return j;
+}
+/* Militar da conta: é por ele que o app sabe quais fainas foram delegadas a quem entrou. */
+function aaMilLinhas(){return(pessoalGetState&&pessoalGetState()||{}).rows||[];}
+function aaMilTexto(m){return((m.posto||"")+" "+(m.nome||"")).trim();}
+function aaMilNome(id){var m=aaMilLinhas().find(function(x){return x.id===id;});return m?aaMilTexto(m):"Militar fora da aba Pessoal";}
+function aaMilOpcoes(vazio,sel){
+  var u={},g={};Object.keys(aaContas).forEach(function(k){if(aaContas[k].militar)u[aaContas[k].militar]=1;});
+  aaMilLinhas().forEach(function(m){if(m.id&&m.nome)(g[m.divisao||"Sem divisão"]=g[m.divisao||"Sem divisão"]||[]).push(m);});
+  return'<option value="">'+vazio+'</option>'+(sel&&!aaMilLinhas().some(function(m){return m.id===sel;})?'<option value="'+esc(sel)+'" selected>Militar fora da aba Pessoal</option>':"")+Object.keys(g).map(function(d){return'<optgroup label="'+esc(d)+'">'+g[d].map(function(m){return'<option value="'+esc(m.id)+'"'+(m.id===sel?" selected":u[m.id]?" disabled":"")+'>'+esc(aaMilTexto(m))+(u[m.id]&&m.id!==sel?" (já tem conta)":"")+'</option>';}).join("")+'</optgroup>';}).join("");
+}
+async function aaMilAbre(id,email){
+  await aaPerfisLe();var u=aaContas[id];if(!u)throw new Error("Esta conta não tem papel no app.");
+  var bg=ensureModal("milBg","Militar da conta"),b=bg.querySelector(".mbody");
+  b.innerHTML='<p style="margin:0 0 12px;font-weight:600;overflow-wrap:anywhere">'+esc(email)+'</p><div class="fld"><label for="ml_sel">Militar</label><select id="ml_sel">'+aaMilOpcoes("Nenhum",u.militar)+'</select></div>'+
+    '<p class="aa-pm-n">A conta passa a ver, na Agenda, toda faina em que este militar é o responsável, mesmo de outra divisão. Nelas marca o andamento, mas não edita nem exclui.</p>'+
+    '<div class="aa-admin-row" style="justify-content:flex-end;margin-top:14px"><button type="button" class="btn" id="ml_nao">Cancelar</button><button type="button" class="btn primary" id="ml_ok">Salvar</button></div>';
+  b.querySelector("#ml_nao").onclick=function(){bg.classList.remove("open");};
+  b.querySelector("#ml_ok").onclick=async function(){
+    var v=b.querySelector("#ml_sel").value;this.disabled=true;
+    try{await aaRpc("militar_definir",{alvo:id,novo:v||null});bg.classList.remove("open");await aaAdminReload();aaAdminMsg(v?email+" agora é "+aaMilNome(v)+".":email+" ficou sem militar.","ok");}
+    catch(e){toast(e.message,"err");}
+    this.disabled=false;
+  };
+  bg.classList.add("open");
 }
 var aaPerfis=[],aaContas={}; // última leitura do quadro Usuários
 async function aaPerfisLe(){
@@ -4236,7 +4287,7 @@ async function aaPermAbre(id,email){
   b.innerHTML='<p style="margin:0 0 12px;font-weight:600;overflow-wrap:anywhere">'+esc(email)+'</p>'+
     '<div class="fld"><label for="pm_perfil">Perfil</label><select id="pm_perfil">'+aaPerfilOpcoes("Sem perfil",u.perfil)+'</select></div>'+
     '<p class="aa-pm-a" id="pm_aj" aria-live="polite"></p>'+aaPmTabela(u.permissoes)+
-    '<p class="aa-pm-n">Acumula função? Libere também a Agenda da outra divisão: a conta passa a ver ou editar as fainas dela.<br>Cada demanda da Caixa de entrada fica com a divisão de quem lançou. As lançadas por quem tem acesso total só aparecem para quem vê as três divisões.<br>Hoje, busca e passagem de função mostram só o que vem das abas liberadas. Importar aparece para quem edita Horas, CLG, PPSS ou CONDEF.<br>CLG e Horas usam as comissões do CONDEF: sem ver o CONDEF, a pessoa não importa planilhas dessas duas abas.<br>Quem vê Agenda ou Obras recebe posto, nome e divisão dos militares, para escolher o responsável.<br>Finanças: tirar o acesso esconde a aba, mas as atas ficam no arquivo público do app.</p>'+
+    '<p class="aa-pm-n">Faina delegada a um militar de outra divisão aparece para ele sem mexer aqui, se a conta estiver ligada a ele no botão Militar.<br>Acumula função? Libere também a Agenda da outra divisão: a conta passa a ver ou editar as fainas dela.<br>Cada demanda da Caixa de entrada fica com a divisão de quem lançou. As lançadas por quem tem acesso total só aparecem para quem vê as três divisões.<br>Hoje, busca e passagem de função mostram só o que vem das abas liberadas. Importar aparece para quem edita Horas, CLG, PPSS ou CONDEF.<br>CLG e Horas usam as comissões do CONDEF: sem ver o CONDEF, a pessoa não importa planilhas dessas duas abas.<br>Quem vê Agenda ou Obras recebe posto, nome e divisão dos militares, para escolher o responsável.<br>Finanças: tirar o acesso esconde a aba, mas as atas ficam no arquivo público do app.</p>'+
     '<div class="aa-admin-row" style="justify-content:flex-end;margin-top:14px"><button type="button" class="btn" id="pm_nao">Cancelar</button><button type="button" class="btn primary" id="pm_ok">Salvar permissões</button></div>';
   var sel=b.querySelector("#pm_perfil"),aj=b.querySelector("#pm_aj");
   function marca(){
@@ -4301,7 +4352,9 @@ function cfgPinta(){
 (function aaWireAdmin(){
   document.addEventListener("DOMContentLoaded",function(){
     var rl=document.getElementById("aa_admin_reload");if(rl)rl.addEventListener("click",aaAdminReload);
-    var nw=document.getElementById("aa_admin_new");if(nw)nw.addEventListener("click",async function(){document.getElementById("aa_admin_newform").style.display="";try{await aaPerfisLe();}catch(e){}document.getElementById("aa_new_perfil").innerHTML=aaPerfilOpcoes("Escolher depois (sem acesso)");});
+    var nw=document.getElementById("aa_admin_new");if(nw)nw.addEventListener("click",async function(){document.getElementById("aa_admin_newform").style.display="";try{await aaPerfisLe();}catch(e){}document.getElementById("aa_new_perfil").innerHTML=aaPerfilOpcoes("Escolher depois (sem acesso)");document.getElementById("aa_new_mil").innerHTML=aaMilOpcoes("Escolher depois");});
+    var nm=document.getElementById("aa_new_mil");if(nm)nm.addEventListener("change",function(){ // o perfil da função dele já vem escolhido
+      var m=aaMilLinhas().find(function(x){return x.id===nm.value;}),p=m&&aaPerfis.find(function(x){return aaNome(x.nome)===aaNome(m.funcao);});if(p)document.getElementById("aa_new_perfil").value=p.id;});
     var pb=document.getElementById("aa_admin_perfis");if(pb)pb.addEventListener("click",aaPerfisAbre);
     var nc=document.getElementById("aa_new_cancel");if(nc)nc.addEventListener("click",function(){document.getElementById("aa_admin_newform").style.display="none";});
     var nf=document.getElementById("aa_admin_newform");
@@ -4310,14 +4363,15 @@ function cfgPinta(){
       var email=(document.getElementById("aa_new_email").value||"").trim();
       var pw=document.getElementById("aa_new_pw").value||"";
       if(!email||pw.length<8){aaAdminMsg("E-mail e senha (mín. 8) obrigatórios.","err");return;}
-      var pf=document.getElementById("aa_new_perfil").value;
+      var pf=document.getElementById("aa_new_perfil").value,ml=document.getElementById("aa_new_mil").value;
       try{
         await aaAdminCall("create",{email:email,password:pw});nf.reset();nf.style.display="none";await aaAdminReload();
         var nb=[].find.call(document.querySelectorAll("#aa_admin_list [data-act=perm]"),function(x){return x.dataset.email.toLowerCase()===email.toLowerCase();}),p=aaPerfil(pf);
+        if(nb&&ml)try{await aaRpc("militar_definir",{alvo:nb.dataset.id,novo:ml});}catch(e){throw new Error("Conta criada, mas sem o militar e sem o perfil: "+e.message+" Use Militar e Permissões na lista.");}
         if(nb&&pf){
           try{await aaRpc("permissoes_definir",{alvo:nb.dataset.id,novo_perfil:+pf,novas:null});}catch(e){throw new Error("Conta criada, mas sem o perfil: "+e.message+" Use Permissões na lista.");}
           await aaAdminReload();aaAdminMsg("Conta criada: "+email+", com o perfil "+(p?p.nome:"escolhido")+". Para ajustar só esta conta, use Permissões.","ok");
-        }else{aaAdminMsg("Conta criada: "+email,"ok");if(nb)await aaPermAbre(nb.dataset.id,email);}
+        }else{if(ml)await aaAdminReload();aaAdminMsg("Conta criada: "+email,"ok");if(nb)await aaPermAbre(nb.dataset.id,email);}
       }
       catch(e){aaAdminMsg(e.message,"err");}
     });
@@ -4760,7 +4814,9 @@ async function sbSyncRun(){
       if(v.key==="_meta"||seen[v.key]===v.updated_at||mine(v.key))return false;
       if(sbHeld(v.key)){syncHeld=true;return false;}
       return true;
-    }).map(function(v){return '"'+v.key+'"';});
+    });
+    if(aaPerm()&&ks.some(function(v){return/^(ag_(base|user|edits|instedit)|aa_pessoal_v1)$/.test(v.key);}))l.forEach(function(v){if(AA_ANDA[v.key]&&ks.indexOf(v)<0&&!mine(v.key)&&!sbHeld(v.key))ks.push(v);}); // mudou quem vê o quê: o andamento da faina que chegou vem junto
+    ks=ks.map(function(v){return '"'+v.key+'"';});
     if(!ks.length)return !syncHeld;
     r=await fetch(SB_TABLE+"?select=key,value,updated_at&key=in."+encodeURIComponent("("+ks.join(",")+")"),sbTimed({headers:sbHeaders()},60000));
     if(!r.ok){syncHeld=true;return;}
@@ -5186,7 +5242,8 @@ function buildInst(){
   var ja={};inst.forEach(function(i){ja[i.key]=1;});
   return inst.concat(movedInsts(tasks.filter(function(t){return recFilter==="ALL"||t.kind===recFilter;}),inYM).filter(function(i){return!ja[i.key];}));
 }
-function statusOf(i){return ovStatus[i.key]!==undefined?ovStatus[i.key]:null;}
+function statusOf(i){if(aaDeOutra(i)&&!aaMinha(i))return"EXCLUIDA"; // a série veio por outra ocorrência: esta não é dele, some como as excluídas
+  return ovStatus[i.key]!==undefined?ovStatus[i.key]:null;}
 function nupOf(i){return ovNup[i.key]||"";}
 function doneAt(i){return ovDone[i.key]||null;}
 function tShips(i){var u=i.subsidioUnits&&SUBUNITS.filter(function(n){return i.subsidioUnits.indexOf(n)>=0;});return ovTaskShips[i.key]||ovTaskShips[i.id]||(u&&u.length?u:SUBUNITS);}
@@ -6514,8 +6571,8 @@ function renderYear(){
 function renderProfile(){
   var sel=document.getElementById("profilesel");
   var dv=aaDivs(),todas=dv.length===cfg.divisoes.length;
-  sel.innerHTML='<option value="ALL">'+(todas||!dv.length?esc(cfg.departamento)+" — todas as divisões":dv.length===1?esc(dv[0]):"Minhas divisões")+"</option>"+(dv.length===1?[]:dv).map(function(d){return'<option value="'+esc(d)+'">'+esc(d)+"</option>";}).join("");
-  sel.value=profile;document.getElementById("phint").textContent=profile!=="ALL"?"Visão isolada da divisão":todas?"Visão consolidada":"Sua conta vê só as fainas "+(dv.length===1?"desta divisão":"destas divisões");
+  sel.innerHTML='<option value="ALL">'+(!dv.length&&aaMilitar()?"Fainas delegadas a você":todas||!dv.length?esc(cfg.departamento)+" — todas as divisões":dv.length===1?esc(dv[0]):"Minhas divisões")+"</option>"+(dv.length===1?[]:dv).map(function(d){return'<option value="'+esc(d)+'">'+esc(d)+"</option>";}).join("");
+  sel.value=profile;document.getElementById("phint").textContent=profile!=="ALL"?"Visão isolada da divisão":todas?"Visão consolidada":"Sua conta vê só as fainas "+(!dv.length?"delegadas a você":(dv.length===1?"desta divisão":"destas divisões")+(aaMilitar()?" e as delegadas a você":""));
 }
 function renderLegend(){document.getElementById("legend").innerHTML='<span class="li"><span class="li-dot" style="background:var(--c-blue)"></span>'+esc(cfg.labelProprio)+'</span><span class="li"><span class="li-dot" style="background:var(--c-amber)"></span>'+esc(cfg.labelSubsidio)+'</span><span class="li"><span class="li-dot" style="background:var(--c-teal)"></span>Concluída</span><span style="margin-left:auto;font-size:var(--fs-label);color:var(--text3)">Hoje: <b style="color:var(--text2)">'+TODAY.toLocaleDateString("pt-BR")+"</b></span>";}
 function renderTabs(){var cm=TODAY.getMonth()+1;document.getElementById("tabs").innerHTML=MONTHS.map(function(m,i){return'<button class="tab'+(curMonth===i+1?" active":"")+'" data-m="'+(i+1)+'">'+m+(curYear===CUR_YEAR&&i+1===cm&&curMonth!==i+1?'<span class="today-dot"></span>':"")+"</button>";}).join("");}
@@ -6568,11 +6625,11 @@ function taskHTML(i){
   det+='<button class="histbtn" data-hist="'+esc(i.key)+'">'+(hO?"▲":"▼")+' Histórico <span class="kbd">'+H.length+'</span></button><div class="histlist'+(hO?" open":"")+'" id="h'+detId+'">'+
   (H.length?H.map(function(e){return'<div class="hentry"><span class="h-dot">●</span><div><span class="h-action">'+esc(e.a)+"</span>"+(e.d?' <span class="h-detail">— '+esc(e.d)+"</span>":"")+'<span class="h-src">'+esc(e.src)+'</span><div class="h-meta">'+esc(e.u)+" · "+fmtDT(e.at)+"</div></div></div>";}).join(""):"<div style=\"color:var(--text3);font-size:var(--fs-data)\">Sem registros.</div>")+"</div></div>";
 
-  return'<div class="task'+(isNav?" nav":" div")+(done?" done":"")+(aaEditaTarefa(i.id)?"":" so-ver")+'" data-key="'+esc(i.key)+'" data-day="'+esc(i.deadline?i.deadline.toDateString():"")+'">'+
+  return'<div class="task'+(isNav?" nav":" div")+(done?" done":"")+(aaEditaTarefa(i.id)?"":aaMinha(i)?" so-anda":" so-ver")+'" data-key="'+esc(i.key)+'" data-day="'+esc(i.deadline?i.deadline.toDateString():"")+'">'+
     '<div class="trow" data-key="'+esc(i.key)+'">'+
       '<span class="task-dh" title="Reordenar">⠿</span>'+
       '<span class="sit-dot '+S.dot+'"></span>'+
-      '<div class="tinfo"><div class="tt">'+(done?'<span class="tt-icon">✓</span>':'')+'<span class="tt-text">'+esc(i.tarefa)+'</span><span class="tt-flags">'+(hasInstEd(i)?'<span class="flag flag-inst">personaliz.</span>':'')+(isEd(i)?'<span class="flag flag-edited">editado</span>':'')+(isUsr(i)?'<span class="flag flag-new">novo</span>':'')+'</span></div>'+
+      '<div class="tinfo"><div class="tt">'+(done?'<span class="tt-icon">✓</span>':'')+'<span class="tt-text">'+esc(i.tarefa)+'</span><span class="tt-flags">'+(hasInstEd(i)?'<span class="flag flag-inst">personaliz.</span>':'')+(isEd(i)?'<span class="flag flag-edited">editado</span>':'')+(isUsr(i)?'<span class="flag flag-new">novo</span>':'')+(aaDeOutra(i)?'<span class="flag flag-inst" title="'+esc(i.divisao)+'">delegada a você</span>':'')+'</span></div>'+
       '<div class="tm"><span class="catchip'+(isNav?" cc-nav":" cc-div")+'">'+(isNav?"SUBSÍDIO":"PRÓPRIA")+'</span><span class="recbadge">'+recL+'</span><span class="tag '+tgCls(i.assunto)+'">'+esc(i.assunto)+'</span><span style="color:var(--text3);font-size:var(--fs-label)">'+esc(i.resp)+"</span>"+subsMini+"</div></div>"+
       '<div class="tprazo"><div class="pd">'+fmtD(i.deadline)+'</div><div class="pl">prazo</div>'+subMini+'</div>'+
       '<div class="dias-col" title="'+dl.lbl+'"><span class="dias-lbl">'+(isDone(i)?(daysTo(i)>=0?"antes":"após")+" prazo":"dias")+'</span><span class="dias-val" style="color:'+dl.col+'">'+dl.val+"</span></div>"+
@@ -7685,10 +7742,12 @@ function setForm(t){document.getElementById("e_tarefa").value=t.tarefa||"";docum
   function updateResp(v){
     var div=divSel.value;
     var allMil=(pessoalGetState()||{}).rows||[];
-    var mils=allMil.filter(function(m){return m.divisao===div;});
+    var rep={},g={};allMil.forEach(function(m){rep[m.nome]=(rep[m.nome]||0)+1;});
+    allMil.forEach(function(m){if(!m.nome)return;var d=String(m.divisao||"").replace(/^[-\s]+|[-\s]+$/g,"")||"Sem divisão";(g[d]=g[d]||[]).push({v:rep[m.nome]>1?((m.posto||"")+" "+m.nome).trim():m.nome,t:((m.posto||"")+" "+m.nome).trim()});});
+    var mils=[].concat.apply([],Object.keys(g).map(function(d){return g[d];}));
     var curVal=v!==undefined?v:rSel.value;
-    var extra=curVal&&!mils.some(function(m){return m.nome===curVal;})?'<option value="'+esc(curVal)+'">'+esc(curVal)+'</option>':'';
-    rSel.innerHTML='<option value="">— selecionar militar —</option>'+extra+mils.map(function(m){return'<option value="'+esc(m.nome)+'">'+esc(m.nome)+' ('+esc(m.divisao)+')</option>';}).join('');
+    var extra=curVal&&!mils.some(function(m){return m.v===curVal;})?'<option value="'+esc(curVal)+'">'+esc(curVal)+'</option>':'';
+    rSel.innerHTML='<option value="">— selecionar militar —</option>'+extra+Object.keys(g).sort(function(a,b){return(b===div)-(a===div);}).map(function(d){return'<optgroup label="'+esc(d)+'">'+g[d].map(function(m){return'<option value="'+esc(m.v)+'">'+esc(m.t)+'</option>';}).join("")+'</optgroup>';}).join("");
     rSel.value=curVal||"";
   }
   updateResp(_respVal);
@@ -7757,6 +7816,7 @@ document.getElementById("m_del").onclick=function(){
 /* ── EXCLUSÃO (lixeira da linha e botão Excluir do modal — antes eram 2 cópias divergentes) ── */
 function pedirExclusao(id,key,antes){
   var base=allBase().find(function(x){return String(x.id)===String(id);});if(!base)return;
+  if(!aaEditaTarefa(id)){toast("Só quem edita esta divisão exclui a faina.","info");return;}
   var go=function(sc){return async function(){if(antes)antes();await excluirOcorr(id,key,sc);};};
   var ef=eff(base),unica=ef.kind==="ESPORADICA"&&(ef.dates||[]).length<=1;
   if(isRecurring(ef)&&!unica){confirmRec("exclusão",key,go("one"),go("future"),go("all"),go("past"));}
@@ -19785,7 +19845,7 @@ window.aaMq.regras.agenda=agMqCamada;
   function agrupa(l){var o=[],m={};l.forEach(function(x){var k=x.g||x.k;if(!m[k]){m[k]={k:k,its:[]};o.push(m[k]);}m[k].its.push(x);});return o;}
   function pior(its){return its.reduce(function(a,b){return b.nv<a.nv?b:a;});}
   function acao(x){
-    if(x.fim&&x.inst&&!aaEditaTarefa(x.inst.id))return'<span class="hj-b oco"></span>';
+    if(x.fim&&x.inst&&!aaAnda(x.inst))return'<span class="hj-b oco"></span>';
     if(x.fim)return'<button type="button" class="hj-b" data-fim="'+x.ix+'" title="Concluir" aria-label="Concluir '+esc(x.txt)+'">'+IC.fim+'</button>';
     if(x.mod==="caixa")return'<span class="hj-b oco"></span>';
     var na=spots.some(function(s){return s.src===x.k&&!sDn(s);});
@@ -19901,7 +19961,7 @@ window.aaMq.regras.agenda=agMqCamada;
     var v=flt===""?l:l.filter(function(x){return balde(x)===flt;}),P={};Object.keys(ARE).forEach(function(a){P[a]=v.filter(function(x){return AREA[x.mod]===a;});});
     var A=pTarefas(P.tar)+pGrupos("fin",P.fin,"",5)+pPessoal(D,P.pes,f),B=pNavios(D,P.nav)+pGrupos("vtr",P.vtr)+pGrupos("obr",P.obr);
     var ok=flt===""?["vtr","obr","fin"].filter(function(a){return!P[a].length;}).map(function(a){return aaVe(ARE[a][2])?ARE[a][0]:"";}).concat(P.pes.length||f.length||!aaVe("pessoal")?[]:["Pessoal"]).filter(Boolean):[];
-    $h("hj_lista").innerHTML=(aaPerm()&&!AA_ABAS.some(function(a){return aaVe(a[0]);})?'<p class="hj-p hj-pe">Sua conta ainda não tem nenhuma aba liberada. Fale com o administrador.</p>':"")+'<div class="hj-g'+(A&&B?"":" um")+'">'+(A?'<div class="hj-col">'+A+'</div>':"")+(B?'<div class="hj-col">'+B+'</div>':"")+'</div>'+(ok.length?'<p class="hj-p hj-pe hj-dia-ok">Sem aviso em '+ok.join(", ").replace(/, ([^,]*)$/," e $1")+'.</p>':"");
+    $h("hj_lista").innerHTML=(aaPerm()&&!aaMilitar()&&!AA_ABAS.some(function(a){return aaVe(a[0]);})?'<p class="hj-p hj-pe">Sua conta ainda não tem nenhuma aba liberada. Fale com o administrador.</p>':"")+'<div class="hj-g'+(A&&B?"":" um")+'">'+(A?'<div class="hj-col">'+A+'</div>':"")+(B?'<div class="hj-col">'+B+'</div>':"")+'</div>'+(ok.length?'<p class="hj-p hj-pe hj-dia-ok">Sem aviso em '+ok.join(", ").replace(/, ([^,]*)$/," e $1")+'.</p>':"");
     if(!entrou){entrou=true;[$h("hj_cab"),w.querySelector(".hj-g")].forEach(function(e){e.classList.add("entra");});setTimeout(function(){$h("hj_cab").classList.remove("entra");},1600);}
     if(fs){var nf=w.querySelector(fs);if(nf)nf.focus({preventScroll:true});}
     mqPintaHoje(l);
