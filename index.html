@@ -27335,4 +27335,150 @@ each(on()?D.querySelectorAll(".mq-painel"):[],function(p){var s=el("style");s.te
 if(on())liga();
 })();
 </script>
+<!-- INÍCIO jr-teste: teste da rede da OM para o Juruna. Só abre por #teste-juruna. Sai do app quando o teste na OM terminar. -->
+<style id="jr-teste-css">
+#jr_teste{position:fixed;inset:0;z-index:9400;overflow:auto;background:var(--bg);color:var(--text);padding:24px 16px 48px;font-size:15px;line-height:1.5}
+#jr_teste .jt{max-width:640px;margin:0 auto}
+#jr_teste h1{font-size:22px;margin:0 0 6px}
+#jr_teste p{margin:0 0 14px;color:var(--text2)}
+#jr_teste ol{list-style:none;margin:0 0 18px;padding:0}
+#jr_teste li{display:flex;gap:12px;justify-content:space-between;padding:11px 0;border-top:1px solid var(--border)}
+#jr_teste li b{font-weight:600}
+#jr_teste li span{color:var(--text2);text-align:right}
+#jr_teste li.ok span{color:var(--ink-teal)}
+#jr_teste li.nao span{color:var(--ink-red)}
+#jr_teste .jt-b{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+#jr_teste .btn{min-height:44px;padding:9px 16px;font-size:15px}
+</style>
+<script id="jr-teste-js">
+(function(){
+"use strict";
+var FN="https://jsrnjdjoxhstbfqhxwoi.supabase.co/functions/v1/juruna-teste?acao=",CH="sb_publishable_797_trm8U-IVk0jzVeA6IQ_DVsBl9m6";
+var ITENS=[["chegada","Chegar ao servidor"],["envio","Enviar um áudio de tamanho normal"],["vozes","Voz em português neste aparelho"],["pedacos","Receber a resposta aos poucos, por 90 segundos"],["andamento","Esperar uma busca longa, por 4min30s"],["mic","Microfone"],["som","Som"]];
+var R=null,raiz=null,rodando=false;
+function sessao(){try{return JSON.parse(localStorage.getItem("aa_session_v1"))||{};}catch(e){return{};}}
+function pede(acao,o){
+  o=o||{};o.cache="no-store";o.headers={apikey:CH,Authorization:"Bearer "+(sessao().access_token||"")};
+  return fetch(FN+acao,o);
+}
+// Pedido com prazo: rede que segura a conexão conta como falha, não como espera sem fim.
+function comPrazo(ms,acao,o){var c=new AbortController(),t=setTimeout(function(){c.abort();},ms);o=o||{};o.signal=c.signal;return pede(acao,o).finally(function(){clearTimeout(t);});}
+function dorme(ms){return new Promise(function(z){setTimeout(z,ms);});}
+function acha(q){return raiz.querySelector(q);}
+function marca(id,estado,texto){var li=acha('[data-i="'+id+'"]');li.className=estado;li.lastChild.textContent=texto;}
+function fecha(id,ok,texto,dado){dado=dado||{};dado.ok=ok;dado.texto=texto;R.passos[id]=dado;marca(id,ok?"ok":"nao",texto);}
+function avisa(t){acha(".jt-s").textContent=t;}
+async function grava(){
+  for(var i=0;i<3;i++){
+    try{var r=await comPrazo(15000,"grava",{method:"POST",body:JSON.stringify(R)});if(r.ok){R.gravou=true;return true;}}catch(e){}
+    await dorme(2000);
+  }
+  R.gravou=false;return false;
+}
+async function chegada(){
+  var t=performance.now();
+  try{var r=await comPrazo(15000,"oi"),j=await r.json(),ms=Math.round(performance.now()-t);fecha("chegada",j.ok===true,j.ok===true?"Chegou em "+ms+" ms":"Respondeu outra coisa",{ms:ms,http:r.status});}
+  catch(e){fecha("chegada",false,"Não chegou: "+(e.name==="AbortError"?"passou de 15 s":"a rede barrou"),{erro:String(e).slice(0,120)});}
+}
+async function envio(){
+  var b=new Uint8Array(200000),t=performance.now();for(var i=0;i<b.length;i++)b[i]=(i*73)&255; // 200 KB: uns 40 s de fala
+  try{var r=await comPrazo(30000,"envio",{method:"POST",body:new Blob([b],{type:"audio/webm"})}),j=await r.json(),ms=Math.round(performance.now()-t),ok=j.bytes===b.length;fecha("envio",ok,ok?"Subiu em "+(ms/1000).toFixed(1).replace(".",",")+" s":r.status===401?"Entre no app de novo e repita":"Não subiu inteiro",{ms:ms,http:r.status,bytes:j.bytes||0});}
+  catch(e){fecha("envio",false,"Não subiu",{erro:String(e).slice(0,120)});}
+}
+async function vozes(){
+  var l=[];
+  if(window.speechSynthesis)for(var i=0;i<10;i++){l=speechSynthesis.getVoices().filter(function(v){return/^pt/i.test(v.lang);});if(l.length)break;await dorme(300);}
+  fecha("vozes",l.length>0,l.length?(l.length>1?l.length+" vozes":"1 voz"):"Nenhuma",{lista:l.slice(0,8).map(function(v){return v.name+" ("+v.lang+(v.localService?", no aparelho":", pela internet")+")";})});
+}
+async function pedacos(){
+  var c=new AbortController(),t0=performance.now(),veio=[],fim=false,erro="",x="",dec=new TextDecoder(),lim=setTimeout(function(){c.abort();},110000);
+  try{
+    var r=await pede("pedacos",{signal:c.signal}),lt=r.body.getReader();
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    while(true){
+      var p=await lt.read();if(p.done)break;
+      x+=dec.decode(p.value,{stream:true});var ps=x.split("\n\n");x=ps.pop();
+      ps.forEach(function(e){veio.push(Math.round((performance.now()-t0)/100)/10);if(e.indexOf("event: fim")===0)fim=true;});
+      marca("pedacos","",veio.length+" de 10 sinais");
+    }
+  }catch(e){erro=String(e).slice(0,120);}
+  clearTimeout(lim);
+  var vao=0;veio.forEach(function(v,i){vao=Math.max(vao,v-(i?veio[i-1]:0));});
+  var ok=fim&&veio.length===10&&vao<16;
+  fecha("pedacos",ok,ok?"Chegou aos poucos, sem cair":fim?"Chegou, mas a rede segurou e entregou junto":"Caiu aos "+Math.round((performance.now()-t0)/1000)+" s",{veio:veio,vao_s:vao,fim:fim,erro:erro});
+}
+async function andamento(){
+  var t0=performance.now(),n=0,falhas=0,seguidas=0,pior=0,maior=0;
+  while(performance.now()-t0<270000){
+    var t=performance.now();n++;
+    try{var r=await comPrazo(15000,"andamento");if(!r.ok)throw 0;await r.json();seguidas=0;}catch(e){falhas++;seguidas++;pior=Math.max(pior,seguidas);}
+    maior=Math.max(maior,performance.now()-t);
+    var resta=Math.max(0,Math.ceil((270000-(performance.now()-t0))/1000));marca("andamento","","Faltam "+Math.floor(resta/60)+"min"+("0"+resta%60).slice(-2)+"s");
+    await dorme(3000);
+  }
+  var ok=pior<3&&falhas<=n*.1; // uma falha solta a tela do Juruna repete; três seguidas são queda
+  fecha("andamento",ok,falhas?falhas+" de "+n+" consultas falharam":n+" consultas, nenhuma falhou",{pedidos:n,falhas:falhas,seguidas:pior,maior_ms:Math.round(maior)});
+}
+async function micESom(){
+  var bt=acha(".jt-mic");bt.disabled=true;
+  var A=window.AudioContext||window.webkitAudioContext,ctx=null;
+  try{
+    ctx=new A();await ctx.resume();var o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=660;g.gain.value=.15;o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.6);
+    await dorme(800);
+    if(window.speechSynthesis){var u=new SpeechSynthesisUtterance("Teste do Juruna.");u.lang="pt-BR";speechSynthesis.speak(u);await dorme(2200);}
+  }catch(e){R.som_erro=String(e).slice(0,120);}
+  marca("mic","","Fale alguma coisa, por 3 segundos");
+  var st=null;
+  try{
+    if(!navigator.mediaDevices||!window.MediaRecorder)throw new Error("este navegador não grava áudio");
+    st=await navigator.mediaDevices.getUserMedia({audio:true});
+    var an=ctx.createAnalyser(),d=new Uint8Array(an.fftSize),pico=0,ped=[],gr=new MediaRecorder(st);
+    ctx.createMediaStreamSource(st).connect(an);gr.ondataavailable=function(e){if(e.data.size)ped.push(e.data);};
+    var parou=new Promise(function(z){gr.onstop=z;});gr.start();
+    for(var i=0;i<30;i++){await dorme(100);an.getByteTimeDomainData(d);d.forEach(function(v){pico=Math.max(pico,Math.abs(v-128));});}
+    gr.stop();await parou;
+    var b=new Blob(ped,{type:gr.mimeType}),r=await comPrazo(20000,"envio",{method:"POST",body:b}),j=await r.json(),ok=pico>3&&b.size>0&&j.bytes===b.size;
+    fecha("mic",ok,ok?"Gravou e enviou":pico<=3?"Gravou, mas só silêncio":"Gravou, mas não enviou",{pico:pico,tipo:gr.mimeType,bytes:b.size});
+  }catch(e){fecha("mic",false,e.name==="NotAllowedError"?"Permissão negada":e.name==="NotFoundError"?"Este computador não tem microfone":"Não gravou",{erro:String(e).slice(0,120)});}
+  if(st)st.getTracks().forEach(function(t){t.stop();});
+  if(ctx)ctx.close();
+  marca("som","","O que você ouviu?");acha(".jt-ouviu").hidden=false;acha(".jt-ouviu .btn").focus();
+}
+function ouviu(v){
+  acha(".jt-ouviu").hidden=true;acha(".jt-mic").hidden=true;
+  fecha("som",v===2,["Não ouvi nada","Só o apito","Ouvi o apito e a voz"][v],{ouviu:v});
+  if(!rodando)termina();
+}
+async function termina(){
+  R.fim=new Date().toISOString();
+  var falta=ITENS.filter(function(i){return!R.passos[i[0]];}).length,g=await grava();
+  avisa(!g?"Não consegui gravar o resultado. Tire uma foto desta tela.":falta?"A rede já está medida e gravada. Falta só o botão do microfone e do som.":"Pronto. O resultado está gravado e você pode fechar esta página.");
+}
+async function roda(){
+  rodando=true;
+  R={v:1,id:"rede-"+Date.now().toString(36),inicio:new Date().toISOString(),navegador:navigator.userAgent,tela:innerWidth+"x"+innerHeight,passos:{}};
+  avisa("O teste está rodando. Deixe esta página aberta e à vista por 5 minutos.");
+  await chegada();await envio();await vozes();
+  if(!R.passos.chegada.ok){["pedacos","andamento"].forEach(function(i){fecha(i,false,"Não dá para testar sem chegar ao servidor");});rodando=false;return termina();}
+  await grava();
+  await Promise.all([pedacos().then(grava),andamento()]);
+  rodando=false;await termina();
+}
+function abre(){
+  if(raiz||location.hash!=="#teste-juruna"||!sessao().access_token)return; // sem login, a tela de entrada do app vem antes e recarrega a página
+  raiz=document.createElement("div");raiz.id="jr_teste";raiz.setAttribute("role","dialog");raiz.setAttribute("aria-label","Teste da rede para o Juruna");
+  raiz.innerHTML='<div class="jt"><h1>Teste da rede para o Juruna</h1><p class="jt-s" role="status"></p><div class="jt-b"><button type="button" class="btn primary jt-mic">Testar microfone e som</button></div>'
+    +'<div class="jt-ouviu" hidden><p>Tocou um apito e depois uma voz disse "Teste do Juruna". O que você ouviu?</p><div class="jt-b"><button type="button" class="btn" data-v="2">Os dois</button><button type="button" class="btn" data-v="1">Só o apito</button><button type="button" class="btn" data-v="0">Nada</button></div></div>'
+    +'<ol>'+ITENS.map(function(i){return'<li data-i="'+i[0]+'"><b>'+i[1]+'</b><span>Esperando</span></li>';}).join("")+'</ol><p>Sua voz não fica guardada: o servidor só mede o tamanho do áudio.</p></div>';
+  document.body.appendChild(raiz);
+  acha(".jt-mic").addEventListener("click",micESom);
+  raiz.querySelectorAll("[data-v]").forEach(function(b){b.addEventListener("click",function(){ouviu(+b.getAttribute("data-v"));});});
+  document.addEventListener("visibilitychange",function(){if(document.hidden&&R)R.saiu_da_tela=true;}); // aba escondida atrasa o relógio do navegador
+  roda();
+}
+addEventListener("hashchange",abre);
+if(document.readyState==="complete")abre();else addEventListener("load",abre);
+})();
+</script>
+<!-- FIM jr-teste -->
 </body></html>
