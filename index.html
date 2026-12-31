@@ -1877,6 +1877,30 @@ html:has(#mu_av.on) body:not(:has(>.mbg.open)) #toast-container{bottom:calc(112p
 @media(prefers-reduced-motion:reduce){#mu_av.on,.mu-ch,.mu-veu{animation:none}.mu-pn.sai .mu-ch,.mu-pn.sai .mu-veu{transition:none}}
 @media print{.mu-filtros,.mu-pn,#mu_av,.mu-hj,.mu-dev,.mu-feitas,.mu-ac,.mu-cv,.mu-bd{display:none!important}}
 </style>
+<style id="pdl-css">
+/* Pedidos de licença: painel no topo de Pessoal, no desenho do Mural de fainas */
+#viewPessoal.pes-div>:not(header):not(.pdl):not(.foot){display:none!important}
+.pdl:empty{display:none}
+.pdl .spot-top{grid-template-columns:1fr auto}
+.pdl .spot-info{grid-column:1;min-width:0}
+.pdl .spot-title{overflow-wrap:anywhere}
+.pdl .spot-actions{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.pdl .spotcard{cursor:default}
+.pdl .spotcard.pdl-fim{border-left-color:var(--border2)}
+.pdl .spotcard.pdl-ok{border-left-color:var(--c-teal)}
+.pdl-tx{margin:5px 0 0;font-size:var(--fs-sm);line-height:1.45;color:var(--text2);overflow-wrap:anywhere;white-space:pre-line}
+.pdl-av{margin:0;padding:10px 14px 0;font-size:var(--fs-sm);line-height:1.45;color:var(--text2);background:var(--surface)}
+.pdl-dv{margin:0 0 16px}
+.pdl-dv h3{margin:0 0 8px;font-size:16px;font-weight:700;color:var(--text)}
+.pdl-dv ul{list-style:none;margin:0 0 14px;padding:0;border:1px solid var(--border);border-radius:var(--r-lg);background:var(--surface);overflow:hidden}
+.pdl-dv li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;font-size:var(--fs-body);color:var(--text)}
+.pdl-dv li+li{border-top:1px solid var(--border)}
+.pdl-dv li b{font-weight:600;min-width:0;overflow-wrap:anywhere}
+.pdl-dv .mu-st{flex:none;max-width:60%;text-align:right;font-size:var(--fs-sm)}
+.pdl-pv{grid-column:1/-1;margin:0;padding:10px 12px;border-radius:var(--r-md);background:var(--c-50);font-size:var(--fs-sm);line-height:1.5;color:var(--text2)}
+@media(max-width:768px){.pdl .spot-top{grid-template-columns:1fr}.pdl .spot-actions{margin-left:0}.pdl .btn.mu-ac{min-height:40px}}
+@media print{.pdl{display:none!important}}
+</style>
 <style id="hoje-css">
 .hj-cab,.hj-p{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-xl);box-shadow:var(--sh-sm,0 1px 3px rgba(0,0,0,.08));-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3)}
 #viewHoje button{font-family:inherit}#viewHoje button:focus-visible{outline:2px solid var(--c-blue);outline-offset:2px}
@@ -2449,9 +2473,11 @@ window.aaMob=function(){return matchMedia("(hover:none) and (pointer:coarse)").m
   </div>
 </header>
 
+<div class="pdl" id="pdl_painel"></div>
+<div class="pdl pdl-dv" id="pdl_div"></div>
 <div class="dt-section-head">
   <div class="dt-title-wrap">
-    <h3 class="dt-table-title">Militares disponíveis</h3>
+    <h3 class="dt-table-title">Militares disponíveis hoje</h3>
     <div style="font-size:var(--fs-data);color:var(--text3);font-style:italic">Selecione o dia do mês para verificar os militares disponíveis.</div>
   </div>
   <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
@@ -4229,7 +4255,7 @@ function aaIsAdmin(){return!!(aaSession&&aaSession.role==="admin");}
    (project-files permissoes/permissoes.sql); aqui a tela só acompanha. Aba nova ou chave de prefixo novo precisa entrar
    em aa_aba() no banco E em aaAbaDe aqui: até lá, conta restrita não a vê. */
 var AA_DIV={"Divisão de Meios":"agenda_meios","Divisão de Administração":"agenda_adm","Divisão de Finanças":"agenda_fin"}; // a Agenda tem um nível por divisão; divisão nova entra aqui e em aa_div() no banco
-var AA_ABAS=[["agenda_meios","Agenda: Meios"],["agenda_adm","Agenda: Administração"],["agenda_fin","Agenda: Finanças"],["pessoal","Pessoal"],["navios","CONDEF e Comissões"],["clg","CLG"],["horas","Horas de motores"],["ppss","PPSS"],["garagem","Garagem"],["obras","Obras OM"],["licitacoes","Finanças"]];
+var AA_ABAS=[["agenda_meios","Agenda: Meios"],["agenda_adm","Agenda: Administração"],["agenda_fin","Agenda: Finanças"],["pessoal","Pessoal: Departamento inteiro"],["pessoal_meios","Pessoal: Meios e AvB"],["pessoal_adm","Pessoal: Administração"],["pessoal_fin","Pessoal: Finanças"],["navios","CONDEF e Comissões"],["clg","CLG"],["horas","Horas de motores"],["ppss","PPSS"],["garagem","Garagem"],["obras","Obras OM"],["licitacoes","Finanças"]];
 var AA_PREFIXO={ag_:"agenda",aa_pessoal_:"pessoal",aa_navios_:"navios",aa_clg_:"clg",aa_horas_:"horas",aa_ppss_:"ppss",aa_vtr_:"garagem",aa_obras_:"obras",aa_lic_:"licitacoes"};
 function aaPerm(){return aaSession&&aaSession.role!=="admin"&&aaSession.permissoes||null;} // null = acesso total
 function aaNivel(aba){
@@ -4276,7 +4302,7 @@ function aaPodeGravar(k){
 }
 /* Tela que não é de uma aba só: Importar pede edição em alguma aba de destino (e o que a leitura consulta). */
 var AA_IMP={horas:function(){return aaEdita("horas")&&aaVe("clg")&&aaVe("navios");},clg:function(){return aaEdita("clg")&&aaVe("navios");},ppss:function(){return aaEdita("ppss");},pmpe:function(){return aaEdita("navios");}};
-function aaVeTela(v){return v==="hoje"||v==="config"?true:v==="importar"?Object.keys(AA_IMP).some(function(k){return AA_IMP[k]();}):aaVe(v);}
+function aaVeTela(v){return v==="hoje"||v==="config"?true:v==="importar"?Object.keys(AA_IMP).some(function(k){return AA_IMP[k]();}):v==="pessoal"?pdlPode():aaVe(v);}
 function aaPorta(){SB_TABLE=aaPerm()?SB_URL+"/rest/v1/agenda_restrita":SB_BASE;}
 // Computador compartilhado: as abas deixam cópia no navegador, e quem não pode ver a aba não pode herdar a cópia.
 function aaLimpaCopias(){
@@ -4294,7 +4320,7 @@ function aaPintaPermissoes(){
   Object.keys(AA_IMP).forEach(function(k){if(!AA_IMP[k]()){var c=document.getElementById("imp_"+k+"_file");c=c&&c.closest(".stats-card");if(c){c.classList.add("aa-fora");c.previousElementSibling.classList.add("aa-fora");}}});
   if(p)css+=".aa-fora,#feriadosbtn{display:none!important}"+(aaAgToda()?"":"#addyearbtn,#delyearbtn,#importbtn{display:none!important}")+(aaEdita("agenda")?"":"#viewHoje .hj-b[data-cx]"+(aaMilitar()?"":",#viewHoje .hj-b[data-fim]")+"{visibility:hidden!important}");
   var st=document.getElementById("aa_perm_css");if(!st){st=document.createElement("style");st.id="aa_perm_css";document.head.appendChild(st);}
-  st.textContent=css;
+  st.textContent=css;document.getElementById("viewPessoal").classList.toggle("pes-div",!aaVe("pessoal"));
   var V={agenda:"viewAgenda",pessoal:"viewPessoal",navios:"viewNavios",clg:"viewCLG",horas:"viewHoras",ppss:"viewPpss",garagem:"viewGaragem",obras:"viewObras",licitacoes:"viewLicitacoes"};
   Object.keys(V).forEach(function(a){
     var w=document.getElementById(V[a]),so=aaVe(a)&&!aaEdita(a),h=w&&w.querySelector("header"),f=w&&w.querySelector(".aa-sover");if(!w)return;
@@ -4607,7 +4633,7 @@ async function aaPermAbre(id,email){
   b.innerHTML='<p style="margin:0 0 12px;font-weight:600;overflow-wrap:anywhere">'+esc(email)+'</p>'+
     '<div class="fld"><label for="pm_perfil">Perfil</label><select id="pm_perfil">'+aaPerfilOpcoes("Sem perfil",u.perfil)+'</select></div>'+
     '<p class="aa-pm-a" id="pm_aj" aria-live="polite"></p>'+aaPmTabela(u.permissoes)+
-    '<p class="aa-pm-n">Faina delegada a um militar de outra divisão aparece para ele sem mexer aqui, se a conta estiver ligada a ele no botão Militar.<br>Acumula função? Libere também a Agenda da outra divisão: a conta passa a ver ou editar as fainas dela.<br>Cada faina do Mural fica com a divisão de quem propôs; quem deve realizar vê a faina mesmo sendo de outra divisão. As lançadas por quem tem acesso total só aparecem para quem vê as três divisões.<br>Hoje, busca e passagem de função mostram só o que vem das abas liberadas. Importar aparece para quem edita Horas, CLG, PPSS ou CONDEF.<br>CLG e Horas usam as comissões do CONDEF: sem ver o CONDEF, a pessoa não importa planilhas dessas duas abas.<br>Quem vê Agenda ou Obras recebe posto, nome e divisão dos militares, para escolher o responsável.<br>Finanças: tirar o acesso esconde a aba, mas as atas ficam no arquivo público do app.</p>'+
+    '<p class="aa-pm-n">Pessoal: todo militar com a conta ligada faz pedidos e vê o status da própria divisão sem liberar nada aqui. Nas linhas por divisão, "Só ver" mostra o status dela e "Editar" faz a conta decidir os pedidos, com o motivo. "Departamento inteiro" abre a tabela, as férias e os afastamentos de todos.<br>Faina delegada a um militar de outra divisão aparece para ele sem mexer aqui, se a conta estiver ligada a ele no botão Militar.<br>Acumula função? Libere também a Agenda da outra divisão: a conta passa a ver ou editar as fainas dela.<br>Cada faina do Mural fica com a divisão de quem propôs; quem deve realizar vê a faina mesmo sendo de outra divisão. As lançadas por quem tem acesso total só aparecem para quem vê as três divisões.<br>Hoje, busca e passagem de função mostram só o que vem das abas liberadas. Importar aparece para quem edita Horas, CLG, PPSS ou CONDEF.<br>CLG e Horas usam as comissões do CONDEF: sem ver o CONDEF, a pessoa não importa planilhas dessas duas abas.<br>Quem vê Agenda ou Obras recebe posto, nome e divisão dos militares, para escolher o responsável.<br>Finanças: tirar o acesso esconde a aba, mas as atas ficam no arquivo público do app.</p>'+
     '<div class="aa-admin-row" style="justify-content:flex-end;margin-top:14px"><button type="button" class="btn" id="pm_nao">Cancelar</button><button type="button" class="btn primary" id="pm_ok">Salvar permissões</button></div>';
   var sel=b.querySelector("#pm_perfil"),aj=b.querySelector("#pm_aj");
   function marca(){
@@ -5477,10 +5503,10 @@ async function regVolta(qual,a,rot){
 function regRot(p){return p&&p.i?regFrase(p.i)+(p.n>1?" (+"+(p.n-1)+")":""):"";}
 /* ── Em português: de que se trata cada item ── */
 var REG_CHAVE={ag_base:"Tarefa",ag_user:"Tarefa",ag_spots:"Faina do mural",ag_edits:"Tarefa",ag_instedit:"Ocorrência",ag_status:"Situação",ag_done:"Conclusão",ag_subtasks:"Etapas",ag_subsids:"Subsídios",ag_tships:"Navios da tarefa",ag_ships:"Andamento por navio",ag_hist:"Histórico",ag_nup:"Mensagem",ag_order:"Ordem das tarefas",ag_years:"Anos da Agenda",ag_obs:"Observações do relatório",ag_func:"Função do relatório",ag_op:"Operador",ag_feriados:"Feriados",aa_mq_cfg_v1:"Maquete 3D para todos",
-  aa_navios_ships_v1:"CONDEF",aa_navios_comissoes_v1:"Comissão",aa_navios_micondef_v1:"Mensagem do CONDEF",aa_clg_estoque_hist_v1:"Curva de estoque",aa_horas_readings_v1:"Leituras de horas",aa_ppss_v1:"Pedido de serviço",aa_vtr_v1:"Viatura",aa_vtr_uso_v1:"Uso de viatura",aa_vtr_sit_v1:"Situação de viatura",aa_vtr_km_v1:"Odômetro",aa_vtr_manut_v1:"Manutenção de viatura",aa_vtr_abast_v1:"Abastecimento",aa_vtr_cond_v1:"Condutor",aa_pessoal_v1:"Militar",aa_obras_faxina_v1:"Ambiente da faxina",aa_obras_lixo_v1:"Rotina de lixo",aa_obras_entulho_v1:"Entulho",aa_obras_pintrot_v1:"Rotina de pintura",aa_obras_licpag_v1:"Licpag",aa_lic_emp_v1:"Empenho",aa_lic_extra_v1:"Atas",app_roles:"Conta",perfis:"Perfil",aa_audit_v1:"Lançamento"};
+  aa_navios_ships_v1:"CONDEF",aa_navios_comissoes_v1:"Comissão",aa_navios_micondef_v1:"Mensagem do CONDEF",aa_clg_estoque_hist_v1:"Curva de estoque",aa_horas_readings_v1:"Leituras de horas",aa_ppss_v1:"Pedido de serviço",aa_vtr_v1:"Viatura",aa_vtr_uso_v1:"Uso de viatura",aa_vtr_sit_v1:"Situação de viatura",aa_vtr_km_v1:"Odômetro",aa_vtr_manut_v1:"Manutenção de viatura",aa_vtr_abast_v1:"Abastecimento",aa_vtr_cond_v1:"Condutor",aa_pessoal_v1:"Militar",aa_pessoal_licencas:"Pedido de licença",aa_obras_faxina_v1:"Ambiente da faxina",aa_obras_lixo_v1:"Rotina de lixo",aa_obras_entulho_v1:"Entulho",aa_obras_pintrot_v1:"Rotina de pintura",aa_obras_licpag_v1:"Licpag",aa_lic_emp_v1:"Empenho",aa_lic_extra_v1:"Atas",app_roles:"Conta",perfis:"Perfil",aa_audit_v1:"Lançamento"};
 var REG_AREA=[["agenda","Agenda"],["mural","Mural de fainas"],["pessoal","Pessoal"],["navios","CONDEF e Comissões"],["clg","CLG"],["horas","Horas de motores"],["ppss","PPSS"],["garagem","Garagem"],["obras","Obras OM"],["licitacoes","Finanças"],["contas","Contas e perfis"],["config","Configurações"]];
 var REG_CAMPO={tarefa:"Tarefa",desc:"Descrição",due:"Prazo",deadline:"Prazo desta ocorrência",dates:"Datas",date:"Data",dayrule:"Regra do dia",month:"Mês",day:"Dia",weekday:"Dia da semana",resp:"Responsável",respcat:"Categoria",cat:"Categoria",kind:"Recorrência",divisao:"Divisão",assunto:"Assunto",destino:"Destino",atraves:"Através",ref:"Referência",msg:"Mensagem",fimSerie:"Fim da série",from:"Demandante",steps:"Etapas",done:"Concluída",para:"Militar",paraN:"Quem realiza",porN:"Quem propôs",sit:"Situação",msgs:"Conversa",ag:"Na agenda",nome:"Nome",posto:"Posto",funcao:"Função",navio:"Navio",placa:"Placa",modelo:"Modelo",title:"Título",obs:"Observação",role:"Papel",permissoes:"Permissões",perfil:"Perfil",ajustes:"Ajustes",militar:"Militar da conta",status:"Situação",situacao:"Situação",prazo:"Prazo",km:"Quilometragem",data:"Data",estornado:"Estornado",action:"Lançamento",subsidioUnits:"Subunidades",repeteAnual:"Repete todo ano",exec:"Execuções",st:"Situação",feito:"Feito em",etapa:"Etapa",local:"Local",vol:"Volume (m³)",retirado:"Retirado em",gerado:"Gerado em",per:"Intervalo em dias",dias:"Dias da semana",turno:"Turno",checklist:"O que fazer",tinta:"Tinta",log:"Histórico",div:"Divisão",ano:"Ano",renov:"Renovação",renovaDe:"Renova o pedido",bnvcSit:"Situação na BNVC",bnvcEm:"Verificado em",bnvcPor:"Verificado por",bnvcPrev:"Previsão de conclusão",bnvcObs:"Observação da verificação",bnvcHist:"Verificações na BNVC"};
-var REG_FEZ={criou:"criou",editou:"mudou",excluiu:"excluiu",reordenou:"mudou a ordem",reset_password:"trocou a senha de",disable_user:"desativou",enable_user:"reativou",set_role_blocked:"tentou mudar o papel de"};
+var REG_FEZ={criou:"criou",editou:"mudou",excluiu:"excluiu",reordenou:"mudou a ordem",reset_password:"trocou a senha de",disable_user:"desativou",enable_user:"reativou",set_role_blocked:"tentou mudar o papel de",pediu:"pediu",autorizou:"autorizou",negou:"não autorizou",cancelou:"cancelou",reabriu:"desfez a decisão sobre"};
 function regChave(k){
   if(REG_CHAVE[k])return REG_CHAVE[k];
   var a=REG_AREA.find(function(x){return k.indexOf("aa_"+(x[0]==="garagem"?"vtr":x[0]==="licitacoes"?"lic":x[0])+"_")===0;}),n=a?a[1]:k;
@@ -10236,6 +10262,7 @@ var SPLASH_MIN_MS=450; // piso só para a animação de entrada não piscar; o r
     // (ex: dropdown de responsável da Agenda), não só quando o usuário abre a aba Pessoal.
     splashStep(80,"Carregando militares…");
     if(typeof pessoalInit==="function")await pessoalInit();
+    pdlLe();
     splashStep(92,"Renderizando telas…");
     await navAplicarAgendadas();
     applyTheme();applyHdr();renderAll();abrirInicio();mqInicia();
@@ -12041,11 +12068,12 @@ var SPLASH_MIN_MS=450; // piso só para a animação de entrada não piscar; o r
       setTimeout(go,400); // garantia, se a aba do navegador for para segundo plano no meio
     });
     if(view==="agenda"&&agendaDirty){agendaDirty=false;renderAll();}
-    var init={navios:function(){return navInit().then(navLoadPpss);},clg:clgInit,horas:horasInit,pessoal:pessoalInit,ppss:ppssInit,garagem:garInit,obras:obrInit}[view];
+    var init={navios:function(){return navInit().then(navLoadPpss);},clg:clgInit,horas:horasInit,pessoal:aaVe("pessoal")?pessoalInit:null,ppss:ppssInit,garagem:garInit,obras:obrInit}[view];
     var m=syncMods.find(function(x){return x.view===VIEW_ID[view];});
     // Aba já desenhada nesta revisão dos dados (e nesta largura de janela) reabre sem redesenhar.
     if(init)init().then(function(){var rev=dataRev+"|"+innerWidth;if(m.rev!==rev){m.rev=rev;m.render();}});
     if(view==="hoje"&&hojeRender)hojeRender();
+    if(view==="pessoal"){pdlPinta();pdlLe();}
     if(view==="importar")importInit();
     if(view==="licitacoes")licInit();
     if(view==="config")cfgAbre();
@@ -19222,7 +19250,8 @@ function pessoalAnosGravados(){
     {key:"maternidade",label:"Licença maternidade",dias:120,exact:true},
     {key:"maternidade_prorrogacao",label:"Licença maternidade (prorrogação)",dias:60,exact:true},
     {key:"paternidade",label:"Licença paternidade",dias:20,exact:true},
-    {key:"especial",label:"Licença Especial",semLimite:true}
+    {key:"especial",label:"Licença Especial",semLimite:true},
+    {key:"pedido",label:"Licença",semLimite:true} // entra pelo pedido autorizado; não aparece na escolha manual
   ];
   function afastTypeOf(key){return AFASTAMENTO_TYPES.find(function(t){return t.key===key;});}
   var PESSOAL_FIXED=[
@@ -19620,7 +19649,9 @@ function pessoalAnosGravados(){
   }
   // Disponibilidade/Período consideram só afastamentos REAIS em curso hoje (gozo de férias, destaques,
   // LTS, dispensa, licença). Previsão de férias não conta — é planejamento futuro, não afastamento
-  // efetivo. Assim que o período lançado no Calendário termina, volta sozinho pra Disponível / "-".
+  // efetivo. Assim que o período lançado no Calendário termina, volta sozinho pra A bordo / "-".
+  // Status: A bordo, Licença, Férias ou LTS (o tipo exato fica no calendário). Mesma regra de aa_lic_status() no banco.
+  function pessoalDivFora(r){var n=aaNome(r&&r.divisao);return n==="LTS"?"LTS":n==="LSAM"?"Licença":"";}
   function pessoalStatusOf(nome){
     var todayStr=dstr(new Date());
     var emb=embarqueDs(nome);
@@ -19629,8 +19660,8 @@ function pessoalAnosGravados(){
       if(f.militar!==nome||todayStr<f.inicio||todayStr>f.fim)return false;
       return f.categoria==="ferias"?f.tipo==="gozo":true;
     });
-    if(!entry)return{label:"Disponível",periodo:"-"};
-    var label=entry.categoria==="ferias"?"Férias":catLabel(entry.categoria,entry.tipo);
+    if(!entry){var mr=pessoalRows.find(function(x){return x.nome===nome;}),mt=mr?pdlStatus(mr.id):"";return{label:pessoalDivFora(mr)||(/tempo/.test(mt)?mt:"A bordo"),periodo:"-"};}
+    var label=entry.categoria==="ferias"?"Férias":entry.categoria==="lts"||entry.categoria==="dispensa"?"LTS":"Licença";
     var periodo=entry.inicio.split("-").reverse().join("/")+" a "+entry.fim.split("-").reverse().join("/");
     return{label:label,periodo:periodo};
   }
@@ -19814,7 +19845,7 @@ function pessoalAnosGravados(){
     var days=[];
     for(var d=1;d<=lastDay;d++){
       var dt=new Date(y,m,d),ds=dstr(dt);
-      var indispo=pessoalRows.filter(function(r){return !!dayInfo(r.nome||"",ds).st;}).length;
+      var indispo=pessoalRows.filter(function(r){return !!pessoalDivFora(r)||!!dayInfo(r.nome||"",ds).st;}).length;
       days.push({d:d,disp:total-indispo,total:total,isToday:dt.getTime()===TODAY.getTime()});
     }
     var max=total;
@@ -19899,7 +19930,7 @@ function pessoalAnosGravados(){
   }
   /* ── Militares disponíveis num dia — clique no calendário ── */
   function pessoalShowDayEscala(dia){
-    var disponiveis=pessoalRows.filter(function(r){return !dayInfo(r.nome||"",dstr(dia)).st;});
+    var disponiveis=pessoalRows.filter(function(r){return !pessoalDivFora(r)&&!dayInfo(r.nome||"",dstr(dia)).st;});
     var bg=ensureModal("pessoalEscalaBg","Militares disponíveis — "+dia.toLocaleDateString("pt-BR"));
     var body=bg.querySelector(".mbody");
     if(!disponiveis.length){
@@ -20079,7 +20110,7 @@ function pessoalAnosGravados(){
   }
   function openAfastSubtypePicker(mode){
     var list=document.getElementById("fa_list");
-    list.innerHTML=AFASTAMENTO_TYPES.filter(function(t){return t.key!=="maternidade_prorrogacao";}).map(function(t){
+    list.innerHTML=AFASTAMENTO_TYPES.filter(function(t){return t.key!=="maternidade_prorrogacao"&&t.key!=="pedido";}).map(function(t){
       return '<button type="button" class="ferias-cat-pick" data-key="'+t.key+'"><span class="ferias-cat-dot" style="background:#4a7dc4"></span>'+esc(t.label)+'</button>';
     }).join("");
     list.querySelectorAll("button").forEach(function(b){
@@ -20252,7 +20283,7 @@ function pessoalAnosGravados(){
       getEditing:function(){return pessoalEditing;},setEditing:function(v){pessoalEditing=v;},
       getDirty:function(){return pessoalDirty;},setDirty:function(v){pessoalDirty=v;},
       getSnap:function(){return pessoalSnapshot;},setSnap:function(v){pessoalSnapshot=v;},
-      newRowFn:function(){var nr={id:genUid("ps")};pessoalCols.forEach(function(c){nr[c.key]=c.key==="feriasDisponiveis"?String(FERIAS_TOTAL_DIAS):(c.key==="feriasGozadas"?"0":(c.key==="disponibilidade"?"Disponível":(c.key==="periodo"?"-":"")));});return nr;},
+      newRowFn:function(){var nr={id:genUid("ps")};pessoalCols.forEach(function(c){nr[c.key]=c.key==="feriasDisponiveis"?String(FERIAS_TOTAL_DIAS):(c.key==="feriasGozadas"?"0":(c.key==="disponibilidade"?"A bordo":(c.key==="periodo"?"-":"")));});return nr;},
       addRowBtnId:"pessoal_tbl_addrow",
       getTitles:function(){return pessoalCols;},setTitles:function(v){pessoalCols=v;},
       saveTitlesFn:pessoalSaveCols,titlesKey:PESSOAL_COLS_KEY,
@@ -20280,6 +20311,138 @@ function pessoalAnosGravados(){
     reload:function(){return pessoalLoad(true);},
     render:refreshPessoal});
 })();
+
+/* ── PEDIDOS DE LICENÇA (topo de Pessoal) ──
+   Quem pede, quem decide e quem só vê o status sai pronto do banco: licencas_painel() devolve o recorte da conta e licenca_agir() faz uma
+   ação por vez (project-files licencas/licencas.sql). O motivo não passa por agenda_data: só chega a quem pediu e a quem decide. */
+var pdl={d:null,falta:false,erro:"",flt:"",h:"",lendo:null},PDL_MOT=["Assunto particular","Saúde","Família","Estudo","Documentos","Outro"];
+var PDL_ST={saida:"A bordo no 1° tempo/Licença no 2° tempo",chegada:"A bordo no 2° tempo",dias:"Licença"};
+var PDL_SIT={pendente:["","Aguardando decisão"],autorizado:["ok","Autorizado"],negado:["dv","Não autorizado"],cancelado:["","Cancelado"],vencida:["dv","Sem decisão até a data"],retirada:["dv","Retirado do calendário"]};
+function pdlPode(){return!!aaPerm()&&(!!aaMilitar()||["meios","adm","fin"].some(function(d){return aaVe("pessoal_"+d);}))||aaVe("pessoal");}
+function pdlBR(s){return String(s||"").split("-").reverse().join("/");}
+function pdlQuando(x){return(x.tipo==="saida"?"Sair mais cedo em ":x.tipo==="chegada"?"Chegar no 2° tempo em ":"Licença de ")+pdlBR(x.inicio)+(x.tipo==="dias"?x.fim!==x.inicio?" a "+pdlBR(x.fim):" (1 dia)":"");}
+function pdlStatus(id){var m=pdl.d&&pdl.d.militares.find(function(x){return x.id===id;});return m?m.st:"";}
+function pdlStCls(st){return st==="A bordo"?"ok":/tempo/.test(st)?"fz":st==="Aguardando embarque"?"":"dv";}
+function pdlVistoK(){return"aa_pdl_visto_"+((aaSession||{}).user_id||"");}
+function pdlVisto(){try{return JSON.parse(localStorage.getItem(pdlVistoK()))||{};}catch(e){return{};}}
+function pdlNovos(){var v=pdlVisto();return(pdl.d&&pdl.d.meus||[]).filter(function(x){return(x.sit==="autorizado"||x.sit==="negado")&&v[x.id]!==x.decidido;});}
+function pdlFila(){return(pdl.d&&pdl.d.fila||[]).filter(function(x){return x.sit==="pendente";});}
+function pdlTela(){return document.getElementById("viewPessoal").style.display!=="none";}
+async function pdlLe(){
+  if(pdl.lendo)return pdl.lendo;
+  if(pdl.falta||bk!=="supabase"||!aaLoggedIn()||!pdlPode())return;
+  return pdl.lendo=(async function(){
+    try{
+      var r=await fetch(SB_URL+"/rest/v1/rpc/licencas_painel",sbTimed({method:"POST",headers:sbHeaders({"Content-Type":"application/json"}),body:"{}"}));
+      if(r.status===404){pdl.falta=true;pdlPinta();return;}
+      var j=await r.json();if(!r.ok||!j||!j.militares)throw new Error(j&&j.message||"Erro "+r.status);
+      var antes=JSON.stringify(pdl.d&&pdl.d.militares);pdl.d=j;pdl.erro="";
+      if(antes!==JSON.stringify(j.militares)&&aaVe("pessoal")&&pdlTela()&&!uiBusy()&&typeof renderPessoal==="function")renderPessoal();
+    }catch(e){pdl.erro="Não foi possível atualizar os pedidos agora.";}
+    finally{pdl.lendo=null;}
+    pdlPinta();
+  })();
+}
+async function pdlAge(acao,id,dados,msg){
+  try{await aaRpc("licenca_agir",{acao:acao,alvo:id||null,dados:dados||{}});}
+  catch(e){toast(e.message,"err");await pdlLe();return false;}
+  await pdlLe();toast(msg,"ok");
+  if(acao!=="pedir"&&acao!=="negar")await muSinc(); // o período entrou ou saiu do calendário
+  return true;
+}
+function pdlCartao(x,meu){
+  var s=PDL_SIT[x.sit]||["",x.sit],id=' data-id="'+x.id+'"',ac="",novo=meu&&pdlNovos().some(function(y){return y.id===x.id;}),hoje=dstr(new Date());
+  if(meu){if(x.sit==="pendente"||x.sit==="autorizado"&&(x.inicio>hoje||x.inicio===hoje&&x.tipo==="saida"))ac='<button type="button" class="btn mu-ac" data-pdl="cancelar"'+id+'>Cancelar pedido</button>';}
+  else if(x.sit==="pendente")ac='<button type="button" class="btn mu-ac" data-pdl="negar"'+id+'>Não autorizar</button><button type="button" class="btn primary mu-ac" data-pdl="autorizar"'+id+'>Autorizar</button>';
+  else if(x.fim>=hoje)ac='<button type="button" class="btn mu-ac" data-pdl="reabrir"'+id+'>Desfazer decisão</button>';
+  return'<div class="spotcard'+(novo?" mu-nova":"")+(x.sit==="autorizado"?" pdl-ok":x.sit!=="pendente"?" pdl-fim":"")+'"><div class="spot-top"><div class="spot-info"><div class="spot-title">'+esc(meu?pdlQuando(x):x.nome)+'</div><div class="spot-meta"><span class="mu-st '+s[0]+'">'+s[1]+"</span>"+
+    (meu?"":"<span>"+esc(pdlQuando(x))+"</span>")+"<span>Motivo: "+esc(x.motivo)+"</span>"+(x.decisor?"<span>"+(x.sit==="negado"?"Negado":"Decidido")+" por "+esc(x.decisor)+"</span>":"")+"</div>"+
+    (x.detalhe?'<p class="pdl-tx">'+esc(x.detalhe)+"</p>":"")+(x.resposta?'<p class="pdl-tx"><b>Resposta:</b> '+esc(x.resposta)+"</p>":"")+'</div><div class="spot-actions">'+ac+"</div></div></div>";
+}
+function pdlPinta(){
+  var el=document.getElementById("pdl_painel"),dv=document.getElementById("pdl_div");if(!el)return;
+  pdlSinal();if(window.muHoje)muHoje();
+  var d=pdl.d,so=!aaVe("pessoal"),h="",g="";
+  if(!pdlPode()||bk!=="supabase"){el.innerHTML=dv.innerHTML=pdl.h="";return;}
+  if(pdl.falta||!d){
+    if(so)h='<div class="spot-section"><div class="spot-head"><h2>Pedidos de licença</h2></div><div class="spot-body"><div class="spot-empty">'+(pdl.falta?"Os pedidos ainda não foram liberados no banco. Fale com o administrador.":pdl.erro||"Carregando os pedidos…")+"</div></div></div>";
+  }else{
+    var hoje=dstr(new Date()),fila=pdlFila(),seus=fila.filter(function(x){return x.seu;}),outros=fila.filter(function(x){return!x.seu;}),dec=d.fila.filter(function(x){return x.sit!=="pendente";}).reverse();
+    var vivos=d.meus.filter(function(x){return x.sit==="pendente"||x.fim>=hoje&&x.sit!=="cancelado";}),velhos=d.meus.filter(function(x){return vivos.indexOf(x)<0;});
+    var ch=[];if(d.decide)ch.push(["dec","Para decidir",seus]);if(outros.length)ch.push(["out","Com outros encarregados",outros]);if(d.mil)ch.push(["meus","Meus pedidos",vivos]);if(d.decide&&dec.length)ch.push(["hist","Decididos",dec]);if(velhos.length)ch.push(["ant","Meus anteriores",velhos]);
+    if(!ch.some(function(c){return c[0]===pdl.flt;}))pdl.flt="";
+    var at=ch.find(function(c){return pdl.flt?c[0]===pdl.flt:c[2].length&&c[0]!=="hist"&&c[0]!=="ant";})||ch[0],n=seus.length;
+    h='<div class="spot-section"><div class="spot-head"><h2>Pedidos de licença</h2><span class="sh-count">'+(d.decide?n+" para decidir":vivos.length+(vivos.length===1?" pedido":" pedidos"))+"</span>"+(d.mil?'<button type="button" class="spot-add" data-pdl="novo">+ Novo pedido</button>':"")+"</div>"+
+      (d.sem&&d.sem.length?'<p class="pdl-av"><b>Sem encarregado com conta:</b> '+esc(d.sem.join(", "))+". Os pedidos destas divisões chegam só a quem tem acesso total.</p>":"")+
+      (d.mil?"":'<p class="pdl-av">Para fazer pedidos, esta conta precisa estar ligada a um militar em Configurações.</p>')+(pdl.erro?'<p class="pdl-av">'+esc(pdl.erro)+"</p>":"")+
+      (ch.length>1?'<div class="mu-filtros">'+ch.map(function(c){return'<button type="button" class="chip-btn'+(c===at?" active":"")+'" data-pdlf="'+c[0]+'" aria-pressed="'+(c===at)+'">'+c[1]+" ("+c[2].length+")</button>";}).join("")+"</div>":"")+
+      '<div class="spot-body">'+(at&&at[2].length?at[2].map(function(x){return pdlCartao(x,at[0]==="meus"||at[0]==="ant");}).join(""):'<div class="spot-empty">'+(at&&at[0]==="dec"?"Nenhum pedido esperando decisão.":d.mil?"Nenhum pedido em aberto. O motivo que você escrever só aparece para você e para quem decide.":"Nenhum pedido.")+"</div>")+"</div></div>";
+    if(so){
+      var gr={};d.militares.forEach(function(m){(gr[m.div||"Sem divisão"]=gr[m.div||"Sem divisão"]||[]).push(m);});
+      g=Object.keys(gr).map(function(k){return"<h3>"+esc(k)+"</h3><ul>"+gr[k].map(function(m){return"<li><b>"+esc(m.nome)+'</b><span class="mu-st '+pdlStCls(m.st)+'">'+esc(m.st)+"</span></li>";}).join("")+"</ul>";}).join("")||'<p class="pdl-av">Esta conta ainda não tem divisão.</p>';
+    }
+  }
+  if(h+g!==pdl.h){
+    var fc=document.activeElement,fs=fc&&el.contains(fc)&&(fc.dataset.pdlf?'[data-pdlf="'+fc.dataset.pdlf+'"]':fc.dataset.pdl==="novo"?'[data-pdl="novo"]':"");
+    pdl.h=h+g;el.innerHTML=h;dv.innerHTML=g;if(fs&&el.querySelector(fs))el.querySelector(fs).focus({preventScroll:true});
+  }
+  // a resposta conta como vista quando o cartão esteve na tela
+  if(pdlTela()&&document.visibilityState==="visible"&&at&&at[0]==="meus"&&pdlNovos().length){
+    var v={};d.meus.forEach(function(x){if(x.decidido)v[x.id]=x.decidido;});try{localStorage.setItem(pdlVistoK(),JSON.stringify(v));}catch(e){}
+    pdlSinal();
+  }
+}
+function pdlSinal(){
+  var a=pdlFila().filter(function(x){return x.seu;}).length,b=pdlNovos().length,t=a+b,tx=[a?a+(a===1?" pedido para decidir":" pedidos para decidir"):"",b?b+(b===1?" resposta ao seu pedido":" respostas aos seus pedidos"):""].filter(Boolean).join(" e ");
+  document.querySelectorAll('#appnav .nav-item[data-view="pessoal"],#mb_root .mb-tab[data-v="pessoal"],#mb_root .mb-tile[data-v="pessoal"]').forEach(function(e){
+    var x=e.querySelector(".mu-bd");if(!t){if(x)x.remove();return;}
+    if(!x){x=document.createElement("span");x.className="mu-bd";e.appendChild(x);}
+    var h='<i aria-hidden="true">'+(t>99?"99+":t)+'</i><span class="mu-so">, '+tx+"</span>";if(x.innerHTML!==h)x.innerHTML=h;
+  });
+}
+function pdlHoje(){
+  var l=pdlFila().filter(function(x){return x.seu;}).map(function(x){return[x.nome,pdlQuando(x),"Decidir"];}).concat(pdlNovos().map(function(x){return[x.sit==="negado"?"Pedido não autorizado":"Pedido autorizado",pdlQuando(x),"Ver"];}));
+  return l.length?'<section class="mu-hj"><h3><span>Pedidos de licença</span></h3>'+l.map(function(x){return'<button type="button" class="mu-hl" data-v="pessoal"><span class="mu-avt"><b>'+esc(x[0])+'</b><span class="mu-avf">'+esc(x[1])+'</span></span><span class="mu-ir">'+x[2]+"</span></button>";}).join("")+"</section>":"";
+}
+function pdlNovo(){
+  var bg=ensureModal("pdlBg","Novo pedido"),b=bg.querySelector(".mbody"),hoje=dstr(new Date()),am=new Date();am.setDate(am.getDate()+1);am=dstr(am);
+  b.innerHTML='<div class="mgrid"><div class="fld full"><label for="pdl_tipo">O que você precisa</label><select id="pdl_tipo"><option value="saida">Sair mais cedo (fora no 2° tempo)</option><option value="chegada">Chegar no 2° tempo</option><option value="dias">Licença de um ou mais dias</option></select></div>'+
+    '<div class="fld"><label for="pdl_ini" id="pdl_ini_l">Dia</label><input type="date" id="pdl_ini" min="'+hoje+'"></div><div class="fld" id="pdl_fim_w"><label for="pdl_fim">Último dia</label><input type="date" id="pdl_fim" min="'+hoje+'"></div>'+
+    '<div class="fld full"><label for="pdl_mot">Motivo</label><select id="pdl_mot"><option value="">Escolha</option>'+PDL_MOT.map(function(m){return"<option>"+m+"</option>";}).join("")+'</select></div>'+
+    '<div class="fld full"><label for="pdl_det">Detalhe (opcional)</label><textarea id="pdl_det" rows="2" maxlength="500" placeholder="Só você e quem decide leem. Não precisa citar doença."></textarea></div><p class="pdl-pv" id="pdl_pv" aria-live="polite"></p></div>'+
+    '<div class="mfoot"><button type="button" class="bcancel" data-close="1">Cancelar</button><button type="button" class="bsave" id="pdl_ok">Enviar pedido</button></div>';
+  var q=function(i){return b.querySelector("#pdl_"+i);},mexeu=false;
+  function muda(){
+    var t=q("tipo").value,dias=t==="dias";q("fim_w").style.display=dias?"":"none";q("ini_l").textContent=dias?"Primeiro dia":"Dia";
+    if(!mexeu)q("ini").value=t==="saida"?hoje:am;
+    q("fim").min=q("ini").value||hoje;if(!q("fim").value||q("fim").value<q("ini").value)q("fim").value=q("ini").value;
+    q("pv").innerHTML="Se for autorizado, a divisão verá "+(dias?"nestes dias":"neste dia")+": <b>"+PDL_ST[t]+"</b>. O motivo não aparece para ela.";
+  }
+  q("tipo").onchange=muda;q("ini").onchange=function(){mexeu=true;muda();};muda();
+  q("ok").onclick=async function(){
+    var t=q("tipo").value;
+    if(!q("ini").value||t==="dias"&&!q("fim").value){toast("Preencha a data.","err");return;}
+    if(!q("mot").value){toast("Escolha o motivo.","err");q("mot").focus();return;}
+    this.disabled=true;var ok=await pdlAge("pedir",null,{tipo:t,inicio:q("ini").value,fim:t==="dias"?q("fim").value:q("ini").value,motivo:q("mot").value,detalhe:q("det").value},"Pedido enviado");this.disabled=false;
+    if(ok){bg.classList.remove("open");pdl.flt="meus";pdlPinta();}
+  };
+  bg.classList.add("open");
+}
+function pdlLiga(){
+  var el=document.getElementById("pdl_painel");
+  el.onclick=async function(e){
+    var b=e.target.closest("button");if(!b)return;
+    if(b.dataset.pdlf){pdl.flt=b.dataset.pdlf;pdlPinta();return;}
+    var a=b.dataset.pdl,id=+b.dataset.id,d={},t;if(!a)return;
+    if(a==="novo"){pdlNovo();return;}
+    if(a==="negar"){t=await aaTexto("Por que não autorizar?","",{txt:"Quem pediu vai ler esta resposta.",sim:"Não autorizar"});if(t===null||t===undefined||t===false)return;if(!String(t).trim()){toast("Escreva o porquê.","err");return;}d.t=String(t).trim();}
+    if(a==="cancelar"&&!await aaPergunta("Cancelar este pedido?",{txt:"Quem decide deixa de ver o pedido, e o período sai do calendário.",sim:"Cancelar pedido",nao:"Voltar",exc:true}))return;
+    b.disabled=true;await pdlAge(a,id,d,{autorizar:"Pedido autorizado",negar:"Pedido não autorizado",cancelar:"Pedido cancelado",reabrir:"Decisão desfeita: o pedido voltou para a fila"}[a]);b.disabled=false;
+  };
+  setInterval(function(){if(document.visibilityState==="visible")pdlLe();},60000);
+  document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")pdlLe();});
+}
+pdlLiga();
 
 /* ── Obras OM: dentro do closure principal (usa pushKV, gtj, esc, toast, pushUndo…) ── */
 /* ═══════════════════════════════════════════════════════════
@@ -21759,7 +21922,7 @@ window.aaMq.regras.agenda=agMqCamada;
     var v=flt===""?l:l.filter(function(x){return balde(x)===flt;}),P={};Object.keys(ARE).forEach(function(a){P[a]=v.filter(function(x){return AREA[x.mod]===a;});});
     var A=pTarefas(P.tar)+pGrupos("fin",P.fin,"",5)+pPessoal(D,P.pes,f),B=pNavios(D,P.nav)+pGrupos("vtr",P.vtr)+pGrupos("obr",P.obr);
     var ok=flt===""?["vtr","obr","fin"].filter(function(a){return!P[a].length;}).map(function(a){return aaVe(ARE[a][2])?ARE[a][0]:"";}).concat(P.pes.length||f.length||!aaVe("pessoal")?[]:["Pessoal"]).filter(Boolean):[];
-    $h("mu_hj").innerHTML=muPainelHoje();
+    $h("mu_hj").innerHTML=pdlHoje()+muPainelHoje();
     $h("hj_lista").innerHTML=(aaPerm()&&!aaMilitar()&&!AA_ABAS.some(function(a){return aaVe(a[0]);})?'<p class="hj-p hj-pe">Sua conta ainda não tem nenhuma aba liberada. Fale com o administrador.</p>':"")+'<div class="hj-g'+(A&&B?"":" um")+'">'+(A?'<div class="hj-col">'+A+'</div>':"")+(B?'<div class="hj-col">'+B+'</div>':"")+'</div>'+(ok.length?'<p class="hj-p hj-pe hj-dia-ok">Sem aviso em '+ok.join(", ").replace(/, ([^,]*)$/," e $1")+'.</p>':"");
     if(!entrou){entrou=true;[$h("hj_cab"),w.querySelector(".hj-g")].forEach(function(e){e.classList.add("entra");});setTimeout(function(){$h("hj_cab").classList.remove("entra");},1600);}
     if(fs){var nf=w.querySelector(fs);if(nf)nf.focus({preventScroll:true});}
@@ -24172,7 +24335,7 @@ function pesCards(){
       var k=td.getAttribute("data-key");if(!k)return;
       var v=td.textContent.trim();
       if(!v||v==="-"||v==="—")td.setAttribute("data-mxs","nil");
-      if(k==="disponibilidade")tr.setAttribute("data-mxst",/^dispon/i.test(v)?"ok":/aguard/i.test(v)?"wait":"off");
+      if(k==="disponibilidade")tr.setAttribute("data-mxst",/^(a bordo$|dispon)/i.test(v)?"ok":/aguard/i.test(v)?"wait":"off");
       else if(k==="feriasGozadas")g=parseInt(v,10)||0;
       else if(k==="feriasDisponiveis")d=parseInt(v,10)||0;
       else if(!PES_MAIN[k]&&ths[i])td.setAttribute("data-mxl",ths[i]);
