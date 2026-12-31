@@ -3121,7 +3121,8 @@ html.fx-off #obr_kpis .kpi.obr-pulse::after,html.fx-off .obr-card[data-g="seg"] 
 <!-- Obras OM — tarefas da Divisão de Administração: Lixo, Entulho, Obras (ocorrências/corretivas), Faxina diária e
      Pintura (plano anual + rotinas), mais preventivas e preparo de eventos.
      Chaves próprias criadas na primeira gravação: aa_obras_os_v1, aa_obras_prev_v1, aa_obras_pint_v1, aa_obras_evt_v1,
-     aa_obras_locais_v1, aa_obras_faxina_v1, aa_obras_lixo_v1, aa_obras_entulho_v1, aa_obras_pintrot_v1. -->
+     aa_obras_locais_v1, aa_obras_faxina_v1, aa_obras_lixo_v1, aa_obras_entulho_v1, aa_obras_pintrot_v1,
+     aa_obras_licpag_v1. -->
 <div class="wrap" role="main" id="viewObras" style="display:none;">
 <header>
   <div class="brand">
@@ -3169,9 +3170,9 @@ html.fx-off #obr_kpis .kpi.obr-pulse::after,html.fx-off .obr-card[data-g="seg"] 
 
 <div class="dt-section-head obr-part" id="obr_p_faxina" style="margin-top:20px">
   <div class="dt-title-wrap"><h3 class="dt-table-title">Faxina diária</h3><span class="lic-count" id="obr_faxina_count"></span></div>
-  <div class="nv-toolbar"><button class="nv-editbtn" data-obr="fax-hoje">✓ Concluir faxina de hoje</button><button class="nv-editbtn blue" data-rot-new="faxina">+ Ambiente</button></div>
+  <div class="nv-toolbar"><button class="nv-editbtn" data-obr="nova-licpag">Licpag</button><button class="nv-editbtn" data-obr="fax-hoje">✓ Concluir faxina de hoje</button><button class="nv-editbtn blue" data-rot-new="faxina">+ Ambiente</button></div>
 </div>
-<div class="obr-part-d">Ambientes, dias, turno e equipe. Faixa: últimos 7 dias (verde feita · vermelho sem registro · âmbar pendente hoje).</div>
+<div class="obr-part-d">Ambientes, dias, turno e equipe. Faixa: últimos 7 dias (verde feita · vermelho sem registro · âmbar pendente hoje). Feriado e licpag não contam; se caírem na sexta, a limpeza passa para a véspera. <b id="obr_licpag"></b></div>
 <div id="obr_faxina"></div>
 
 <div class="dt-section-head obr-part" id="obr_p_lixo" style="margin-top:20px">
@@ -5451,7 +5452,7 @@ async function regVolta(qual,a,rot){
 function regRot(p){return p&&p.i?regFrase(p.i)+(p.n>1?" (+"+(p.n-1)+")":""):"";}
 /* ── Em português: de que se trata cada item ── */
 var REG_CHAVE={ag_base:"Tarefa",ag_user:"Tarefa",ag_spots:"Faina do mural",ag_edits:"Tarefa",ag_instedit:"Ocorrência",ag_status:"Situação",ag_done:"Conclusão",ag_subtasks:"Etapas",ag_subsids:"Subsídios",ag_tships:"Navios da tarefa",ag_ships:"Andamento por navio",ag_hist:"Histórico",ag_nup:"Mensagem",ag_order:"Ordem das tarefas",ag_years:"Anos da Agenda",ag_obs:"Observações do relatório",ag_func:"Função do relatório",ag_op:"Operador",ag_feriados:"Feriados",aa_mq_cfg_v1:"Maquete 3D para todos",
-  aa_navios_ships_v1:"CONDEF",aa_navios_comissoes_v1:"Comissão",aa_navios_micondef_v1:"Mensagem do CONDEF",aa_clg_estoque_hist_v1:"Curva de estoque",aa_horas_readings_v1:"Leituras de horas",aa_ppss_v1:"Pedido de serviço",aa_vtr_v1:"Viatura",aa_vtr_uso_v1:"Uso de viatura",aa_vtr_sit_v1:"Situação de viatura",aa_vtr_km_v1:"Odômetro",aa_vtr_manut_v1:"Manutenção de viatura",aa_vtr_abast_v1:"Abastecimento",aa_vtr_cond_v1:"Condutor",aa_pessoal_v1:"Militar",aa_obras_faxina_v1:"Ambiente da faxina",aa_obras_lixo_v1:"Rotina de lixo",aa_obras_entulho_v1:"Entulho",aa_obras_pintrot_v1:"Rotina de pintura",aa_lic_emp_v1:"Empenho",aa_lic_extra_v1:"Atas",app_roles:"Conta",perfis:"Perfil",aa_audit_v1:"Lançamento"};
+  aa_navios_ships_v1:"CONDEF",aa_navios_comissoes_v1:"Comissão",aa_navios_micondef_v1:"Mensagem do CONDEF",aa_clg_estoque_hist_v1:"Curva de estoque",aa_horas_readings_v1:"Leituras de horas",aa_ppss_v1:"Pedido de serviço",aa_vtr_v1:"Viatura",aa_vtr_uso_v1:"Uso de viatura",aa_vtr_sit_v1:"Situação de viatura",aa_vtr_km_v1:"Odômetro",aa_vtr_manut_v1:"Manutenção de viatura",aa_vtr_abast_v1:"Abastecimento",aa_vtr_cond_v1:"Condutor",aa_pessoal_v1:"Militar",aa_obras_faxina_v1:"Ambiente da faxina",aa_obras_lixo_v1:"Rotina de lixo",aa_obras_entulho_v1:"Entulho",aa_obras_pintrot_v1:"Rotina de pintura",aa_obras_licpag_v1:"Licpag",aa_lic_emp_v1:"Empenho",aa_lic_extra_v1:"Atas",app_roles:"Conta",perfis:"Perfil",aa_audit_v1:"Lançamento"};
 var REG_AREA=[["agenda","Agenda"],["mural","Mural de fainas"],["pessoal","Pessoal"],["navios","CONDEF e Comissões"],["clg","CLG"],["horas","Horas de motores"],["ppss","PPSS"],["garagem","Garagem"],["obras","Obras OM"],["licitacoes","Finanças"],["contas","Contas e perfis"],["config","Configurações"]];
 var REG_CAMPO={tarefa:"Tarefa",desc:"Descrição",due:"Prazo",deadline:"Prazo desta ocorrência",dates:"Datas",date:"Data",dayrule:"Regra do dia",month:"Mês",day:"Dia",weekday:"Dia da semana",resp:"Responsável",respcat:"Categoria",cat:"Categoria",kind:"Recorrência",divisao:"Divisão",assunto:"Assunto",destino:"Destino",atraves:"Através",ref:"Referência",msg:"Mensagem",fimSerie:"Fim da série",from:"Demandante",steps:"Etapas",done:"Concluída",para:"Militar",paraN:"Quem realiza",porN:"Quem propôs",sit:"Situação",msgs:"Conversa",ag:"Na agenda",nome:"Nome",posto:"Posto",funcao:"Função",navio:"Navio",placa:"Placa",modelo:"Modelo",title:"Título",obs:"Observação",role:"Papel",permissoes:"Permissões",perfil:"Perfil",ajustes:"Ajustes",militar:"Militar da conta",status:"Situação",situacao:"Situação",prazo:"Prazo",km:"Quilometragem",data:"Data",estornado:"Estornado",action:"Lançamento",subsidioUnits:"Subunidades",repeteAnual:"Repete todo ano",exec:"Execuções",st:"Situação",feito:"Feito em",etapa:"Etapa",local:"Local",vol:"Volume (m³)",retirado:"Retirado em",gerado:"Gerado em",per:"Intervalo em dias",dias:"Dias da semana",turno:"Turno",checklist:"O que fazer",tinta:"Tinta",log:"Histórico",div:"Divisão",ano:"Ano",renov:"Renovação",renovaDe:"Renova o pedido",bnvcSit:"Situação na BNVC",bnvcEm:"Verificado em",bnvcPor:"Verificado por",bnvcPrev:"Previsão de conclusão",bnvcObs:"Observação da verificação",bnvcHist:"Verificações na BNVC"};
 var REG_FEZ={criou:"criou",editou:"mudou",excluiu:"excluiu",reordenou:"mudou a ordem",reset_password:"trocou a senha de",disable_user:"desativou",enable_user:"reativou",set_role_blocked:"tentou mudar o papel de"};
@@ -20150,12 +20151,12 @@ function pessoalAnosGravados(){
    Tarefas da div-administração com parte própria: Lixo, Entulho, Obras, Faxina diária e Pintura.
    Chaves próprias (criadas na primeira gravação): aa_obras_os_v1, aa_obras_prev_v1,
    aa_obras_pint_v1, aa_obras_evt_v1, aa_obras_locais_v1, aa_obras_faxina_v1, aa_obras_lixo_v1,
-   aa_obras_entulho_v1, aa_obras_pintrot_v1.
+   aa_obras_entulho_v1, aa_obras_pintrot_v1, aa_obras_licpag_v1.
    ═══════════════════════════════════════════════════════════ */
 (function(){
   var KEYS={os:"aa_obras_os_v1",prev:"aa_obras_prev_v1",pint:"aa_obras_pint_v1",evt:"aa_obras_evt_v1",loc:"aa_obras_locais_v1",
-    faxina:"aa_obras_faxina_v1",lixo:"aa_obras_lixo_v1",ent:"aa_obras_entulho_v1",pintrot:"aa_obras_pintrot_v1"};
-  var S={os:[],prev:[],pint:[],evt:[],loc:[],faxina:[],lixo:[],ent:[],pintrot:[]};
+    faxina:"aa_obras_faxina_v1",lixo:"aa_obras_lixo_v1",ent:"aa_obras_entulho_v1",pintrot:"aa_obras_pintrot_v1",lic:"aa_obras_licpag_v1"};
+  var S={os:[],prev:[],pint:[],evt:[],loc:[],faxina:[],lixo:[],ent:[],pintrot:[],lic:[]};
   var obrLoaded=false,obrInitP=null,pessoas=[];
   var flt={q:"",tipo:"",grav:"",local:"",kpi:""};
   var anoCrono=new Date().getFullYear();
@@ -20906,12 +20907,31 @@ function pessoalAnosGravados(){
   function rotUlt(r){var u="";(r.exec||[]).forEach(function(x){if(x.data>u)u=x.data;});return u;}
   function rotUltX(r){var u=null;(r.exec||[]).forEach(function(x){if(!u||x.data>u.data||(x.data===u.data&&String(x.ts)>String(u.ts)))u=x;});return u;}
   function rotFeito(r,d){return(r.exec||[]).some(function(x){return x.data===d;});}
-  function rotPrev(r,d){return r.modo!=="per"&&(r.dias||[]).indexOf(wd(d))>=0;}
+  /* Dia sem expediente para faxina e lixo: feriado marcado em ag_feriados ou licpag (aa_obras_licpag_v1: [{id:"lic_AAAA-MM",data}]).
+     A licpag vale só aqui: não entra em isBiz nem muda prazo da Agenda. Rotina de pintura não usa esta regra. */
+  function rotFolga(d){var x=isoD(d);return S.lic.some(function(l){return l.data===d;})?"Licpag":x&&feriadoNome(x)||"";}
+  function rotComFolga(r){return S.pintrot.indexOf(r)<0;}
+  function rotLimpeza(r){return S.faxina.indexOf(r)>=0&&r.tipo!=="arrumacao";}
+  // Sexta sem expediente: a limpeza passa para o último dia com expediente da mesma semana.
+  function rotVespera(r,d){
+    if(!rotLimpeza(r)||(r.dias||[]).indexOf(5)<0)return false;
+    var w=wd(d);if(w<1||w>4||rotFolga(d))return false;
+    for(var i=w+1;i<=5;i++)if(!rotFolga(addD(d,i-w)))return false;
+    return true;
+  }
+  function rotNoDia(r,d){return(r.dias||[]).indexOf(wd(d))>=0;}
+  function rotPrev(r,d){
+    if(r.modo==="per"||(r.desde&&d<r.desde))return false;
+    if(!rotComFolga(r))return rotNoDia(r,d);
+    return !rotFolga(d)&&(rotNoDia(r,d)||rotVespera(r,d));
+  }
   function rotFalt(r){var h=hoje(),n=0;for(var i=1;i<=7;i++){var d=addD(h,-i);if(r.desde&&d<r.desde)break;if(rotPrev(r,d)&&!rotFeito(r,d))n++;}return n;}
   function rotSt(r){
     if(r.modo==="per"){
       var u=rotUlt(r);if(!u)return{k:"sem",t:"Sem registro",c:"var(--c-amber)",d:null};
-      var px=addD(u,+r.per||30),d=dias(px);
+      var px=addD(u,+r.per||30);
+      if(rotComFolga(r)&&rotFolga(px))do px=addD(px,1);while(rotFolga(px)||wd(px)%6===0);
+      var d=dias(px);
       if(d<0)return{k:"atr",t:"Atrasada "+plural(-d,"dia","dias"),c:"var(--c-red)",d:d,px:px};
       if(d===0)return{k:"hoje",t:"Vence hoje",c:"var(--c-amber)",d:0,px:px};
       if(d<=7)return{k:"breve",t:"Em "+plural(d,"dia","dias"),c:"var(--c-amber)",d:d,px:px};
@@ -20920,9 +20940,10 @@ function pessoalAnosGravados(){
     var h=hoje(),f=rotFalt(r);
     if(!(r.dias||[]).length)return{k:"sem",t:"Sem dias definidos",c:"var(--text3)",falt:0};
     if(rotFeito(r,h))return{k:"feita",t:"Feita hoje",c:"var(--c-teal)",falt:f};
-    if(rotPrev(r,h))return{k:"hoje",t:"Pendente hoje",c:f?"var(--c-red)":"var(--c-amber)",falt:f};
+    if(rotPrev(r,h))return{k:"hoje",t:"Pendente hoje"+(rotNoDia(r,h)?"":" (antecipada)"),c:f?"var(--c-red)":"var(--c-amber)",falt:f};
     if(f)return{k:"atr",t:plural(f,"falta","faltas")+" na semana",c:"var(--c-red)",falt:f};
-    return{k:"ok",t:"Sem previsão hoje",c:"var(--c-teal)",falt:0};
+    var fo=rotComFolga(r)&&rotNoDia(r,h)?rotFolga(h):"";
+    return{k:"ok",t:fo?(fo==="Licpag"?"Licpag hoje":"Feriado hoje"):"Sem previsão hoje",c:"var(--c-teal)",falt:0};
   }
   function rotProg(r){
     if(r.modo==="per")return"a cada "+(+r.per||30)+" dias";
@@ -20932,7 +20953,7 @@ function pessoalAnosGravados(){
   }
   function rotMeta(t,r){
     var a=[r.local,rotProg(r)];
-    if(t==="faxina")a.push(r.turno?lbl(TURNOS,r.turno):"");
+    if(t==="faxina"){a.push(rotLimpeza(r)?"Limpeza":"Arrumação");a.push(r.turno?lbl(TURNOS,r.turno):"");}
     if(t==="lixo"){a.push(r.residuo?lbl(RESIDUOS,r.residuo):"");a.push(r.destino?lbl(DESTINOS,r.destino):"");}
     if(t==="pintrot")a.push(r.tinta);
     a.push(r.resp?"👤 "+r.resp:"");
@@ -20957,7 +20978,7 @@ function pessoalAnosGravados(){
     el.innerHTML='<div class="obr-rot-grid">'+l.map(function(r){
       var s=rotSt(r),u=rotUltX(r),viz="";
       if(r.modo==="per"){var per=+r.per||30,ult=rotUlt(r),fr=ult?Math.max(0,Math.min(100,Math.round((-dias(ult))*100/per))):100;viz='<div class="obr-meter" title="Ciclo consumido"><div style="width:'+fr+'%"></div></div><small>'+(ult?"Próxima "+brc(s.px):"Informe a última execução")+'</small>';}
-      else{viz='<div class="obr-days" aria-label="Últimos 7 dias">';for(var i=6;i>=0;i--){var d=addD(h,-i),c=rotFeito(r,d)?"f":!rotPrev(r,d)?"n":i===0?"p":(r.desde&&d<r.desde)?"n":"m";viz+='<span class="obr-day '+c+(i===0?" t":"")+'" title="'+DSEM[wd(d)]+" "+brc(d)+": "+({f:"feita",m:"sem registro",p:"pendente",n:"sem previsão"})[c]+'"><i></i>'+DSEM[wd(d)].charAt(0)+'</span>';}viz+='</div>';}
+      else{viz='<div class="obr-days" aria-label="Últimos 7 dias">';for(var i=6;i>=0;i--){var d=addD(h,-i),c=rotFeito(r,d)?"f":!rotPrev(r,d)?"n":i===0?"p":(r.desde&&d<r.desde)?"n":"m";viz+='<span class="obr-day '+c+(i===0?" t":"")+'" title="'+DSEM[wd(d)]+" "+brc(d)+": "+({f:"feita",m:"sem registro",p:"pendente",n:rotNoDia(r,d)&&rotComFolga(r)&&rotFolga(d)?esc("sem expediente, "+rotFolga(d)):"sem previsão"})[c]+'"><i></i>'+DSEM[wd(d)].charAt(0)+'</span>';}viz+='</div>';}
       return'<div class="obr-rot" data-rid="'+r.id+'" tabindex="0" style="--st:'+s.c+'">'+
         '<div class="obr-rot-h"><b>'+esc(r.nome)+'</b><span class="obr-st">'+esc(s.t)+'</span></div>'+
         '<small>'+esc(rotMeta(t,r))+'</small>'+viz+
@@ -21017,7 +21038,7 @@ function pessoalAnosGravados(){
       fld("Programação",'<select id="rf_modo"><option value="sem"'+(d.modo!=="per"?" selected":"")+'>Dias da semana</option><option value="per"'+(d.modo==="per"?" selected":"")+'>A cada N dias</option></select>')+
       '<div class="fld" id="rf_per_w"><label>A cada (dias)</label>'+inp("rf_per",d.per||30,"number",' min="1"')+'</div>'+
       '<div class="fld full" id="rf_dias_w"><label>Dias</label>'+diasHtml+'</div>'+
-      (t==="faxina"?fld("Turno",'<select id="rf_turno">'+opts(TURNOS,d.turno)+'</select>')+fld("O que fazer (um item por linha)",'<textarea id="rf_ck" style="min-height:90px">'+esc(d.checklist||"")+'</textarea>',true):"")+
+      (t==="faxina"?fld("Tipo",'<select id="rf_tipo">'+opts([["limpeza","Limpeza (sexta sem expediente passa para a véspera)"],["arrumacao","Arrumação (não muda de dia)"]],d.tipo||"limpeza")+'</select>')+fld("Turno",'<select id="rf_turno">'+opts(TURNOS,d.turno)+'</select>')+fld("O que fazer (um item por linha)",'<textarea id="rf_ck" style="min-height:90px">'+esc(d.checklist||"")+'</textarea>',true):"")+
       (t==="lixo"?fld("Resíduo",'<select id="rf_res">'+opts(RESIDUOS,d.residuo)+'</select>')+fld("Destino",'<select id="rf_dest">'+opts(DESTINOS,d.destino)+'</select>')+fld("Horário",inp("rf_hora",d.hora,"time")):"")+
       (t==="pintrot"?fld("Tinta / material",inp("rf_tinta",d.tinta,"text",' placeholder="Ex.: esmalte sintético branco"')):"")+
       fld("Observações",'<textarea id="rf_obs">'+esc(d.obs||"")+'</textarea>',true)+'</div>'+
@@ -21033,7 +21054,7 @@ function pessoalAnosGravados(){
       var x=r||{id:nid(t.slice(0,3)),desde:hoje(),exec:[]};
       commit((novo?(C.item==="rotina"?"Nova ":"Novo "):"Editar ")+C.item+" ("+C.nome+"): "+val("rf_nome"),function(){
         x.nome=val("rf_nome");x.local=val("rf_loc");x.resp=val("rf_resp");x.modo=modo;x.dias=ds;x.per=Math.max(1,parseInt(val("rf_per"),10)||30);x.obs=val("rf_obs");
-        if(t==="faxina"){x.turno=val("rf_turno");x.checklist=val("rf_ck");}
+        if(t==="faxina"){x.tipo=val("rf_tipo");x.turno=val("rf_turno");x.checklist=val("rf_ck");}
         if(t==="lixo"){x.residuo=val("rf_res");x.destino=val("rf_dest");x.hora=val("rf_hora");}
         if(t==="pintrot")x.tinta=val("rf_tinta");
         if(novo)S[t].push(x);
@@ -21043,6 +21064,39 @@ function pessoalAnosGravados(){
     function vis(){var p=val("rf_modo")==="per";$o("rf_per_w").style.display=p?"":"none";$o("rf_dias_w").style.display=p?"none":"";}
     $o("rf_modo").onchange=vis;vis();
     if(!novo)ligaExcluirExec(function(){var y=byId(S[t],r.id);return y&&y.exec||[];},C.nome+": "+r.nome,C.scope,r.id,function(){fichaRot(t,r.id);});
+  }
+
+  /* Licpag: uma por mês, a sexta ou a segunda útil depois do pagamento (1º dia útil). */
+  var licMes0=null;
+  function licDia(d){return DSEM[wd(d)].toLowerCase()+" "+brc(d);}
+  function fichaLicpag(){
+    var h=hoje();if(!licMes0||licMes0<h.slice(0,7))licMes0=h.slice(0,7);
+    var ed=typeof aaEdita!=="function"||aaEdita("obras"),y=+licMes0.slice(0,4),m=+licMes0.slice(5)-1,l="";
+    for(var i=0;i<3;i++){
+      var q=new Date(y,m+i,1),pg=nthBiz(q.getFullYear(),q.getMonth(),1),ym=dstr(q).slice(0,7),at=S.lic.find(function(x){return x.data.slice(0,7)===ym;}),op=[];
+      [5,1].forEach(function(w){var z=new Date(pg);do z.setDate(z.getDate()+1);while(z.getDay()!==w||!isBiz(z));op.push(dstr(z));});
+      op.sort();if(at&&op.indexOf(at.data)<0)op.push(at.data);
+      l+='<div class="fer-i" style="flex-wrap:wrap"><span>'+MESES[q.getMonth()]+"/"+q.getFullYear()+'<br><small>pagamento '+licDia(dstr(pg))+'</small></span>'+
+        op.map(function(d){var on=at&&at.data===d;return'<button type="button" class="gar-act'+(on?" pri":"")+'" data-lic="'+d+'" aria-pressed="'+!!on+'"'+(ed?"":" disabled")+'>'+(on?"✓ ":"")+licDia(d)+'</button>';}).join("")+'</div>';
+    }
+    modal("Licpag",'<div class="fer-nota">Toque no dia confirmado; toque de novo para tirar. Nesse dia não há faxina nem lixo. Os prazos da Agenda não mudam.</div>'+l+
+      (ed?'<div class="fer-add"><input type="date" id="lic_d" aria-label="Outro dia de licpag"><button type="button" class="bsave" id="lic_ok">Lançar outro dia</button></div>':""),
+      [{t:"Meses seguintes",cls:"bcancel",fn:function(){licMes0=dstr(new Date(y,m+3,1)).slice(0,7);fichaLicpag();}},{t:"Fechar",cls:"bcancel",fn:function(){licMes0=null;fechar();}}]);
+    function grava(d,tira){
+      var ym=d.slice(0,7);
+      commit(tira?"Licpag retirada: "+br(d):"Licpag em "+br(d),function(){S.lic=S.lic.filter(function(x){return x.data.slice(0,7)!==ym;});if(!tira)S.lic.push({id:"lic_"+ym,data:d});},"lic_"+ym,"obras_licpag")
+        .then(function(){toast(tira?"Licpag de "+brc(d)+" retirada":"✓ Licpag lançada: "+licDia(d),"ok");fichaLicpag();});
+    }
+    document.querySelectorAll("#obrBg [data-lic]").forEach(function(b){b.onclick=function(){grava(b.dataset.lic,b.getAttribute("aria-pressed")==="true");};});
+    if(ed)$o("lic_ok").onclick=function(){
+      var d=val("lic_d");if(!d){$o("lic_d").focus();return;}
+      if(!isBiz(isoD(d))){toast("Esse dia já não tem expediente.","err");return;}
+      licMes0=d.slice(0,7);grava(d);
+    };
+  }
+  function renderLicpag(){
+    var el=$o("obr_licpag"),h=hoje(),l=S.lic.filter(function(x){return x.data>=h;}).map(function(x){return x.data;}).sort();
+    if(el)el.textContent=l.length?"Licpag: "+l.map(licDia).join(", ")+".":"Nenhuma licpag lançada.";
   }
 
   function carregarRotBase(t,silencioso){
@@ -21218,7 +21272,7 @@ function pessoalAnosGravados(){
   }
   function render(){
     if(!obrLoaded)return;
-    renderFiltros();renderKpis();renderAlertas();renderOnboard();renderNav();renderBoard();renderRot("faxina");renderRot("lixo");renderEnt();renderCrono();renderPrev();renderEvt();renderPint();renderRot("pintrot");renderStats();
+    renderFiltros();renderKpis();renderAlertas();renderOnboard();renderNav();renderBoard();renderLicpag();renderRot("faxina");renderRot("lixo");renderEnt();renderCrono();renderPrev();renderEvt();renderPint();renderRot("pintrot");renderStats();
   }
   renderObras=render;
   obrInit=function(){return obrInitP||(obrInitP=(async function(){
@@ -21229,7 +21283,7 @@ function pessoalAnosGravados(){
       var rb=up(e.target,"data-rot-base",v);if(rb){carregarModelo(rb.getAttribute("data-rot-base"));return;}
       var b=up(e.target,"data-obr",v);if(!b)return;
       var a=b.getAttribute("data-obr");
-      if(a==="novo-ent"){fichaEnt(null);return;}if(a==="modelos"){carregarTodosModelos();return;}if(a==="fax-hoje"){concluirFaxinaHoje();return;}if(a==="csv-reg"){exportarRegistros();return;}
+      if(a==="novo-ent"){fichaEnt(null);return;}if(a==="modelos"){carregarTodosModelos();return;}if(a==="nova-licpag"){fichaLicpag();return;}if(a==="fax-hoje"){concluirFaxinaHoje();return;}if(a==="csv-reg"){exportarRegistros();return;}
       if(a==="nova-os")fichaOS(null);else if(a==="nova-prev")fichaPrev(null);else if(a==="nova-pint")fichaPint(null);else if(a==="novo-evt")fichaEvt(null);
       else if(a==="locais")fichaLocais();else if(a==="quadro")abrirQuadro();else if(a==="csv")exportarCSV();else if(a==="plano-base")carregarPlanoBase();else if(a==="chuva")fichaEvt(null,"chuva");
     });
@@ -21244,7 +21298,7 @@ function pessoalAnosGravados(){
     obrLoaded=true;
   })().catch(function(e){obrInitP=null;throw e;}));};
   syncMods.push({view:"viewObras",
-    own:function(k){return k.indexOf("aa_obras_")===0;},
+    own:function(k){return k.indexOf("aa_obras_")===0||k==="ag_feriados";},
     loaded:function(){return obrLoaded;},
     reload:carregar,
     render:function(){render();}});
