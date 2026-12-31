@@ -9326,7 +9326,7 @@ document.getElementById("feriadosbtn").onclick=function(){openFeriados();};
    Aqui não entram placa, nome de prédio ou sala, medida nem coordenada: isso é do pacote privado, que baixa do
    Supabase depois do login (mqTrazer) e só com um painel aberto à vista.
    ═══════════════════════════════════════════════════════════ */
-var MQ_PACOTES=[["C7","4c743fe109c7dbed179791993f377cbc6d29953f2223b2b360a8e87e31be7388"],["C5","dde1b8c8a1401ff6c8b4127b1cb2f8be4422c5a43319ffdc3a576942cecc1924"]]; // pasta no balde "maquete" e o selo (sha256) do manifesto dela, a mais nova primeiro: enquanto ela não está no balde, vale a seguinte
+var MQ_PACOTES=[["C8","19df415d36eeef4870a29a2cb2dfc853529a68f7436028d9a9dcb8888bb30e24"],["C7","4c743fe109c7dbed179791993f377cbc6d29953f2223b2b360a8e87e31be7388"],["C5","dde1b8c8a1401ff6c8b4127b1cb2f8be4422c5a43319ffdc3a576942cecc1924"]]; // pasta no balde "maquete" e o selo (sha256) do manifesto dela, a mais nova primeiro: enquanto ela não está no balde, vale a seguinte
 var MQ_VERSAO=MQ_PACOTES[0][0],MQ_MANIFESTO=MQ_PACOTES[0][1];
 var MQ_PADRAO_LIGADO=false; // vira true quando a Garagem 3D for aprovada
 var MQ_PO_ESTAVEL="bom";    // restrição (PO) dentro do prazo conta como em dia, com a sigla à vista
@@ -9613,7 +9613,8 @@ var MQ_CSS="*{box-sizing:border-box;margin:0}:host{display:block}button{font:inh
   ".pl{position:relative;height:clamp(360px,58vh,680px);border-top:1px solid var(--border);background:#141b20;overflow:hidden}.pl[hidden]{display:none}.pn,.ce,.et{position:absolute;inset:0}.ce{isolation:isolate}.et{overflow:hidden;pointer-events:none}"+
   ".tg{position:absolute;left:0;top:0;display:flex;gap:6px;align-items:center;padding:3px 9px;border-radius:99px;background:rgba(14,20,26,.82);color:#fff;font-size:var(--fs-data);font-weight:600;white-space:nowrap;will-change:transform}.tg[hidden]{display:none}.tg.vz{border:1px dashed rgba(255,255,255,.65);border-radius:var(--r-md);max-width:170px;white-space:normal;text-align:center;line-height:1.3}.tg .sg,.tg .n{color:#fff}"+
   ".bt{position:absolute;left:10px;right:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;pointer-events:none}.bt.a{top:10px}.bt.z{bottom:10px}.bt .sp{flex:1}.bt button,.mi{pointer-events:auto;min-height:32px;padding:4px 11px;border:1px solid rgba(255,255,255,.2);border-radius:var(--r-md);background:rgba(14,20,26,.72);color:#fff}.mi{border-color:transparent;font-weight:600;line-height:22px}.bt button:hover:not(:disabled){border-color:#fff}.bt button:disabled{opacity:.45;cursor:default}.bt button[aria-pressed=true]{background:#fff;color:#141b20}"+
-  ".bt.z.mt{container-type:inline-size}@container (max-width:1145px){.bt.z.mt button{padding-inline:10px}}@container (max-width:1045px){.bt.z.mt button{padding-inline:8px;font-size:12px}}"+
+  ".bt.z.mt{flex-wrap:nowrap;justify-content:center}.fx{display:flex;gap:inherit;min-width:0;margin:-9px 0;padding:9px 0;overflow-x:auto;scrollbar-width:none;pointer-events:auto;overscroll-behavior-x:contain}.fx button{flex:none}.fx.e{-webkit-mask:linear-gradient(90deg,transparent 34px,#000 78px);mask:linear-gradient(90deg,transparent 34px,#000 78px)}.fx.d{-webkit-mask:linear-gradient(270deg,transparent 34px,#000 78px);mask:linear-gradient(270deg,transparent 34px,#000 78px)}.fx.e.d{-webkit-mask:linear-gradient(90deg,transparent 34px,#000 78px,#000 calc(100% - 78px),transparent calc(100% - 34px));mask:linear-gradient(90deg,transparent 34px,#000 78px,#000 calc(100% - 78px),transparent calc(100% - 34px))}"+
+  ".bt .rl{position:absolute;width:34px;padding:0;font-size:19px;line-height:1}.bt .rl[hidden]{display:none}.rl.e{left:0}.rl.d{right:0}.bt.m{top:50%;transform:translateY(-50%)}.bt.m button{max-width:210px;min-height:40px;gap:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bt.m i{font-style:normal;font-size:19px;line-height:1}"+
   ".ms{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:80%;padding:8px 14px;border-radius:var(--r-md);background:rgba(14,20,26,.82);color:#fff;text-align:center;pointer-events:none}.ms:empty{display:none}.ms.b2{top:auto;bottom:56px;transform:translateX(-50%)}"+
   ".fl{position:absolute;top:0;right:0;bottom:0;width:340px;max-width:60%;overflow:auto;background:var(--solid,var(--surface))}.fl:empty{display:none}.pl.fi .bt{right:350px}.mv{padding:3px 0;font-variant-numeric:tabular-nums}"+
   ":host(.cheia) .cx{height:100%;display:flex;flex-direction:column;border:0;border-radius:0}:host(.cheia) .pl{flex:1;height:auto;min-height:0}:host(.cheia) [data-r=corpo]{display:none}"+
@@ -9886,9 +9887,14 @@ function mqPoePalco(aba,p,fechado){
 }
 function mqFazPalco(){
   var no=mqV.no=document.createElement("div");no.className="pn";
-  no.innerHTML='<div class="ce"></div><div class="et" aria-hidden="true"><div class="tg" hidden></div><div class="tg" hidden></div></div><div class="bt a"></div><div class="bt z"></div><div class="ms" role="status"></div>';
+  no.innerHTML='<div class="ce"></div><div class="et" aria-hidden="true"><div class="tg" hidden></div><div class="tg" hidden></div></div><div class="bt a"></div><div class="bt m"></div><div class="bt z"></div><div class="ms" role="status"></div>';
   no.addEventListener("pointerdown",function(e){if(e.target.tagName==="CANVAS")e.target.focus({preventScroll:true});});
   mqTrava(no.querySelector(".ce"));
+  no.addEventListener("keydown",mqTecla,true);
+  no.addEventListener("pointerover",function(e){var b=e.target.closest&&e.target.closest("[data-op=vista]");mqAcende(b?b.dataset.lu:null);});
+  no.addEventListener("pointerleave",function(){mqAcende(null);});
+  no.querySelector(".bt.z").addEventListener("scroll",mqBeiras,true);
+  new ResizeObserver(function(){mqCentra(true);}).observe(no);
   mqV.olho=new IntersectionObserver(function(l){
     mqV.vista=l[l.length-1].isIntersecting;
     if(mqV.m)mqV.m.visivel(mqV.vista);
@@ -9972,7 +9978,7 @@ function mqAviso3d(a){
 /* Caminho, lugares e vistas. Nome de prédio e de vista vem do pacote. */
 function mqBarra3d(){
   var no=mqV.no,m=mqV.m,p=mqP[mqV.aba];if(!no||!p)return;
-  var a="",z="",e=m&&m.pronta()?m.estado():null,cheia=p.sec.classList.contains("cheia");
+  var a="",z="",md="",e=m&&m.pronta()?m.estado():null,cheia=p.sec.classList.contains("cheia");
   if(e){
     if(e.lugar==="cais"&&!m.cena("cais").mqAviso)mqPresenca(); // o cais montou depois das lanchas
     var ct={},ln=MQ_LUGARES.find(function(l){return l[0]===e.lugar;})[1],id=e.destino,nm=id&&id!==e.lugar?(mqCurto(id)||m.nome(id)||""):"";
@@ -9981,14 +9987,53 @@ function mqBarra3d(){
     var vs=m.vistas(),mt=vs.length>7,tc='<button type="button" data-op="cheia">'+(cheia?"Sair da tela cheia":"Tela cheia")+'</button>'; // OM inteira: as vistas enchem a linha de baixo e a tela cheia sobe
     a='<button type="button" data-op="volta" title="Voltar" aria-label="Voltar"'+(e.podeVoltar?"":" disabled")+'>←</button><span class="mi">'+esc(ln+(nm?" › "+nm:""))+'</span><span class="sp"></span>'+
       (so.length>1?so.map(function(l){return'<button type="button" data-op="lugar" data-lu="'+l+'" aria-pressed="'+(alvo===l)+'">'+esc(MQ_LUGARES.find(function(x){return x[0]===l;})[1])+(ct[l]?" · "+ct[l]:"")+'</button>';}).join(""):"")+(mt?tc:"");
-    z=vs.map(function(v){return'<button type="button" data-op="vista" data-lu="'+esc(v.id)+'" aria-pressed="'+(e.destino===v.id&&!e.indo)+'">'+esc(v.nome||mqCurto(v.id)||v.id)+'</button>';}).join("")+(mt?"":'<span class="sp"></span>'+tc);
+    z=vs.map(function(v){return'<button type="button" data-op="vista" data-lu="'+esc(v.id)+'" aria-pressed="'+(e.destino===v.id&&!e.indo)+'">'+esc(v.nome||mqCurto(v.id)||v.id)+'</button>';}).join("");
+    z=mt?'<div class="fx">'+z+'</div><button type="button" class="rl e" data-op="rola" data-lu="-1" aria-label="Botões anteriores" hidden>‹</button><button type="button" class="rl d" data-op="rola" data-lu="1" aria-label="Mais botões" hidden>›</button>':z+'<span class="sp"></span>'+tc;
+    var pt=mqPerto();
+    md=mqSeta(pt[0],vs,0)+'<span class="sp"></span>'+mqSeta(pt[1],vs,1);
   }
-  [[".a",a],[".z",z]].forEach(function(x){
-    var el=no.querySelector(".bt"+x[0]);if(el._h===x[1])return;el.classList.toggle("mt",!!mt);
-    var f=el.getRootNode().activeElement,q=f&&el.contains(f)?'[data-op="'+f.dataset.op+'"]'+(f.dataset.lu?'[data-lu="'+f.dataset.lu+'"]':""):"";
+  [[".a",a],[".m",md],[".z",z]].forEach(function(x){
+    var el=no.querySelector(".bt"+x[0]);if(el._h===x[1])return;if(x[0]===".z")el.classList.toggle("mt",!!mt);
+    var fx=el.querySelector(".fx"),onde=fx?fx.scrollLeft:0;
+    var f=el.getRootNode().activeElement,q=f&&el.contains(f)?'[data-op="'+f.dataset.op+'"]'+(f.dataset.i?'[data-i="'+f.dataset.i+'"]':f.dataset.lu?'[data-lu="'+f.dataset.lu+'"]':""):""; // na seta, o foco fica do lado em que estava
     el._h=x[1];el.innerHTML=x[1];if(q&&(f=el.querySelector(q)))f.focus({preventScroll:true});
+    if(fx=el.querySelector(".fx")){fx.scrollLeft=onde;mqCentra(!onde);}
   });
   mqEtiquetas();
+}
+/* Faixa de botões da OM inteira: uma linha só, que rola; o botão da vista de agora vai para o meio. */
+function mqCentra(ja){
+  var f=mqV.no&&mqV.no.querySelector(".fx"),b=f&&f.querySelector("[aria-pressed=true]");if(!f)return;
+  if(b)f.scrollTo({left:b.offsetLeft-f.offsetLeft-(f.clientWidth-b.offsetWidth)/2,behavior:ja||mqLento()?"auto":"smooth"});
+  mqBeiras();
+}
+function mqBeiras(){
+  var f=mqV.no&&mqV.no.querySelector(".fx");if(!f)return;
+  [["e",f.scrollLeft>2],["d",f.scrollLeft+f.clientWidth<f.scrollWidth-2]].forEach(function(x){f.classList.toggle(x[0],x[1]);f.parentNode.querySelector(".rl."+x[0]).hidden=!x[1];});
+}
+/* Quem está à esquerda e à direita do que se vê: a maquete sabe a ordem (do pacote C8 em diante). */
+function mqPerto(){
+  var m=mqV.estado==="pronta"?mqV.m:null,c=m&&m.pronta()?m.cena(m.lugar()):null;
+  return c&&c.vizinhas&&!m.estado().indo?c.vizinhas():[null,null];
+}
+function mqSeta(id,vs,dir){
+  if(!id)return"";
+  var x=mqP[mqV.aba].itens&&mqP[mqV.aba].itens[id],v=vs.find(function(v){return v.id===id;}),nm=esc((v&&v.nome)||(x&&x.nome)||mqCurto(id)||mqV.m.nome(id)||""),s="<i>"+(dir?"›":"‹")+"</i>";
+  return'<button type="button" data-op="anda" data-i="'+dir+'" data-lu="'+esc(id)+'" title="'+nm+(dir?" (tecla →)":" (tecla ←)")+'" aria-label="Ir para '+nm+'">'+(dir?nm+s:s+nm)+'</button>';
+}
+/* Navio e viatura levam a ficha junto. */
+function mqAnda(id){
+  var m=mqV.m,p=mqP[mqV.aba];if(!id||!p)return false;
+  mqAcende(null);mqSeleciona(mqV.aba,/^(me|vt)-/.test(id)&&p.itens&&p.itens[id]?id:null);m.irPara(m.lugar(),id);return true;
+}
+function mqTecla(e){
+  if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight"||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+  if(mqAnda(mqPerto()[e.key==="ArrowLeft"?0:1])){e.stopPropagation();e.preventDefault();}
+}
+/* Cursor no botão: a maquete mostra qual é o prédio. */
+function mqAcende(id){
+  var m=mqV.estado==="pronta"?mqV.m:null,c=m&&m.pronta()?m.cena(m.lugar()):null;if(!c||!c.destacar||(mqV.aceso||null)===(id||null))return;
+  mqV.aceso=id||null;c.destacar(id||null);
 }
 /* Duas etiquetas: a do objeto escolhido e a do que está sob o cursor. */
 function mqEtiquetas(){
@@ -9996,6 +10041,7 @@ function mqEtiquetas(){
   var e=m&&m.pronta()?m.estado():null,sel=p.sel&&p.sel.split("/")[0],s=mqV.sobre,l=no.querySelectorAll(".tg:not(.vz)");
   [sel?{id:sel}:null,s&&s.id!==sel?s:null].forEach(function(a,i){
     var el=l[i],c=e&&e.lugar==="cais"?m.cena("cais"):null,t=a&&e&&e.troca==="parado"&&!(c&&(c.mqFora||[]).indexOf(a.id)>=0)?m.tela(a.id):null; // berço vago tem a etiqueta dele
+    if((!t||t.fora||t.atras)&&a&&a.x!=null&&e&&!e.emMovimento)t={x:a.x,y:a.y-6}; // prédio que aparece só em parte: o nome fica junto do cursor
     if(!t||t.fora||t.atras){el.hidden=true;return;}
     var x=p.itens&&p.itens[a.id],h=(x?mqIco(x.a.nivel):"")+"<span>"+esc(x?x.nome:mqCurto(a.id)||a.nome||m.nome(a.id)||"")+"</span>"+(x&&x.sigla?'<em class="sg '+esc(x.sigla)+'">'+esc(x.sigla)+"</em>":"");
     if(el._h!==h){el._h=h;el.innerHTML=h;}
@@ -10119,7 +10165,8 @@ function mqEsc(){
   return false;
 }
 document.addEventListener("keydown",function(e){ // com a maquete à vista, o Esc vale também sem foco em nada; em tela cheia, sempre
-  var p=mqP[mqV.aba];if(e.key!=="Escape"||!p||p.sec.contains(e.target))return;
+  var p=mqP[mqV.aba];if(p&&!document.querySelector(".mbg.open")&&(e.target===document.body&&mqV.vista&&p.sec.offsetParent&&!mqPreso()||p.sec.classList.contains("cheia")&&e.composedPath().indexOf(mqV.no)<0))mqTecla(e);
+  if(e.key!=="Escape"||!p||p.sec.contains(e.target))return;
   if((p.sec.classList.contains("cheia")||e.target===document.body&&mqV.vista&&p.sec.offsetParent&&!mqPreso())&&mqEsc()){e.stopPropagation();e.preventDefault();}
 },true);
 function mqOp3d(s){
@@ -10128,10 +10175,12 @@ function mqOp3d(s){
   else if(s.op==="limpa"){mqLimpaPacote().then(function(){toast("Pacote da maquete apagado deste aparelho. Baixa de novo quando precisar.","ok");});}
   else if(s.op==="qual"){mqGravaPref(function(p){p.qualidade=s.lu;});if(mqV.m)mqV.m.qualidade(s.lu);mqAtualiza();}
   else if(s.op==="agua"){mqGravaPref(function(p){p.agua=!p.agua;});if(mqV.m)mqV.m.agua(mqPref().agua);mqAtualiza();}
+  else if(s.op==="rola"){var fx=mqV.no&&mqV.no.querySelector(".fx");if(fx)fx.scrollBy({left:+s.lu*fx.clientWidth*.7,behavior:mqLento()?"auto":"smooth"});}
   else if(!m)return;
+  else if(s.op==="anda")mqAnda(s.lu);
   else if(s.op==="volta")mqVolta();
   else if(s.op==="lugar"){mqSeleciona(mqV.aba,null);m.irPara(s.lu);}
-  else if(s.op==="vista"){mqSeleciona(mqV.aba,null);m.irPara(m.lugar(),s.lu);}
+  else if(s.op==="vista"){mqAcende(null);mqSeleciona(mqV.aba,null);m.irPara(m.lugar(),s.lu);}
   else if(s.op==="cheia")mqCheia(!mqP[mqV.aba].sec.classList.contains("cheia"));
   else if(s.op==="mede")mqMede();
 }
@@ -10193,7 +10242,7 @@ window.aaMq={modelos:mqModelos,versao:MQ_VERSAO,ligado:mqLigado,ir:mqIr,focar:mq
     semNavio:mqOrdem.reduce(function(l,a){var r=mqRes[a]&&mqRes[a].base;return l.concat(((r&&r.semNavio)||[]).filter(function(n){return l.indexOf(n)<0;}));},[])};}};
 /* MQ-OM: todos os prédios, na aba Obras OM. Não tem dado próprio: as viaturas seguem os lançamentos da Garagem (mqFrota). */
 mqRegistrar({aba:"om",view:"obras",rotulo:"OM inteira",areas:["quartel"],quem:aaVeOm,semFaixa:true,camada:function(){return{};},
-  cabecalho:function(el){var n=MQ_PACOTES[0][0];el.textContent=MQ_VERSAO===n?"Clique em um prédio, ou use os botões de baixo. A seta ou o Esc volta uma tela.":"Falta colocar a pasta "+n+" no balde da maquete. Rode antes o maquete-om.sql, que fecha a OM inteira.";}});
+  cabecalho:function(el){var n=MQ_PACOTES[0][0];el.textContent=MQ_VERSAO===n?"Clique em um prédio ou use os botões de baixo. As setas dos lados, ou ← e → no teclado, levam ao vizinho. Esc volta uma tela.":"Esta é a versão anterior da maquete: falta colocar a pasta "+n+" no balde.";}});
 /* FIM MQ-PONTE */
 
 /* MQ-CONDEF: a regra do navio (condição, restrições, prazos e mensagens do SIGAD). Pura: recebe os dados e o dia. */
