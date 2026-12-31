@@ -10836,7 +10836,11 @@ var SPLASH_MIN_MS=450; // piso só para a animação de entrada não piscar; o r
      execução (regra de 31/12/2026); os outros aparecem apagados. O que já foi renovado dá lugar ao novo. */
   function navPpssAnoDe(p){return window.aaPpss?aaPpss.ano(p):CUR_YEAR;}
   function navPpssTrava(p){return navPpssAnoDe(p)<CUR_YEAR&&!(window.aaPpss&&aaPpss.segue(p));}
-  function navPpssMsg(){return"Solicite ao Navio a atualização do PPSS no ano de "+CUR_YEAR+".";}
+  // O Navio atualiza o PPSS dele; CHN-4, AvBs e LHAIs o próprio CHN-4 renova. `l`: os pedidos de que o aviso fala.
+  function navPpssMsg(l){
+    if(!window.aaPpss||!l.length||aaPpss.doNavio(l[0]))return"Solicite ao Navio a atualização do PPSS no ano de "+CUR_YEAR+".";
+    return l.some(aaPpss.renova)?"Renove o PPSS para "+CUR_YEAR+" em Renovar PPSS "+(CUR_YEAR-1)+".":"PPSS encerrado não se renova. Se ainda for preciso, crie um de "+CUR_YEAR+".";
+  }
   function navPpssDoMeio(ship){
     var sn=normNm(ship.nome),m={},ren={};
     navPpssArq.concat(navPpssCache).forEach(function(p){if(p&&p.id&&sn&&normNm(p.navio).indexOf(sn)>=0)m[p.id]=p;});
@@ -10923,7 +10927,7 @@ var SPLASH_MIN_MS=450; // piso só para a animação de entrada não piscar; o r
         '<div class="ps-num">'+esc(p.descricao||"—")+'</div>'+
         '<div class="ps-meta">'+esc([p.tipo,"Nº "+(p.numero||"—"),p.situacao||"Sem situação",p.omps].filter(Boolean).join(" · "))+'</div>'+
         (s?'<div class="ps-meta vp-pq">Parecido em: '+esc(s.por||"descrição")+(a<A&&!tr?" · em execução, veio de "+a:"")+'</div>':'')+
-        (tr&&s?'<div class="vp-msg">'+esc(navPpssMsg())+'</div>':'')+'</div>'+
+        (tr&&s?'<div class="vp-msg">'+esc(navPpssMsg([p]))+'</div>':'')+'</div>'+
         (eu?'<span class="vp-tag">Vinculado</span>':'')+'</div>';
     }
     function secao(t,l,vazio,aviso,q){
@@ -10935,14 +10939,14 @@ var SPLASH_MIN_MS=450; // piso só para a animação de entrada não piscar; o r
     body.innerHTML='<div class="vp-h"><b class="vp-n">'+esc(cod||"•")+'</b><div><div class="vp-e">'+esc(eq||(cod?"Equipamento sem nome cadastrado":txt))+(cod?' <button type="button" class="vp-l" data-nome>'+(eq?"Corrigir nome":"Informar nome")+'</button>':'')+'</div>'+
       '<div class="ps-meta">'+esc([ship.nome,mic&&mic.onde,prazo&&prazo!=="—"?"prazo "+prazo:"sem prazo"].filter(Boolean).join(" · "))+'</div>'+
       '</div></div>'+navMicHtml(ship,txt)+
-      (cur?'<div class="vp-at"><div><b>'+esc(atual?"Vinculado ao PPSS Nº "+(atual.numero||"—"):"Vinculado a um PPSS que não está mais na lista")+'</b>'+(atual?'<div class="ps-meta">'+esc([atual.descricao,atual.situacao].filter(Boolean).join(" · "))+'</div>'+(navPpssTrava(atual)?'<div class="vp-msg">'+esc(navPpssMsg())+'</div>':''):'')+'</div>'+
+      (cur?'<div class="vp-at"><div><b>'+esc(atual?"Vinculado ao PPSS Nº "+(atual.numero||"—"):"Vinculado a um PPSS que não está mais na lista")+'</b>'+(atual?'<div class="ps-meta">'+esc([atual.descricao,atual.situacao].filter(Boolean).join(" · "))+'</div>'+(navPpssTrava(atual)?'<div class="vp-msg">'+esc(navPpssMsg([atual]))+'</div>':''):'')+'</div>'+
         (atual?'<button type="button" class="nv-editbtn" data-ver>Ver pedido</button>':'')+'<button type="button" class="nv-cancelbtn" data-tira>Remover vínculo</button></div>':'')+
       (lista.length>8?'<div class="fld vp-qf"><input type="text" class="vp-q" placeholder="Buscar nos pedidos deste meio" aria-label="Buscar nos pedidos deste meio"></div>':'')+'<div data-l></div>';
     function lst(q){
       var h=secao("Sugestões",sug,lista.length?"Nenhum pedido deste meio parece ser deste equipamento.":"",'',q)+
         secao("PPSS de "+A,so(doAno),"Nenhum "+(sug.some(function(s){return navPpssAnoDe(s.p)>=A;})?"outro ":"")+"pedido de "+A+" deste meio.","",q)+
         secao("Em execução, vindos de anos anteriores",so(segue),"","",q)+
-        secao("PPSS de "+(A-1),so(velho),"",navPpssMsg(),q);
+        secao("PPSS de "+(A-1),so(velho),"",navPpssMsg(velho),q);
       body.querySelector("[data-l]").innerHTML=h||'<p class="vp-vz">Nenhum pedido encontrado nesta busca.</p>';
     }
     lst("");
@@ -10952,7 +10956,7 @@ var SPLASH_MIN_MS=450; // piso só para a animação de entrada não piscar; o r
       if(b&&b.dataset.nome!==undefined)navNomeiaCod(cod,eq).then(function(ok){if(ok)navOpenPpssPicker(ship,lineIdx);});
       else if(b&&b.dataset.tira!==undefined){bg.classList.remove("open");navSetPpssLink(ship,lineIdx,"",txt);}
       else if(b&&b.dataset.ver!==undefined){bg.classList.remove("open");openDetailDrawer("ppss",atual,[{key:"navio",title:"Navio"},{key:"tipo",title:"Tipo"},{key:"numero",title:"Nº"},{key:"descricao",title:"Descrição"},{key:"omps",title:"OMPS"},{key:"ds",title:"DS"},{key:"orcamento",title:"Orçamento FR-170"},{key:"situacao",title:"Situação"}]);}
-      else if(it&&it.classList.contains("vp-tr"))toast(navPpssMsg(),"info");
+      else if(it&&it.classList.contains("vp-tr"))toast(navPpssMsg(lista.filter(function(p){return p.id===it.dataset.pid;})),"info");
       else if(it){bg.classList.remove("open");navSetPpssLink(ship,lineIdx,it.dataset.pid,txt);}
     };
     bg.classList.add("open");body.scrollTop=0;
@@ -10994,7 +10998,7 @@ var SPLASH_MIN_MS=450; // piso só para a animação de entrada não piscar; o r
     var lines=navSplitLines(ship.restricao),alvo=pid&&navPpssById(pid);
     if(navEmEdicao("vincular PPSS"))return;
     if(txt!==undefined&&lines[lineIdx]!==txt){toast("A tabela mudou enquanto a janela estava aberta. Abra de novo.","err");return;}
-    if(pid&&(!alvo||navPpssTrava(alvo))){toast(alvo?navPpssMsg():"Este pedido não está mais na lista.","err");return;}
+    if(pid&&(!alvo||navPpssTrava(alvo))){toast(alvo?navPpssMsg([alvo]):"Este pedido não está mais na lista.","err");return;}
     navNormLinks(ship,lines);
     var by=navLinksByLine(ship);
     by.forEach(function(o,i){if(o)ship.ppssLinks[o.key].i=i;});
@@ -15027,7 +15031,7 @@ function openPpssKpiDrawer(navio,metric,tipo,rows){
   var PPSS_BNVC=[["Não iniciado","#8a97a8"],["Em andamento","#3b82c4"],["Aguardando material","#d99a2b"],["Paralisado","#e63946"],[PPSS_PRONTO,"#2fbf5f"]];
   var ppssAcF="",ppssAb={},ppssTudo={},ppssPrt=false; // indicador escolhido; grupos abertos; grupos com a lista inteira; imprimindo
   // no papel, todos os grupos abertos e inteiros
-  window.aaPpss={ano:function(r){return ppssAno(r);},segue:ppssAcompanha,valem:function(l){return ppssValem(l).rows;}}; // o vínculo do CONDEF e a passagem de função usam as mesmas regras
+  window.aaPpss={ano:function(r){return ppssAno(r);},segue:ppssAcompanha,renova:ppssRenova,doNavio:ppssPedeDoc,valem:function(l){return ppssValem(l).rows;}}; // o vínculo do CONDEF e a passagem de função usam as mesmas regras
   window.addEventListener("beforeprint",function(){if(ppssLoaded&&ppssJan!=="ped"&&document.getElementById("ppss_ano").offsetWidth){ppssPrt=true;renderPpss();}});
   window.addEventListener("afterprint",function(){if(ppssPrt){ppssPrt=false;renderPpss();}});
   function ppssEu(){return aaEu();}
