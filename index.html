@@ -4255,7 +4255,7 @@ function aaIsAdmin(){return!!(aaSession&&aaSession.role==="admin");}
    (project-files permissoes/permissoes.sql); aqui a tela só acompanha. Aba nova ou chave de prefixo novo precisa entrar
    em aa_aba() no banco E em aaAbaDe aqui: até lá, conta restrita não a vê. */
 var AA_DIV={"Divisão de Meios":"agenda_meios","Divisão de Administração":"agenda_adm","Divisão de Finanças":"agenda_fin"}; // a Agenda tem um nível por divisão; divisão nova entra aqui e em aa_div() no banco
-var AA_ABAS=[["agenda_meios","Agenda: Meios"],["agenda_adm","Agenda: Administração"],["agenda_fin","Agenda: Finanças"],["pessoal","Pessoal: Departamento inteiro"],["pessoal_meios","Pessoal: Meios e AvB"],["pessoal_adm","Pessoal: Administração"],["pessoal_fin","Pessoal: Finanças"],["navios","CONDEF e Comissões"],["clg","CLG"],["horas","Horas de motores"],["ppss","PPSS"],["garagem","Garagem"],["obras","Obras OM"],["licitacoes","Finanças"]];
+var AA_ABAS=[["agenda_meios","Agenda: Meios"],["agenda_adm","Agenda: Administração"],["agenda_fin","Agenda: Finanças"],["pessoal","Pessoal: Departamento inteiro"],["pessoal_meios","Pessoal: Meios e AvB"],["pessoal_adm","Pessoal: Administração"],["pessoal_fin","Pessoal: Finanças"],["pessoal_chefe","Pessoal: pedidos ao Chefe de Departamento"],["navios","CONDEF e Comissões"],["clg","CLG"],["horas","Horas de motores"],["ppss","PPSS"],["garagem","Garagem"],["obras","Obras OM"],["licitacoes","Finanças"]];
 var AA_PREFIXO={ag_:"agenda",aa_pessoal_:"pessoal",aa_navios_:"navios",aa_clg_:"clg",aa_horas_:"horas",aa_ppss_:"ppss",aa_vtr_:"garagem",aa_obras_:"obras",aa_lic_:"licitacoes"};
 function aaPerm(){return aaSession&&aaSession.role!=="admin"&&aaSession.permissoes||null;} // null = acesso total
 function aaNivel(aba){
@@ -4637,7 +4637,7 @@ async function aaPermAbre(id,email){
     '<div class="fld"><label for="pm_perfil">Perfil</label><select id="pm_perfil">'+aaPerfilOpcoes("Sem perfil",u.perfil)+'</select></div>'+
     '<p class="aa-pm-a" id="pm_aj" aria-live="polite"></p>'+aaPmTabela(u.permissoes)+
     '<label style="display:flex;gap:10px;align-items:flex-start;margin:14px 0 10px"><input type="checkbox" id="pm_om"'+(om?" checked":"")+(om===null?" disabled":"")+'><span><b>Maquete: ver a OM inteira</b><br>Mostra todos os prédios na aba Obras OM, que também precisa estar liberada. Acesso total não inclui: sem marcar aqui, só o administrador vê.'+(om===null?" <b>Falta rodar o arquivo maquete-om.sql no Supabase.</b>":"")+'</span></label>'+
-    '<p class="aa-pm-n">Pessoal: todo militar com a conta ligada faz pedidos e vê o status da própria divisão sem liberar nada aqui. Nas linhas por divisão, "Só ver" mostra o status dela e "Editar" faz a conta decidir os pedidos, com o motivo. "Departamento inteiro" abre a tabela, as férias e os afastamentos de todos.<br>Faina delegada a um militar de outra divisão aparece para ele sem mexer aqui, se a conta estiver ligada a ele no botão Militar.<br>Acumula função? Libere também a Agenda da outra divisão: a conta passa a ver ou editar as fainas dela.<br>Cada faina do Mural fica com a divisão de quem propôs; quem deve realizar vê a faina mesmo sendo de outra divisão. As lançadas por quem tem acesso total só aparecem para quem vê as três divisões.<br>Hoje, busca e passagem de função mostram só o que vem das abas liberadas. Importar aparece para quem edita Horas, CLG, PPSS ou CONDEF.<br>CLG e Horas usam as comissões do CONDEF: sem ver o CONDEF, a pessoa não importa planilhas dessas duas abas.<br>Quem vê Agenda ou Obras recebe posto, nome e divisão dos militares, para escolher o responsável.<br>Finanças: tirar o acesso esconde a aba, mas as atas ficam no arquivo público do app.</p>'+
+    '<p class="aa-pm-n">Pessoal: todo militar com a conta ligada faz pedidos e vê o status da própria divisão sem liberar nada aqui. Nas linhas por divisão, "Só ver" mostra o status dela e "Editar" faz a conta decidir os pedidos, com o motivo. Na linha do Chefe de Departamento, "Editar" decide só os pedidos endereçados a ele. "Departamento inteiro" abre a tabela, as férias e os afastamentos de todos.<br>Faina delegada a um militar de outra divisão aparece para ele sem mexer aqui, se a conta estiver ligada a ele no botão Militar.<br>Acumula função? Libere também a Agenda da outra divisão: a conta passa a ver ou editar as fainas dela.<br>Cada faina do Mural fica com a divisão de quem propôs; quem deve realizar vê a faina mesmo sendo de outra divisão. As lançadas por quem tem acesso total só aparecem para quem vê as três divisões.<br>Hoje, busca e passagem de função mostram só o que vem das abas liberadas. Importar aparece para quem edita Horas, CLG, PPSS ou CONDEF.<br>CLG e Horas usam as comissões do CONDEF: sem ver o CONDEF, a pessoa não importa planilhas dessas duas abas.<br>Quem vê Agenda ou Obras recebe posto, nome e divisão dos militares, para escolher o responsável.<br>Finanças: tirar o acesso esconde a aba, mas as atas ficam no arquivo público do app.</p>'+
     '<div class="aa-admin-row" style="justify-content:flex-end;margin-top:14px"><button type="button" class="btn" id="pm_nao">Cancelar</button><button type="button" class="btn primary" id="pm_ok">Salvar permissões</button></div>';
   var sel=b.querySelector("#pm_perfil"),aj=b.querySelector("#pm_aj");
   function marca(){
@@ -20335,9 +20335,9 @@ function pessoalAnosGravados(){
    Quem pede, quem decide e quem só vê o status sai pronto do banco: licencas_painel() devolve o recorte da conta e licenca_agir() faz uma
    ação por vez (project-files licencas/licencas.sql). O motivo não passa por agenda_data: só chega a quem pediu e a quem decide. */
 var pdl={d:null,falta:false,erro:"",flt:"",h:"",lendo:null},PDL_MOT=["Assunto particular","Saúde","Família","Estudo","Documentos","Outro"];
-var PDL_ST={saida:"A bordo no 1° tempo/Licença no 2° tempo",chegada:"A bordo no 2° tempo",dias:"Licença"};
+var PDL_DEST={enc:"Encarregado da Divisão",chefe:"Chefe de Departamento",total:"Administrador"},PDL_ST={saida:"A bordo no 1° tempo/Licença no 2° tempo",chegada:"A bordo no 2° tempo",dias:"Licença"};
 var PDL_SIT={pendente:["","Aguardando decisão"],autorizado:["ok","Autorizado"],negado:["dv","Não autorizado"],cancelado:["","Cancelado"],vencida:["dv","Sem decisão até a data"],retirada:["dv","Retirado do calendário"]};
-function pdlPode(){return!!aaPerm()&&(!!aaMilitar()||["meios","adm","fin"].some(function(d){return aaVe("pessoal_"+d);}))||aaVe("pessoal");}
+function pdlPode(){return!!aaPerm()&&(!!aaMilitar()||["meios","adm","fin","chefe"].some(function(d){return aaVe("pessoal_"+d);}))||aaVe("pessoal");}
 function pdlBR(s){return String(s||"").split("-").reverse().join("/");}
 function pdlQuando(x){return(x.tipo==="saida"?"Sair mais cedo em ":x.tipo==="chegada"?"Chegar no 2° tempo em ":"Licença de ")+pdlBR(x.inicio)+(x.tipo==="dias"?x.fim!==x.inicio?" a "+pdlBR(x.fim):" (1 dia)":"");}
 function pdlStatus(id){var m=pdl.d&&pdl.d.militares.find(function(x){return x.id===id;});return m?m.st:"";}
@@ -20375,7 +20375,7 @@ function pdlCartao(x,meu){
   else if(x.sit==="pendente")ac='<button type="button" class="btn mu-ac" data-pdl="negar"'+id+'>Não autorizar</button><button type="button" class="btn primary mu-ac" data-pdl="autorizar"'+id+'>Autorizar</button>';
   else if(x.fim>=hoje)ac='<button type="button" class="btn mu-ac" data-pdl="reabrir"'+id+'>Desfazer decisão</button>';
   return'<div class="spotcard'+(novo?" mu-nova":"")+(x.sit==="autorizado"?" pdl-ok":x.sit!=="pendente"?" pdl-fim":"")+'"><div class="spot-top"><div class="spot-info"><div class="spot-title">'+esc(meu?pdlQuando(x):x.nome)+'</div><div class="spot-meta"><span class="mu-st '+s[0]+'">'+s[1]+"</span>"+
-    (meu?"":"<span>"+esc(pdlQuando(x))+"</span>")+"<span>Motivo: "+esc(x.motivo)+"</span>"+(x.decisor?"<span>"+(x.sit==="negado"?"Negado":"Decidido")+" por "+esc(x.decisor)+"</span>":"")+"</div>"+
+    (meu?"":"<span>"+esc(pdlQuando(x))+"</span>")+(x.dest&&(meu||x.dest!=="enc")&&x.sit==="pendente"?"<span>Para: "+PDL_DEST[x.dest]+"</span>":"")+"<span>Motivo: "+esc(x.motivo)+"</span>"+(x.decisor?"<span>"+(x.sit==="negado"?"Negado":"Decidido")+" por "+esc(x.decisor)+"</span>":"")+"</div>"+
     (x.detalhe?'<p class="pdl-tx">'+esc(x.detalhe)+"</p>":"")+(x.resposta?'<p class="pdl-tx"><b>Resposta:</b> '+esc(x.resposta)+"</p>":"")+'</div><div class="spot-actions">'+ac+"</div></div></div>";
 }
 function pdlPinta(){
@@ -20388,11 +20388,11 @@ function pdlPinta(){
   }else{
     var hoje=dstr(new Date()),fila=pdlFila(),seus=fila.filter(function(x){return x.seu;}),outros=fila.filter(function(x){return!x.seu;}),dec=d.fila.filter(function(x){return x.sit!=="pendente";}).reverse();
     var vivos=d.meus.filter(function(x){return x.sit==="pendente"||x.fim>=hoje&&x.sit!=="cancelado";}),velhos=d.meus.filter(function(x){return vivos.indexOf(x)<0;});
-    var ch=[];if(d.decide)ch.push(["dec","Para decidir",seus]);if(outros.length)ch.push(["out","Com outros encarregados",outros]);if(d.mil)ch.push(["meus","Meus pedidos",vivos]);if(d.decide&&dec.length)ch.push(["hist","Decididos",dec]);if(velhos.length)ch.push(["ant","Meus anteriores",velhos]);
+    var ch=[];if(d.decide)ch.push(["dec","Para decidir",seus]);if(outros.length)ch.push(["out","Com quem decide",outros]);if(d.mil)ch.push(["meus","Meus pedidos",vivos]);if(d.decide&&dec.length)ch.push(["hist","Decididos",dec]);if(velhos.length)ch.push(["ant","Meus anteriores",velhos]);
     if(!ch.some(function(c){return c[0]===pdl.flt;}))pdl.flt="";
     var at=ch.find(function(c){return pdl.flt?c[0]===pdl.flt:c[2].length&&c[0]!=="hist"&&c[0]!=="ant";})||ch[0],n=seus.length;
     h='<div class="spot-section"><div class="spot-head"><h2>Pedidos de licença</h2><span class="sh-count">'+(d.decide?n+" para decidir":vivos.length+(vivos.length===1?" pedido":" pedidos"))+"</span>"+(d.mil?'<button type="button" class="spot-add" data-pdl="novo">+ Novo pedido</button>':"")+"</div>"+
-      (d.sem&&d.sem.length?'<p class="pdl-av"><b>Sem encarregado com conta:</b> '+esc(d.sem.join(", "))+". Os pedidos destas divisões chegam só a quem tem acesso total.</p>":"")+
+      (d.sem&&d.sem.length?'<p class="pdl-av"><b>Sem encarregado com conta:</b> '+esc(d.sem.join(", "))+". Os pedidos destas divisões vão para "+(d.temchefe?"o Chefe de Departamento":"quem tem acesso total")+".</p>":"")+
       (d.mil?"":'<p class="pdl-av">Para fazer pedidos, esta conta precisa estar ligada a um militar em Configurações.</p>')+(pdl.erro?'<p class="pdl-av">'+esc(pdl.erro)+"</p>":"")+
       (ch.length>1?'<div class="mu-filtros">'+ch.map(function(c){return'<button type="button" class="chip-btn'+(c===at?" active":"")+'" data-pdlf="'+c[0]+'" aria-pressed="'+(c===at)+'">'+c[1]+" ("+c[2].length+")</button>";}).join("")+"</div>":"")+
       '<div class="spot-body">'+(at&&at[2].length?at[2].map(function(x){return pdlCartao(x,at[0]==="meus"||at[0]==="ant");}).join(""):'<div class="spot-empty">'+(at&&at[0]==="dec"?"Nenhum pedido esperando decisão.":d.mil?"Nenhum pedido em aberto. O motivo que você escrever só aparece para você e para quem decide.":"Nenhum pedido.")+"</div>")+"</div></div>";
@@ -20427,6 +20427,7 @@ function pdlNovo(){
   var bg=ensureModal("pdlBg","Novo pedido"),b=bg.querySelector(".mbody"),hoje=dstr(new Date()),am=new Date();am.setDate(am.getDate()+1);am=dstr(am);
   b.innerHTML='<div class="mgrid"><div class="fld full"><label for="pdl_tipo">O que você precisa</label><select id="pdl_tipo"><option value="saida">Sair mais cedo (fora no 2° tempo)</option><option value="chegada">Chegar no 2° tempo</option><option value="dias">Licença de um ou mais dias</option></select></div>'+
     '<div class="fld"><label for="pdl_ini" id="pdl_ini_l">Dia</label><input type="date" id="pdl_ini" min="'+hoje+'"></div><div class="fld" id="pdl_fim_w"><label for="pdl_fim">Último dia</label><input type="date" id="pdl_fim" min="'+hoje+'"></div>'+
+    ''+(pdl.d&&pdl.d.enc!==undefined?'<div class="fld full"><label for="pdl_para">Quem decide</label><select id="pdl_para">'+(pdl.d.enc?'<option value="enc">Encarregado da Divisão</option>':"")+(pdl.d.chefe?'<option value="chefe">'+(pdl.d.enc?"Direto ao Chefe de Departamento":"Chefe de Departamento")+'</option>':"")+(pdl.d.enc||pdl.d.chefe?"":'<option value="enc">Administrador</option>')+'</select></div>':"")+
     '<div class="fld full"><label for="pdl_mot">Motivo</label><select id="pdl_mot"><option value="">Escolha</option>'+PDL_MOT.map(function(m){return"<option>"+m+"</option>";}).join("")+'</select></div>'+
     '<div class="fld full"><label for="pdl_det">Detalhe (opcional)</label><textarea id="pdl_det" rows="2" maxlength="500" placeholder="Só você e quem decide leem. Não precisa citar doença."></textarea></div><p class="pdl-pv" id="pdl_pv" aria-live="polite"></p></div>'+
     '<div class="mfoot"><button type="button" class="bcancel" data-close="1">Cancelar</button><button type="button" class="bsave" id="pdl_ok">Enviar pedido</button></div>';
@@ -20442,7 +20443,7 @@ function pdlNovo(){
     var t=q("tipo").value;
     if(!q("ini").value||t==="dias"&&!q("fim").value){toast("Preencha a data.","err");return;}
     if(!q("mot").value){toast("Escolha o motivo.","err");q("mot").focus();return;}
-    this.disabled=true;var ok=await pdlAge("pedir",null,{tipo:t,inicio:q("ini").value,fim:t==="dias"?q("fim").value:q("ini").value,motivo:q("mot").value,detalhe:q("det").value},"Pedido enviado");this.disabled=false;
+    this.disabled=true;var ok=await pdlAge("pedir",null,{tipo:t,para:q("para")?q("para").value:"enc",inicio:q("ini").value,fim:t==="dias"?q("fim").value:q("ini").value,motivo:q("mot").value,detalhe:q("det").value},"Pedido enviado");this.disabled=false;
     if(ok){bg.classList.remove("open");pdl.flt="meus";pdlPinta();}
   };
   bg.classList.add("open");
