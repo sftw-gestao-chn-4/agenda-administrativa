@@ -9653,13 +9653,13 @@ var MQ_CSS="*{box-sizing:border-box;margin:0}:host{display:block}button{font:inh
 /* Quadro visual das fichas (CLG e Horas): classes cg-. A aba manda {html:…} como linha da ficha; todo dado passa por esc(). */
 var MQ_QUADRO=".hb{display:block;width:100%;padding:0;border:0;background:none;text-align:left}"+
   ".cg{margin-top:10px;font-variant-numeric:tabular-nums;line-height:1.25}.cg small,.cg em{font-size:var(--fs-data);font-style:normal;color:var(--text2)}.cg b{font-weight:700}"+
-  ".cg-n{display:flex;justify-content:space-between;gap:10px}.cg-n>div:last-child:not(:first-child){text-align:right}.cg-n small,.cg-n b{display:block}.cg-n b{margin-top:2px;font-size:23px;line-height:1.1}.cg-n .es b{font-weight:500;color:var(--text2)}.cg-n b u{font-size:.6em;text-decoration:none}"+
-  ".cg-n i{display:inline-block;width:10px;height:10px;margin-right:5px;border-radius:3px;background:var(--f);vertical-align:-1px}.cg-n .es i{width:0;height:12px;border-radius:0;background:none;border-left:2px dashed var(--text)}"+
+  ".cg-n{display:flex;justify-content:space-between;gap:10px}.cg-n>div:last-child:not(:first-child){text-align:right}.cg-n small,.cg-n b{display:block}.cg-n b{margin-top:2px;font-size:23px;line-height:1.1}.cg-n .es b{display:inline-block;font-weight:500;color:var(--text2);border-bottom:2px dashed currentColor}.cg-n b u{font-size:.6em;text-decoration:none}"+
+  ".cg-n i{display:inline-block;width:10px;height:10px;margin-right:5px;border-radius:3px;background:var(--f);vertical-align:-1px}.cg-n .es i{box-sizing:border-box;background:none;border:1.5px dashed var(--text)}"+
   ".cg-e{position:relative;display:flex;justify-content:space-between;gap:8px;min-height:15px;white-space:nowrap}.cg-e>:only-child{margin-left:auto}.cg-e .rp{position:absolute;left:clamp(0px,calc(var(--x) - 5px),calc(100% - 180px));color:var(--text)}.cg-e b{color:var(--text)}"+
   ".cg-t{position:relative;height:46px;margin:4px 0}.cg-t .cx2{position:absolute;inset:0;overflow:hidden;border-radius:13px;background:color-mix(in srgb,var(--text) 9%,transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--text) 26%,transparent)}"+
-  ".cg-t .li0,.cg-t .li1,.cg-t .na{position:absolute;left:0;top:0;bottom:0;background:var(--f)}.cg-t .li0{opacity:.32}.cg-t .li1{background:linear-gradient(180deg,color-mix(in srgb,var(--f) 78%,#fff),var(--f) 55%)}.cg-t .na{background:repeating-linear-gradient(135deg,rgba(0,0,0,.34) 0 3px,transparent 3px 8px)}"+
-  ".cg-t u{position:absolute;top:-4px;bottom:0;width:2px;margin-left:-1px;background:var(--text)}.cg-t u.ef{top:0;bottom:-4px;opacity:.55}.cg-t u.es{top:3px;bottom:3px;width:0;background:none;border-left:2px dashed var(--text)}"+
-  ".cg-a{display:flex;align-items:baseline;flex-wrap:wrap;gap:1px 7px;padding:8px 11px;border-radius:12px;background:color-mix(in srgb,var(--f) 15%,transparent)}.cg-a+.cg-a{margin-top:6px}.cg-a>span{color:var(--k);font-weight:700}.cg-a em{flex-basis:100%}"+
+  ".cg-t .li1,.cg-t .na{position:absolute;left:0;top:0;bottom:0;background:var(--f)}.cg-t .li1{background:linear-gradient(180deg,color-mix(in srgb,var(--f) 78%,#fff),var(--f) 55%)}.cg-t .na{background:repeating-linear-gradient(135deg,rgba(0,0,0,.34) 0 3px,transparent 3px 8px)}"+
+  ".cg-t u{position:absolute;top:-4px;bottom:0;width:2px;margin-left:-1px;background:var(--text)}.cg-t u.ef{top:0;bottom:-4px;opacity:.55}.cg-t .le{position:absolute;top:4px;bottom:4px;box-sizing:border-box;border:2px dashed rgba(255,255,255,.92);border-radius:6px}"+
+  ".cg-a{display:flex;align-items:baseline;flex-wrap:wrap;gap:1px 7px;padding:8px 11px;border-radius:12px;background:color-mix(in srgb,var(--f) 15%,transparent)}.cg-a+.cg-a{margin-top:6px}.cg-a>span{color:var(--k);font-weight:700}.cg-a em{flex-basis:100%}.cg-a.est{background:none;box-shadow:none;border:1.5px dashed var(--f)}"+
   ".cg-c{border-radius:13px;background:color-mix(in srgb,var(--text) 6%,transparent)}.hb:hover .cg-c{background:color-mix(in srgb,var(--c-blue) 13%,transparent)}"+
   ".cg-d{display:flex;align-items:center;gap:11px;padding:9px 12px}.cg-d>b{font-size:23px;line-height:1}.cg-d>span{flex:1}.cg-d>span b,.cg-d small{display:block}.cg-d.atencao{background:color-mix(in srgb,var(--f) 17%,transparent)}.cg-d.atencao>b{color:var(--k)}.cg-s{flex:none;width:7px;height:7px;border:solid var(--text2);border-width:2px 2px 0 0;rotate:45deg}"+
   ".cg-g{display:grid;grid-template-columns:repeat(3,1fr);padding:9px 0}.cg-g div{padding:0 10px;min-width:0}.cg-g div+div{border-left:1px solid var(--border)}.cg-g b,.cg-g small{display:block}.cg-g b{font-size:17px;overflow-wrap:anywhere}.cg-g.nu b{font-size:14.5px;white-space:nowrap}.cg-g.nu div{padding:0 8px}.cg-g .perigo b{color:var(--k)}"+
@@ -9671,7 +9671,7 @@ var MQ_QUADRO=".hb{display:block;width:100%;padding:0;border:0;background:none;t
   ".cg-tt{display:flex;justify-content:space-between;gap:8px;margin-bottom:5px}.cg-tt b{font-size:var(--fs-data)}"+
   ".cg-b{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px}.cg-b>div{text-align:center;font-size:10px;line-height:1.2;color:var(--text2)}.cg-b .tr{display:flex;flex-direction:column;justify-content:flex-end;height:58px;margin-bottom:3px}.cg-b .tr b{font-size:10px;letter-spacing:-.4px;color:var(--text)}.cg-b .tr i{display:block;min-height:3px;border-radius:4px 4px 2px 2px;background:var(--c-blue)}.cg-b .zero i,.cg-b .primeira i{background:var(--border2)}.cg-b .falta i,.cg-b .parcial i{height:15px;border:1.5px dashed var(--ink-amber);background:none}.cg-b .parcial i{background:repeating-linear-gradient(135deg,var(--c-amber) 0 2px,transparent 2px 5px)}.cg-b .falta b,.cg-b .parcial b{color:var(--ink-amber)}.cg-b .aberto i{height:15px;border:1.5px dotted var(--border2);background:none}"+
   ".cg-p{display:grid;grid-template-columns:1fr 38px 1fr;align-items:center;gap:0 6px;text-align:center}.cg-p+.cg-p{margin-top:8px}.cg-p .t{height:9px;border-radius:9px;background:color-mix(in srgb,var(--text) 9%,transparent);overflow:hidden}.cg-p .t i{display:block;height:100%;border-radius:9px;background:var(--c-blue)}.cg-p .t.e i{margin-left:auto}.cg-p .e{text-align:left}.cg-p .d{text-align:right}.cg-p .df{grid-column:1/-1}";
-function mqAvisos(l){return l.length?'<div class="cg">'+l.map(function(m){return'<div class="cg-a '+m.nivel+'" title="'+esc(m.texto)+'"><span>'+MQ_NIVEL[m.nivel][0]+'</span><b>'+esc(m.ch||m.texto)+'</b>'+(m.sub?'<em>'+esc(m.sub)+'</em>':'')+'</div>';}).join("")+'</div>':"";}
+function mqAvisos(l){return l.length?'<div class="cg">'+l.map(function(m){return'<div class="cg-a '+m.nivel+(m.estimativa?" est":"")+'" title="'+esc(m.texto)+'"><span>'+MQ_NIVEL[m.nivel][0]+'</span><b>'+esc(m.ch||m.texto)+'</b>'+(m.sub?'<em>'+esc(m.sub)+'</em>':'')+'</div>';}).join("")+'</div>':"";}
 /* Telas que as setas da ficha abrem: o mesmo quadro visual, agora na página. */
 (function(){
   var s=document.createElement("style");s.id="cg-css";s.textContent=MQ_QUADRO+
@@ -14030,7 +14030,7 @@ window.aaMq.regras.comissoes={prep:cmsPrep,camada:cmsCamada,meios:cmsMeios,conta
     o.previstos.forEach(function(p){if(p.t!=null&&p.t<hojeT){p.vencido=true;m("atencao","Abastecimento previsto para "+clgMqBr(p.t)+" não foi recebido",{prazo:p.t,origem:[p.r.id],em:"agenda"});}});
     if(o.estimado!==null&&o.estimado<est){
       var lim=!isNaN(na)&&o.estimado<=na&&est>na?["no não aspirável",na]:!isNaN(rop)&&o.estimado<=rop&&est>rop?["no ROP",rop]:null;
-      if(lim)m("atencao","Estimado hoje "+clgMqL(o.estimado)+", "+lim[0]+" ou abaixo (lançado "+clgMqL(est)+(o.desde===null?"":", sem alteração desde "+clgMqBr(o.desde))+")",{estimativa:true,ch:"Hoje já estaria "+lim[0],sub:"pela estimativa"});
+      if(lim)m("atencao","Estimado hoje "+clgMqAprox(o.estimado)+", "+lim[0]+" ou abaixo (lançado "+clgMqL(est)+(o.desde===null?"":", sem alteração desde "+clgMqBr(o.desde))+")",{estimativa:true,ch:"Hoje já estaria "+lim[0],sub:"só pela estimativa, imprecisa"});
     }
     if(o.diasLiq!==null&&o.diasLiq<=CLG_MQ_AUTONOMIA)m("atencao","Autonomia prevista: "+mqPlural(o.diasLiq,"dia","dias")+" de comissão",{estimativa:true,em:"autonomia"});
     if(L.t1.length>1)m("atencao","Há "+L.t1.length+" linhas para este meio no Estoque de ODM: vale a primeira");
@@ -14056,6 +14056,8 @@ window.aaMq.regras.comissoes={prep:cmsPrep,camada:cmsCamada,meios:cmsMeios,conta
       faltas:comissoesSemClg(coms,t1)};
   }
   function clgMqPrazo(ms){var p=ms.map(function(m){return m.prazo;}).filter(function(x){return x!=null;}).sort(function(a,b){return a-b;})[0];return p==null?null:clgImpIso(p);}
+  /* Estimado nunca parece leitura: "≈" e no máximo três algarismos que valem. */
+  function clgMqAprox(v){var g=Math.pow(10,Math.max(0,String(Math.round(Math.abs(v))).length-3));return"≈ "+clgMqL(Math.round(v/g)*g);}
   function clgSituacao(d,t){
     var c=clgMqContexto(d,t),alvos={};
     MQ_MEIOS.forEach(function(q){
@@ -14073,9 +14075,9 @@ window.aaMq.regras.comissoes={prep:cmsPrep,camada:cmsCamada,meios:cmsMeios,conta
         if(glg)ls.push(g.texto);else if(o.motivos.length)ls.push(o.motivos[0].texto);
       }
       alvos[me]={nivel:glg?"perigo":o.nivel,texto:glg?g.texto:o.texto,conta:o.motivos.length+(g.nivel==="perigo"?1:0),prazo:clgMqPrazo(o.motivos),origem:org,etiqueta:{linhas:ls,soNaAba:!o.r,
-        medida:tem&&o.tot>0?{valor:o.est,cheio:o.tot,excede:o.excede||0,fantasma:o.estimado!==null&&o.estimado!==o.est?{v:o.estimado,rotulo:"Estimado hoje: "+clgMqL(o.estimado)}:null,
+        medida:tem&&o.tot>0?{valor:o.est,cheio:o.tot,excede:o.excede||0,fantasma:o.estimado!==null&&o.estimado!==o.est?{v:o.estimado,rotulo:"Estimado hoje: "+clgMqAprox(o.estimado)}:null,
           marcas:[[o.ef,"Capacidade efetiva"],[o.rop,"ROP"],[o.na,"Não aspirável"]].filter(function(x){return!isNaN(x[0]);}).map(function(x){return{v:x[0],rotulo:x[1]+": "+clgMqL(x[0])};})}:null,
-        nota:[o.excede?"+"+clgMqL(o.excede)+" fora do tanque: ver observação":"",o.estimado!==null&&o.estimado<o.est?"estimado hoje "+clgMqL(o.estimado):"",o.previstos.length&&!o.previstos[0].vencido?"⛽ previsto "+o.previstos[0].texto:""].filter(Boolean).join(" · ")}};
+        nota:[o.excede?"+"+clgMqL(o.excede)+" fora do tanque: ver observação":"",o.estimado!==null&&o.estimado<o.est?"estimado hoje "+clgMqAprox(o.estimado):"",o.previstos.length&&!o.previstos[0].vencido?"⛽ previsto "+o.previstos[0].texto:""].filter(Boolean).join(" · ")}};
     });
     return{alvos:alvos,semLugar:c.sem.filter(function(x,i){return c.sem.findIndex(function(y){return y.nome===x.nome;})===i;}),semNavio:c.sem.map(function(x){return x.nome;}),
       legenda:[["perigo","Número a conferir, ou no não aspirável"],["alerta","No ROP, ou falta para comissão em até 7 dias"],["atencao","Falta para comissão em até 45 dias, previsto vencido ou estimativa"],["bom","Acima do ROP"],["sem-dado","Sem controle no app"]]};
@@ -14248,17 +14250,17 @@ window.aaMq.regras.comissoes={prep:cmsPrep,camada:cmsCamada,meios:cmsMeios,conta
   function clgMqN(n){return Math.round(n).toLocaleString("pt-BR");}
   /* Data de outro ano leva o ano junto. */
   function clgMqDt(t,hoje){var s=clgMqBr(t);return s.slice(6)===hoje.slice(0,4)?s.slice(0,5):s;}
-  /* Tanque deitado: do zero à capacidade total. Cheio até o lançado; a parte clara é o que a estimativa dá como já consumido. */
+  /* Tanque deitado: do zero à capacidade total. Cheio até o lançado; o contorno tracejado é o que a estimativa, imprecisa, dá como já consumido. */
   function clgMqTanque(o,hoje,texto){
     var tot=o.tot>0,es=o.estimado!==null&&o.estimado<o.est?o.estimado:null;
     function p(v){return Math.max(0,Math.min(100,v/o.tot*100)).toFixed(1)+"%";}
     function rot(n,v){return n+" <b>"+clgMqN(v)+"</b>";}
     var rop=!isNaN(o.rop),na=!isNaN(o.na),dito=[texto,"A bordo: "+clgMqL(o.est)].concat([[o.tot,"capacidade"],[o.ef,"efetiva"],[o.rop,"ROP"],[o.na,"não aspirável"]].filter(function(x){return!isNaN(x[0]);}).map(function(x){return x[1]+" "+clgMqL(x[0]);})).join(", ");
     return'<div class="cg '+o.nivel+'"><div class="cg-n"><div><small><i></i>'+(o.desde===null?"Lançado":"Lançado em "+clgMqDt(o.desde,hoje))+'</small><b>'+clgMqN(o.est)+' <u>L</u></b></div>'+
-      (es!==null?'<div class="es"><small><i></i>Estimado hoje</small><b>'+clgMqN(es)+' <u>L</u></b></div>':'')+'</div>'+
+      (es!==null?'<div class="es" title="Conta pela média de consumo em comissão. Não é leitura."><small><i></i>Estimado hoje</small><b>'+clgMqAprox(es).replace(/ L$/," <u>L</u>")+'</b><small>impreciso</small></div>':'')+'</div>'+
       (tot?'<div class="cg-e" style="margin-top:9px;--x:'+(rop?p(o.rop):0)+'">'+(rop?'<small class="rp">'+rot("ROP",o.rop)+'</small>':'')+'<small style="margin-left:auto">'+rot("Total",o.tot)+'</small></div>'+
-        '<div class="cg-t" role="img" aria-label="'+esc(dito)+'"><div class="cx2"><i class="li0" style="width:'+p(o.est)+'"></i><i class="li1" style="width:'+p(es===null?o.est:es)+'"></i>'+(na?'<i class="na" style="width:'+p(o.na)+'"></i>':'')+'</div>'+
-        (rop?'<u style="left:'+p(o.rop)+'"></u>':'')+(!isNaN(o.ef)?'<u class="ef" style="left:'+p(o.ef)+'"></u>':'')+(es!==null?'<u class="es" style="left:'+p(es)+'"></u>':'')+'</div>'
+        '<div class="cg-t" role="img" aria-label="'+esc(dito)+'"><div class="cx2"><i class="li1" style="width:'+p(o.est)+'"></i>'+(es!==null?'<i class="le" style="left:'+p(es)+';width:calc('+p(o.est)+' - '+p(es)+')"></i>':'')+(na?'<i class="na" style="width:'+p(o.na)+'"></i>':'')+'</div>'+
+        (rop?'<u style="left:'+p(o.rop)+'"></u>':'')+(!isNaN(o.ef)?'<u class="ef" style="left:'+p(o.ef)+'"></u>':'')+'</div>'
         :'<div style="height:6px"></div>')+
       '<div class="cg-e">'+(na?'<small>'+rot("Não aspirável",o.na)+'</small>':'')+(tot?(!isNaN(o.ef)?'<small>'+rot("Efetiva",o.ef)+'</small>':''):(rop?'<small>'+rot("ROP",o.rop)+'</small>':''))+'</div></div>';
   }
@@ -19406,7 +19408,7 @@ function pdfTextRuns(buf){
     return'<div class="cg-c cg-m '+m.nivel+'">'+hmqAnel(m)+'<span><b class="nm">'+esc(m.nome)+'</b>'+(s?'<b class="v">'+horasFmtNum(Math.abs(m.delta))+' <u>h</u></b><small>'+(fora?"além da revisão":"restam de "+horasFmtNum(m.crono))+'</small>'+
       (m.antiga?'<small class="at">'+(m.ultT===null?"sem leitura datada":"leitura "+hmqMesTxt(m.ultT))+'</small>':''):'<small class="vz">'+esc(m.texto.split(" · ")[0])+'</small>')+(extra?'<small>'+esc(extra)+'</small>':'')+'</span></div>';
   }
-  function hmqEstimado(m,comBase){return{nivel:"atencao",texto:m.nome+": "+m.nota+(m.base?". "+m.base:""),ch:comBase?(m.passou?"Pode ter passado da revisão":"A revisão vence em comissão"):m.nome+": "+(m.passou?"pode ter passado da revisão":"revisão vence em comissão"),
+  function hmqEstimado(m,comBase){return{nivel:"atencao",estimativa:true,texto:m.nome+": "+m.nota+(m.base?". "+m.base:""),ch:comBase?(m.passou?"Pode ter passado da revisão":"A revisão vence em comissão"):m.nome+": "+(m.passou?"pode ter passado da revisão":"revisão vence em comissão"),
     sub:m.nota.replace(/^.*?comissão /,"").replace(", ainda sem horas lançadas"," · horas ainda não lançadas")+(comBase&&m.base?" · "+m.base:" · estimativa")};}
   function hmqMeses(rg){
     var mx=Math.max.apply(null,rg.map(function(x){return x.estado==="horas"?x.horas:0;}).concat([1])),E={falta:"sem leitura",zero:"sem horas",primeira:"primeira leitura",parcial:"leitura parcial",aberto:"em aberto"};
