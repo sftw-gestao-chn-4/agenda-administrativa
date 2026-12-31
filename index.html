@@ -4295,6 +4295,7 @@ function aaAbaTrilha(sc){
   var m=/^(navios|nv_|clg_|ppss|vtr|pessoal|obras|horas_)/.exec(sc)||/^card:.*(CONDEF|CLG|PPSS|Garagem|Pessoal)$/.exec(sc)||/^card:.*(— )/.exec(sc);
   return m?{navios:"navios",nv_:"navios",CONDEF:"navios",clg_:"clg",CLG:"clg",ppss:"ppss",PPSS:"ppss",vtr:"garagem",Garagem:"garagem",pessoal:"pessoal",Pessoal:"pessoal",obras:"obras",horas_:"horas","— ":"horas"}[m[1]]:"";
 }
+function aaVeOm(){return aaIsAdmin()||!!(aaSession&&aaSession.om);} // maquete com todos os prédios, em Obras OM. O balde recusa o arquivo a quem não tem (aa_ve_om no banco)
 function aaPodeGravar(k){
   if(!aaPerm()||k==="_meta")return true;
   if(k===AUDIT_KEY||k===LASTEDIT_KEY)return AA_ABAS.some(function(a){return aaEdita(a[0]);});
@@ -4419,14 +4420,15 @@ function aaScheduleRefresh(){
 async function aaLoadRole(){
   if(!aaLoggedIn()||!aaSession.user_id){return;}
   try{
-    var url=SB_BASE.replace("agenda_data","app_roles")+"?user_id=eq."+encodeURIComponent(aaSession.user_id)+"&select=role",antes=JSON.stringify([aaPerm(),aaMilitar()]);
-    var r=await fetch(url+",permissoes,militar",sbTimed({headers:sbHeaders()}));
+    var url=SB_BASE.replace("agenda_data","app_roles")+"?user_id=eq."+encodeURIComponent(aaSession.user_id)+"&select=role",antes=JSON.stringify([aaPerm(),aaMilitar(),!!aaSession.om]);
+    var r=await fetch(url+",permissoes,militar,om",sbTimed({headers:sbHeaders()}));
+    if(r.status===400)r=await fetch(url+",permissoes,militar",sbTimed({headers:sbHeaders()})); // banco ainda sem maquete-om.sql
     if(r.status===400)r=await fetch(url+",permissoes",sbTimed({headers:sbHeaders()}));
     if(r.status===400)r=await fetch(url,sbTimed({headers:sbHeaders()})); // banco ainda sem a coluna de permissões
     if(!r.ok)return; // tabela ainda não existe (404) → segue como operador
     var rows=await r.json();
-    aaSession.role=(rows[0]&&rows[0].role)||"operador";aaSession.permissoes=(rows[0]&&rows[0].permissoes)||null;aaSession.militar=(rows[0]&&rows[0].militar)||"";
-    var mudou=JSON.stringify([aaPerm(),aaMilitar()])!==antes;
+    aaSession.role=(rows[0]&&rows[0].role)||"operador";aaSession.permissoes=(rows[0]&&rows[0].permissoes)||null;aaSession.militar=(rows[0]&&rows[0].militar)||"";aaSession.om=!!(rows[0]&&rows[0].om);if(!aaVeOm())await mqTiraOm();
+    var mudou=JSON.stringify([aaPerm(),aaMilitar(),aaSession.om])!==antes;
     try{localStorage.setItem(AA_SESS_KEY,JSON.stringify(aaSession));}catch(e){}
     aaPaintAuth();
     // O administrador mudou o acesso desta conta: abre de novo, já com as abas certas.
@@ -4629,10 +4631,12 @@ async function aaPermAbre(id,email){
   var u=aaContas[id];
   if(!u){aaAdminMsg("Esta conta não tem papel no app.","err");return;}
   if(u.papel==="admin"){aaAdminMsg("Administrador sempre tem acesso total.","err");return;}
+  var om=null;try{om=(await aaRpc("om_contas")).indexOf(id)>=0;}catch(e){} // null: banco ainda sem maquete-om.sql
   var bg=ensureModal("permBg","Permissões"),b=bg.querySelector(".mbody");
   b.innerHTML='<p style="margin:0 0 12px;font-weight:600;overflow-wrap:anywhere">'+esc(email)+'</p>'+
     '<div class="fld"><label for="pm_perfil">Perfil</label><select id="pm_perfil">'+aaPerfilOpcoes("Sem perfil",u.perfil)+'</select></div>'+
     '<p class="aa-pm-a" id="pm_aj" aria-live="polite"></p>'+aaPmTabela(u.permissoes)+
+    '<label style="display:flex;gap:10px;align-items:flex-start;margin:14px 0 10px"><input type="checkbox" id="pm_om"'+(om?" checked":"")+(om===null?" disabled":"")+'><span><b>Maquete: ver a OM inteira</b><br>Mostra todos os prédios na aba Obras OM, que também precisa estar liberada. Acesso total não inclui: sem marcar aqui, só o administrador vê.'+(om===null?" <b>Falta rodar o arquivo maquete-om.sql no Supabase.</b>":"")+'</span></label>'+
     '<p class="aa-pm-n">Pessoal: todo militar com a conta ligada faz pedidos e vê o status da própria divisão sem liberar nada aqui. Nas linhas por divisão, "Só ver" mostra o status dela e "Editar" faz a conta decidir os pedidos, com o motivo. "Departamento inteiro" abre a tabela, as férias e os afastamentos de todos.<br>Faina delegada a um militar de outra divisão aparece para ele sem mexer aqui, se a conta estiver ligada a ele no botão Militar.<br>Acumula função? Libere também a Agenda da outra divisão: a conta passa a ver ou editar as fainas dela.<br>Cada faina do Mural fica com a divisão de quem propôs; quem deve realizar vê a faina mesmo sendo de outra divisão. As lançadas por quem tem acesso total só aparecem para quem vê as três divisões.<br>Hoje, busca e passagem de função mostram só o que vem das abas liberadas. Importar aparece para quem edita Horas, CLG, PPSS ou CONDEF.<br>CLG e Horas usam as comissões do CONDEF: sem ver o CONDEF, a pessoa não importa planilhas dessas duas abas.<br>Quem vê Agenda ou Obras recebe posto, nome e divisão dos militares, para escolher o responsável.<br>Finanças: tirar o acesso esconde a aba, mas as atas ficam no arquivo público do app.</p>'+
     '<div class="aa-admin-row" style="justify-content:flex-end;margin-top:14px"><button type="button" class="btn" id="pm_nao">Cancelar</button><button type="button" class="btn primary" id="pm_ok">Salvar permissões</button></div>';
   var sel=b.querySelector("#pm_perfil"),aj=b.querySelector("#pm_aj");
@@ -4649,7 +4653,7 @@ async function aaPermAbre(id,email){
     var o=aaPmLe(b),btn=this,pf=sel.value?+sel.value:null;
     if(!pf&&AA_ABAS.every(function(a){return o[a[0]]==="editar";}))o=null; // sem perfil e tudo em editar = acesso total, inclusive aba criada depois
     btn.disabled=true;
-    try{await aaRpc("permissoes_definir",{alvo:id,novo_perfil:pf,novas:o});bg.classList.remove("open");await aaAdminReload();aaAdminMsg("Permissões de "+email+" salvas. Valem no banco agora; na tela da pessoa, quando ela abrir ou voltar ao app.","ok");}
+    try{await aaRpc("permissoes_definir",{alvo:id,novo_perfil:pf,novas:o});var q=b.querySelector("#pm_om").checked;if(om!==null&&q!==om)await aaRpc("om_definir",{alvo:id,novo:q});bg.classList.remove("open");await aaAdminReload();aaAdminMsg("Permissões de "+email+" salvas. Valem no banco agora; na tela da pessoa, quando ela abrir ou voltar ao app.","ok");}
     catch(e){toast(e.message,"err");}
     btn.disabled=false;
   };
@@ -5505,7 +5509,7 @@ function regRot(p){return p&&p.i?regFrase(p.i)+(p.n>1?" (+"+(p.n-1)+")":""):"";}
 var REG_CHAVE={ag_base:"Tarefa",ag_user:"Tarefa",ag_spots:"Faina do mural",ag_edits:"Tarefa",ag_instedit:"Ocorrência",ag_status:"Situação",ag_done:"Conclusão",ag_subtasks:"Etapas",ag_subsids:"Subsídios",ag_tships:"Navios da tarefa",ag_ships:"Andamento por navio",ag_hist:"Histórico",ag_nup:"Mensagem",ag_order:"Ordem das tarefas",ag_years:"Anos da Agenda",ag_obs:"Observações do relatório",ag_func:"Função do relatório",ag_op:"Operador",ag_feriados:"Feriados",aa_mq_cfg_v1:"Maquete 3D para todos",
   aa_navios_ships_v1:"CONDEF",aa_navios_comissoes_v1:"Comissão",aa_navios_micondef_v1:"Mensagem do CONDEF",aa_clg_estoque_hist_v1:"Curva de estoque",aa_horas_readings_v1:"Leituras de horas",aa_ppss_v1:"Pedido de serviço",aa_vtr_v1:"Viatura",aa_vtr_uso_v1:"Uso de viatura",aa_vtr_sit_v1:"Situação de viatura",aa_vtr_km_v1:"Odômetro",aa_vtr_manut_v1:"Manutenção de viatura",aa_vtr_abast_v1:"Abastecimento",aa_vtr_cond_v1:"Condutor",aa_pessoal_v1:"Militar",aa_pessoal_licencas:"Pedido de licença",aa_obras_faxina_v1:"Ambiente da faxina",aa_obras_lixo_v1:"Rotina de lixo",aa_obras_entulho_v1:"Entulho",aa_obras_pintrot_v1:"Rotina de pintura",aa_obras_licpag_v1:"Licpag",aa_lic_emp_v1:"Empenho",aa_lic_extra_v1:"Atas",app_roles:"Conta",perfis:"Perfil",aa_audit_v1:"Lançamento"};
 var REG_AREA=[["agenda","Agenda"],["mural","Mural de fainas"],["pessoal","Pessoal"],["navios","CONDEF e Comissões"],["clg","CLG"],["horas","Horas de motores"],["ppss","PPSS"],["garagem","Garagem"],["obras","Obras OM"],["licitacoes","Finanças"],["contas","Contas e perfis"],["config","Configurações"]];
-var REG_CAMPO={tarefa:"Tarefa",desc:"Descrição",due:"Prazo",deadline:"Prazo desta ocorrência",dates:"Datas",date:"Data",dayrule:"Regra do dia",month:"Mês",day:"Dia",weekday:"Dia da semana",resp:"Responsável",respcat:"Categoria",cat:"Categoria",kind:"Recorrência",divisao:"Divisão",assunto:"Assunto",destino:"Destino",atraves:"Através",ref:"Referência",msg:"Mensagem",fimSerie:"Fim da série",from:"Demandante",steps:"Etapas",done:"Concluída",para:"Militar",paraN:"Quem realiza",porN:"Quem propôs",sit:"Situação",msgs:"Conversa",ag:"Na agenda",nome:"Nome",posto:"Posto",funcao:"Função",navio:"Navio",placa:"Placa",modelo:"Modelo",title:"Título",obs:"Observação",role:"Papel",permissoes:"Permissões",perfil:"Perfil",ajustes:"Ajustes",militar:"Militar da conta",status:"Situação",situacao:"Situação",prazo:"Prazo",km:"Quilometragem",data:"Data",estornado:"Estornado",action:"Lançamento",subsidioUnits:"Subunidades",repeteAnual:"Repete todo ano",exec:"Execuções",st:"Situação",feito:"Feito em",etapa:"Etapa",local:"Local",vol:"Volume (m³)",retirado:"Retirado em",gerado:"Gerado em",per:"Intervalo em dias",dias:"Dias da semana",turno:"Turno",checklist:"O que fazer",tinta:"Tinta",log:"Histórico",div:"Divisão",ano:"Ano",renov:"Renovação",renovaDe:"Renova o pedido",bnvcSit:"Situação na BNVC",bnvcEm:"Verificado em",bnvcPor:"Verificado por",bnvcPrev:"Previsão de conclusão",bnvcObs:"Observação da verificação",bnvcHist:"Verificações na BNVC"};
+var REG_CAMPO={tarefa:"Tarefa",desc:"Descrição",due:"Prazo",deadline:"Prazo desta ocorrência",dates:"Datas",date:"Data",dayrule:"Regra do dia",month:"Mês",day:"Dia",weekday:"Dia da semana",resp:"Responsável",respcat:"Categoria",cat:"Categoria",kind:"Recorrência",divisao:"Divisão",assunto:"Assunto",destino:"Destino",atraves:"Através",ref:"Referência",msg:"Mensagem",fimSerie:"Fim da série",from:"Demandante",steps:"Etapas",done:"Concluída",para:"Militar",paraN:"Quem realiza",porN:"Quem propôs",sit:"Situação",msgs:"Conversa",ag:"Na agenda",nome:"Nome",posto:"Posto",funcao:"Função",navio:"Navio",placa:"Placa",modelo:"Modelo",title:"Título",obs:"Observação",role:"Papel",permissoes:"Permissões",perfil:"Perfil",ajustes:"Ajustes",militar:"Militar da conta",om:"Maquete: OM inteira",status:"Situação",situacao:"Situação",prazo:"Prazo",km:"Quilometragem",data:"Data",estornado:"Estornado",action:"Lançamento",subsidioUnits:"Subunidades",repeteAnual:"Repete todo ano",exec:"Execuções",st:"Situação",feito:"Feito em",etapa:"Etapa",local:"Local",vol:"Volume (m³)",retirado:"Retirado em",gerado:"Gerado em",per:"Intervalo em dias",dias:"Dias da semana",turno:"Turno",checklist:"O que fazer",tinta:"Tinta",log:"Histórico",div:"Divisão",ano:"Ano",renov:"Renovação",renovaDe:"Renova o pedido",bnvcSit:"Situação na BNVC",bnvcEm:"Verificado em",bnvcPor:"Verificado por",bnvcPrev:"Previsão de conclusão",bnvcObs:"Observação da verificação",bnvcHist:"Verificações na BNVC"};
 var REG_FEZ={criou:"criou",editou:"mudou",excluiu:"excluiu",reordenou:"mudou a ordem",reset_password:"trocou a senha de",disable_user:"desativou",enable_user:"reativou",set_role_blocked:"tentou mudar o papel de",pediu:"pediu",autorizou:"autorizou",negou:"não autorizou",cancelou:"cancelou",reabriu:"desfez a decisão sobre"};
 function regChave(k){
   if(REG_CHAVE[k])return REG_CHAVE[k];
@@ -9262,7 +9266,8 @@ document.getElementById("feriadosbtn").onclick=function(){openFeriados();};
    Aqui não entram placa, nome de prédio ou sala, medida nem coordenada: isso é do pacote privado, que baixa do
    Supabase depois do login (mqTrazer) e só com um painel aberto à vista.
    ═══════════════════════════════════════════════════════════ */
-var MQ_VERSAO="C5",MQ_MANIFESTO="dde1b8c8a1401ff6c8b4127b1cb2f8be4422c5a43319ffdc3a576942cecc1924"; // pasta do pacote no balde "maquete" e o selo (sha256) do manifesto dela
+var MQ_PACOTES=[["C6","5b93e88f708facf524644f53930fd64f5e44f0ca78d61fae4fddea242df3aec6"],["C5","dde1b8c8a1401ff6c8b4127b1cb2f8be4422c5a43319ffdc3a576942cecc1924"]]; // pasta no balde "maquete" e o selo (sha256) do manifesto dela, a mais nova primeiro: enquanto ela não está no balde, vale a seguinte
+var MQ_VERSAO=MQ_PACOTES[0][0],MQ_MANIFESTO=MQ_PACOTES[0][1];
 var MQ_PADRAO_LIGADO=false; // vira true quando a Garagem 3D for aprovada
 var MQ_PO_ESTAVEL="bom";    // restrição (PO) dentro do prazo conta como em dia, com a sigla à vista
 var MQ_PREF_KEY="aa_mq_v1",MQ_CFG_KEY="aa_mq_cfg_v1"; // do aparelho (localStorage direto) | comum a todos (svs)
@@ -9445,9 +9450,11 @@ function mqAtualiza(){
   mqQuadros++;mqEstilo();
   var v=mqVisao();
   if(v==="hoje")mqPintaHoje();
-  var aba=mqOrdem.find(function(a){return mqReg[a].view===v&&mqReg[a].painel!==false;});
+  mqOrdem.forEach(function(a){if(mqP[a]&&!mqPodeVer(a)){if(mqV.aba===a)mqFecha3d();mqP[a].sec.remove();delete mqP[a];}});
+  var aba=mqOrdem.find(function(a){return mqReg[a].view===v&&mqReg[a].painel!==false&&mqPodeVer(a);});
   if(aba)mqPintaPainel(aba);
 }
+function mqPodeVer(a){return!mqReg[a].quem||mqReg[a].quem();} // painel só de algumas contas
 function mqVisao(){return Object.keys(MQ_TELAS).find(function(x){var e=document.getElementById(MQ_TELAS[x]);return e&&e.style.display!=="none";});}
 /* Troca de aba: a maquete recomeça na vista mais ampla, sem ficha aberta. Quem chega por um aviso (mqIr) escolhe o objeto depois disto. */
 var mqNaTela;
@@ -9493,7 +9500,7 @@ function mqItensCfg(){
   if(!mqPode()){if(b)b.remove();return;}
   if(!b){
     b=document.createElement("button");b.className="menu-item";b.id="mq_toggle";b.type="button";
-    b.setAttribute("data-d","Painel em Hoje, CONDEF, CLG, Horas, PPSS e Garagem");
+    b.setAttribute("data-d","Painel em Hoje, CONDEF, CLG, Horas, PPSS"+(aaVeOm()?", Garagem e Obras OM":" e Garagem"));
     b.onclick=function(){if(mqCfg().desligado)toast("A maquete está desligada para todos. Só o administrador libera.","info");else mqLiga(!mqPref().ligado);};
     document.getElementById("cfg_ap").appendChild(b);
   }
@@ -9736,6 +9743,10 @@ function mqFalha(motivo,msg){return Object.assign(new Error(msg||motivo),{mq:mot
 async function mqLimpaPacote(menos){
   try{var ks=await caches.keys();await Promise.all(ks.filter(function(k){return k.indexOf("mq-")===0&&k!==menos;}).map(function(k){return caches.delete(k);}));}catch(e){}
 }
+/* Computador compartilhado, ou liberação retirada: quem não vê a OM inteira não herda a cópia guardada no navegador. */
+async function mqTiraOm(){
+  try{var ks=await caches.keys();await Promise.all(ks.filter(function(k){return k.indexOf("mq-")===0;}).map(async function(k){var c=await caches.open(k),l=await c.keys();return Promise.all(l.filter(function(q){return q.url.indexOf("/mq-quartel")>0;}).map(function(q){return c.delete(q);}));}));}catch(e){}
+}
 async function mqSelo(b){return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",b)),function(x){return x.toString(16).padStart(2,"0");}).join("");}
 async function mqArquivo(nome,selo){
   var url=SB_URL+"/storage/v1/object/authenticated/maquete/"+MQ_VERSAO+"/"+nome,c=null,r=null,b;
@@ -9744,7 +9755,7 @@ async function mqArquivo(nome,selo){
   if(aaSession&&aaSession.expires_at<Date.now()+5000)await aaRefresh();
   if(!aaToken())throw mqFalha("Entre no sistema para baixar.");
   try{r=await fetch(url,{headers:sbHeaders(),cache:"no-store"});}catch(e){throw mqFalha("Sem rede para baixar.",String(e));}
-  if(!r.ok)throw mqFalha(r.status>=500?"O servidor não respondeu.":"O pacote não está liberado para esta conta.",nome+": "+r.status);
+  if(!r.ok)throw Object.assign(mqFalha(r.status>=500?"O servidor não respondeu.":"O pacote não está liberado para esta conta.",nome+": "+r.status),{falta:r.status<500});
   b=await r.arrayBuffer();
   if(await mqSelo(b)!==selo)throw mqFalha("O pacote baixado é de outra versão. Recarregue a página.",nome+": selo diferente");
   if(c&&aaToken())try{await c.put(url,new Response(b));}catch(e){}
@@ -9753,7 +9764,10 @@ async function mqArquivo(nome,selo){
 /* Cada parte volta como endereço de módulo. */
 function mqTrazer(k){
   return mqPac[k]||(mqPac[k]=(async function(){
-    if(k==="manifesto")return JSON.parse(new TextDecoder().decode(await mqArquivo("manifesto.json",MQ_MANIFESTO)));
+    if(k==="manifesto")for(var i=0;;i++){
+      MQ_VERSAO=MQ_PACOTES[i][0];MQ_MANIFESTO=MQ_PACOTES[i][1];
+      try{return JSON.parse(new TextDecoder().decode(await mqArquivo("manifesto.json",MQ_MANIFESTO)));}catch(e){if(!e.falta||i+1===MQ_PACOTES.length)throw e;}
+    }
     var a=(await mqTrazer("manifesto")).arquivos[k],b;if(!a)throw mqFalha("Esta área ainda não está no pacote.",k);
     b=await mqArquivo(a.arquivo,a.sha256);
     b=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
@@ -9812,7 +9826,7 @@ async function mqAbre3d(){
   mqV.estado="abrindo";mqV.motivo="";mqV.area=mqAreas(mqV.aba)[0];mqDiz("Carregando a maquete…");var m,no=mqV.no;
   try{
     if(!window.WebGL2RenderingContext||!window.DecompressionStream||!window.caches)throw mqFalha("Este navegador não abre a vista 3D.");
-    mqLimpaPacote("mq-"+MQ_VERSAO);
+    await mqTrazer("manifesto");mqLimpaPacote("mq-"+MQ_VERSAO); // só depois do manifesto se sabe qual versão está no balde
     var eu=await mqTrazer("nucleo"),N=await import(eu);
     if(mqV.no!==no)return;
     if(N.VERSAO!==MQ_VERSAO)throw mqFalha("O pacote baixado é de outra versão. Recarregue a página.");
@@ -9910,12 +9924,13 @@ function mqPresenca(){
    viatura ligada fica como está. Vem depois de cada pintura do painel e só mexe na cena quando o resultado muda. */
 function mqFrota(ja){
   mqPresenca();
-  var m=mqV.m,p=mqP[mqV.aba],c=m&&m.pronta()&&m.lugar()==="garagem"?m.cena("garagem"):null;if(!c||!p||!p.itens)return;
+  var m=mqV.m,p=mqP[mqV.aba],lu=m&&m.pronta()?m.lugar():"",c=lu==="garagem"||lu==="quartel"?m.cena(lu):null,its=p&&p.itens;if(!c||!its)return;
+  if(lu==="quartel"){its={};mqItens("garagem",mqCalc("garagem","base")).forEach(function(x){its[x.id]=x;});}
   if(!c.mqVagas)c.mqVagas=c.frota.lista().filter(function(v){return v.vaga;}).map(function(v){ // todas presentes: a primeira vez é logo depois de montar
     var x=c.frota.caixa(v.id);return{vaga:v.vaga,id:v.id,vista:v.bloco==="08"?"garagem-2":"garagem-1",p:x?[(x.min[0]+x.max[0])/2,1.2,(x.min[2]+x.max[2])/2]:null};});
   var aloc={},fora=[],im=[];
   c.mqVagas.forEach(function(v){
-    var x=p.itens[v.id];if(x&&x.a.ausente)fora.push(v);else{aloc[v.vaga]=v.id;if(x&&x.sigla==="IM")im.push({id:v.id,cor:"#e5484d",forca:1.6});}
+    var x=its[v.id];if(x&&x.a.ausente)fora.push(v);else{aloc[v.vaga]=v.id;if(x&&x.sigla==="IM")im.push({id:v.id,cor:"#e5484d",forca:1.6});}
   });
   var k=JSON.stringify([aloc,im]);if(c.mqK===k)return;
   var mudou=JSON.stringify(aloc)!==(c.mqA||JSON.stringify(Object.fromEntries(c.mqVagas.map(function(v){return[v.vaga,v.id];}))));
@@ -9923,7 +9938,7 @@ function mqFrota(ja){
   if(mudou){
     if(!ja&&mqV.vista)c.motor.fundir(420);
     c.frota.instalar(c.planta,aloc).catch(function(e){console.warn("maquete: vagas",e);});
-    var no=fora.find(function(v){return v.id===m.estado().destino;});if(no)m.irPara("garagem",no.vista); // estava olhando para a que saiu
+    var no=fora.find(function(v){return v.id===m.estado().destino;});if(no)m.irPara(lu,no.vista); // estava olhando para a que saiu
   }
   c.motor.realce({viaturas:im});mqEtiquetas();
 }
@@ -9952,6 +9967,7 @@ function mqBercos(e){
 function mqToque(a){
   var p=mqP[mqV.aba];if(!a||!p)return;
   if(a.tipo==="viatura"){ // a câmera já vai sozinha
+    if((mqReg[mqV.aba].dono||[]).indexOf("vt-")<0)return; // OM inteira: a ficha é da aba Garagem
     var c=mqV.m.cena("garagem"),vg=c&&mqV.saiu==="garagem"&&(c.mqVagas||[]).find(function(v){return v.id===a.id;});
     if(vg){mqV.m.irPara("garagem",vg.vista);return;} // da vista das duas, primeiro a garagem de frente
     if(p.itens[a.id])mqSeleciona(mqV.aba,a.id);
@@ -10063,6 +10079,9 @@ window.aaMq={modelos:mqModelos,versao:MQ_VERSAO,ligado:mqLigado,ir:mqIr,focar:mq
   regras:{meio:mqMeio,lvad:mqLvad,poEstavel:function(){return MQ_PO_ESTAVEL;}},
   estado:function(){return{ligado:mqLigado(),abas:mqOrdem.slice(),quadros:mqQuadros,calculos:Object.assign({},mqCalculos),erros:Object.assign({},mqErros),paineis:Object.keys(mqP),pacote:mqV.m?{versao:MQ_VERSAO,lugar:mqV.m.lugar(),tempos:mqV.m.tempos()}:null,vista:mqV.estado,motivo:mqV.motivo,
     semNavio:mqOrdem.reduce(function(l,a){var r=mqRes[a]&&mqRes[a].base;return l.concat(((r&&r.semNavio)||[]).filter(function(n){return l.indexOf(n)<0;}));},[])};}};
+/* MQ-OM: todos os prédios, na aba Obras OM. Não tem dado próprio: as viaturas seguem os lançamentos da Garagem (mqFrota). */
+mqRegistrar({aba:"om",view:"obras",rotulo:"OM inteira",areas:["quartel"],quem:aaVeOm,semFaixa:true,camada:function(){return{};},
+  cabecalho:function(el){var n=MQ_PACOTES[0][0];el.textContent=MQ_VERSAO===n?"Clique em um prédio, ou use os botões de baixo. A seta ou o Esc volta uma tela.":"Falta colocar a pasta "+n+" no balde da maquete. Rode antes o maquete-om.sql, que fecha a OM inteira.";}});
 /* FIM MQ-PONTE */
 
 /* MQ-CONDEF: a regra do navio (condição, restrições, prazos e mensagens do SIGAD). Pura: recebe os dados e o dia. */
