@@ -556,10 +556,17 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 .ppss-kpis-row2{display:grid;grid-template-columns:repeat(6,1fr);gap:9px;margin-bottom:12px}
 @media(max-width:900px){.ppss-kpis-row2{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:520px){.ppss-kpis-row1{grid-template-columns:1fr}.ppss-kpis-row2{grid-template-columns:repeat(2,1fr)}}
-/* PPSS: janelas Pedidos do ano, Acompanhar na BNVC e Renovações */
+/* PPSS: o ano no topo e, dentro dele, as janelas Em execução, Renovar PPSS e Pedidos */
 #viewPpss [hidden]{display:none!important}
-#viewPpss .ppj{margin-bottom:12px;--sg-c:var(--c-blue)}
-#viewPpss .ppj button{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:40px;white-space:nowrap}
+.pp-top{display:flex;align-items:center;gap:8px 12px;margin-bottom:12px}
+.pp-top>*{flex:1;min-width:0}
+.pp-top>.ppa{flex:none}
+#viewPpss .pp-top .gar-seg{--sg-c:var(--c-blue)}
+#viewPpss .pp-top .gar-seg button{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:40px;white-space:nowrap}
+#viewPpss .pp-top .ppa{--sg-c:var(--fill-teal)}
+#viewPpss .pp-top .ppa button{min-width:78px;padding:3px 8px 0;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.pp-fe{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;font-size:var(--fs-ui);color:var(--text2)}
+.pp-ti{display:none}
 .ppj b{min-width:22px;padding:2px 7px;border-radius:99px;background:color-mix(in srgb,var(--c-amber) 80%,#000);color:#fff;font-size:11px;font-weight:700;line-height:1.35;text-align:center}
 .ppj .on b{background:rgba(255,255,255,.24)}
 .ppj b:empty{display:none}
@@ -596,6 +603,8 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 .pp-vl span{display:block;font-size:var(--fs-data);font-weight:500;color:var(--text2)}
 .pp-bt{display:flex;flex-direction:column;gap:7px}
 .pp-bt .nv-editbtn{justify-content:center;white-space:nowrap}
+#viewPpss .pp-ex{color:var(--ink-red);--lq-bt:var(--ink-red)}
+.pp-vz .pp-ga{justify-content:center;margin:12px 0 0}
 .pp-mais{display:block;margin:2px auto 6px}
 .pp-vr{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(150px,1fr) 140px minmax(0,1.2fr);gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--border)}
 .mgrid+.pp-vr{margin-top:16px}
@@ -605,8 +614,9 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 .pp-hs{margin:12px 0 0;white-space:pre-line;font-size:var(--fs-sm);line-height:1.6;color:var(--text2)}
 .drawer-fld{white-space:pre-line}
 @media(max-width:900px){#viewPpss .pp-i{grid-template-columns:minmax(0,1fr)}.pp-bt{flex-direction:row;flex-wrap:wrap}.pp-bt .nv-editbtn{flex:1 1 auto}.pp-vr{grid-template-columns:1fr 1fr}.pp-vr p,.pp-vr .fld:last-child{grid-column:1/-1}}
-@media print{#ppss_jan,#viewPpss .flt-bar,.pp-bt,.pp-ga,.pp-mais{display:none!important}.pp-i,.pp-g>summary{break-inside:avoid;background:#fff!important;border-bottom:1px solid #cbd5e1!important}#viewPpss .pp-i{grid-template-columns:minmax(0,1fr) 230px;padding:7px 12px}.pp-g>summary{break-after:avoid}}
-@media(max-width:520px){.ppj .pp-lg{display:none}#viewPpss .ppj button{gap:5px;padding-inline:6px}.pp-g>summary .pp-al{margin-left:0;flex-basis:100%;padding-left:23px}}
+@media print{.pp-ti{display:block;margin:0 0 8px;font-size:15px;font-weight:700}.pp-top,#viewPpss .flt-bar,.pp-bt,.pp-ga,.pp-mais{display:none!important}.pp-i,.pp-g>summary{break-inside:avoid;background:#fff!important;border-bottom:1px solid #cbd5e1!important}#viewPpss .pp-i{grid-template-columns:minmax(0,1fr) 230px;padding:7px 12px}.pp-g>summary{break-after:avoid}}
+@media(max-width:700px){.pp-top{flex-wrap:wrap}.pp-top>*,.pp-top>.ppa,.pp-fe>span{flex:1 0 100%}}
+@media(max-width:520px){.ppj .pp-lg{display:none}#viewPpss .pp-top .ppj button{flex:1 1 auto;gap:5px;padding-inline:6px}.pp-g>summary .pp-al{margin-left:0;flex-basis:100%;padding-left:23px}}
 .seg{display:flex;gap:5px;margin-bottom:8px;flex-wrap:wrap}
 .segbtn{flex:1;min-width:130px;display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 11px;border-radius:var(--r-lg);border:1.5px solid var(--border);background:var(--surface);color:var(--text2);font-size:var(--fs-sm);font-weight:500;box-shadow:var(--sh-xs)}
 .segbtn:hover{border-color:var(--border2);color:var(--text)}
@@ -2511,17 +2521,21 @@ window.aaMob=function(){return matchMedia("(hover:none) and (pointer:coarse)").m
   </div>
 </header>
 
-<div class="gar-seg ppj" id="ppss_jan" role="group" aria-label="Janelas da PPSS">
-  <button type="button" data-j="ped"><span>Pedidos<span id="ppss_jan_ano"></span></span></button>
-  <button type="button" data-j="ac"><span>Acompanhar<span class="pp-lg"> na BNVC</span></span><b id="ppss_jan_ac"></b></button>
-  <button type="button" data-j="rn">Renovações<b id="ppss_jan_rn"></b></button>
+<div class="pp-top">
+  <div class="gar-seg ppa" id="ppss_ano" role="group" aria-label="Ano"></div>
+  <div class="gar-seg ppj" id="ppss_jan" role="group" aria-label="Janelas do ano">
+    <button type="button" data-j="ac">Em execução<b id="ppss_jan_ac"></b></button>
+    <button type="button" data-j="rn"><span>Renovar<span class="pp-lg"> PPSS</span><span id="ppss_jan_de"></span></span><b id="ppss_jan_rn"></b></button>
+    <button type="button" data-j="ped"><span>Pedidos<span class="pp-lg" id="ppss_jan_ano"></span></span></button>
+  </div>
+  <div class="pp-fe" id="ppss_fe"></div>
 </div>
+<div class="pp-ti" id="ppss_ti"></div>
 <div class="kpis" id="ppss_kpis"></div>
 <div class="kpis" id="ppss_kpis_ac" hidden></div>
 <div class="kpis" id="ppss_kpis_rn" hidden></div>
 
 <div class="flt-bar">
-  <select id="ppss_f_ano" aria-label="Ano dos pedidos" hidden></select>
   <select id="ppss_f_navio"><option value="">Todas as embarcações</option></select>
   <select id="ppss_f_tipo"><option value="">Programadas + Correntes</option><option value="Programada">Programadas</option><option value="Corrente">Correntes</option></select>
   <input id="ppss_f_q" placeholder="🔍 Pesquisar pedido, descrição, OMPS, DS, mensagem...">
@@ -2544,7 +2558,6 @@ window.aaMob=function(){return matchMedia("(hover:none) and (pointer:coarse)").m
 </div>
 
 <button class="nv-editbtn sec-toggle" id="ppss_tbl_toggle">📋 Ver / editar tabela completa</button>
-<button class="nv-editbtn sec-toggle" id="ppss_arquivo">🗂 Anos anteriores</button>
 <div id="ppss_tbl_section" hidden="">
 <div class="dt-section-head">
   <div class="dt-title-wrap"><h3 class="dt-table-title">Pedidos de Serviço</h3><span class="last-edit" id="ppss_tbl_lastedit"></span></div>
@@ -6216,7 +6229,7 @@ function auditPush(entries){
 // gravação, junta o que é local com o que veio do servidor e regrava, em vez de descartar e avisar.
 /* ── Virada de ano de uma lista (PPSS, Comissões) ──
    A lista viva pertence ao ano gravado em <chave>_ano. Na primeira carga num ano novo ela vai inteira para o
-   arquivo do ano que fechou (consulta em "🗂 Anos anteriores") e a lista viva fica só com o que `keep`
+   arquivo do ano que fechou (consulta em "🗂 Anos anteriores" ou, na PPSS, no filtro de ano) e a lista viva fica só com o que `keep`
    mantém. Tudo no servidor: quem abre primeiro grava, os demais recebem pelo sync. Devolve a lista nova,
    ou null se não havia virada a fazer. */
 function arqKey(key,ano){return key.replace(/_v1$/,"_"+ano+"_v1");}
@@ -8883,10 +8896,10 @@ document.getElementById("ay_confirm").onclick=async function(){
     bg.querySelector(".mbody").innerHTML=
       '<div style="display:flex;flex-direction:column;gap:9px;font-size:var(--fs-ui);line-height:1.55">'+
       '<div>✅ <b>Seguem do ano que fechou:</b> estoque de CLG ('+p.to+' parte do saldo de 31/12), horas de motores, condição dos meios e timeline do CONDEF, médias de consumo e autonomia, militares, férias (ciclo próprio) e frota da Garagem. Os gráficos de CLG e de Horas abrem nos últimos 12 meses e mostram a partida de cada ano; dá para escolher um ano só.</div>'+
-      '<div>📌 <b>PPSS com recurso indicado ou em andamento</b>, de todos os meios, estão na aba PPSS, janela <b>Acompanhar na BNVC</b>, até a conclusão.</div>'+
-      '<div>♻ <b>PPSS sem recurso</b> do CHN-4, dos AvBs e das LHAIs estão na janela <b>Renovações</b>. Os dos navios ficaram na lista de '+p.from+'.</div>'+
+      '<div>📌 <b>PPSS com recurso indicado ou em andamento</b>, de todos os meios, estão na aba PPSS, ano '+p.to+', janela <b>Em execução</b>, até a conclusão.</div>'+
+      '<div>♻ <b>PPSS sem recurso</b> do CHN-4, dos AvBs e das LHAIs estão em <b>Renovar PPSS '+p.from+'</b>: renove os que ainda são necessários e exclua os outros. Os dos navios ficaram na lista de '+p.from+'.</div>'+
       '<div style="background:color-mix(in srgb,var(--c-amber) 14%,transparent);border:1px solid var(--c-amber);border-radius:8px;padding:9px 11px">⚠ Solicite aos Navios a <b>renovação dos pedidos deles</b>, a começar pelos vinculados a restrições de CONDEF, visando o orçamento de '+p.to+'.</div>'+
-      '<div>🗂 '+p.from+' continua disponível para consulta nas próprias abas e no botão “🗂 Anos anteriores” de PPSS e de CONDEF › Comissões, para onde foram as comissões encerradas.</div>'+
+      '<div>🗂 '+p.from+' continua disponível para consulta nas próprias abas, no filtro de ano da PPSS e no botão “🗂 Anos anteriores” de CONDEF › Comissões, para onde foram as comissões encerradas.</div>'+
       '</div>';
     bg.classList.add("open");
   };
@@ -14078,7 +14091,7 @@ function openPpssKpiDrawer(navio,metric,tipo,rows){
   var ppssEditing=false,ppssDirty=false,ppssSnapshot=null,ppssColsSnapshot=null;
   var ppssCardSt={editingId:null,dirty:false,snapshot:null};
   var ppssFlt={navio:"",tipo:"",statusKpi:"",q:""};
-  var ppssArqs=[],ppssArqUlt=[],ppssAnoVis=CUR_YEAR,ppssJan=""; // listas dos anos fechados; a do último; ano mostrado em Pedidos; janela aberta (ped, ac, rn)
+  var ppssArqs=[],ppssArqUlt=[],ppssAnoVis=CUR_YEAR,ppssJan="",ppssJanDo={}; // listas dos anos fechados; a do último; ano escolhido; janela aberta (ac, rn, ped); a última de cada ano
   var ppssWorklistPage=0;
   async function ppssLoad(){
     var r=null,c=null,cd=null;
@@ -14094,7 +14107,8 @@ function openPpssKpiDrawer(navio,metric,tipo,rows){
   }
   async function ppssLeArqs(){
     var l=[],u=[];
-    for(var y=2026;y<CUR_YEAR;y++){u=null;try{u=await gtj(arqKey(PPSS_KEY,y));}catch(e){}u=u||[];l=l.concat(u);}
+    // o arquivo guarda a lista inteira daquele dia; os pedidos já criados para o ano seguinte valem só pela lista viva
+    for(var y=2026;y<CUR_YEAR;y++){u=null;try{u=await gtj(arqKey(PPSS_KEY,y));}catch(e){}u=(u||[]).filter(function(r){return ppssAno(r,y)<=y;});l=l.concat(u);}
     ppssArqs=l;ppssArqUlt=u;
   }
   function ppssSaveRows(){try{localStorage.setItem(PPSS_KEY,JSON.stringify(ppssRows));}catch(e){}}
@@ -14124,8 +14138,8 @@ function openPpssKpiDrawer(navio,metric,tipo,rows){
   /* ── De um ano para o outro ──
      Acompanhar: em aberto e com recurso indicado, todo ou em parte, ou com serviço já executado. Vai até a conclusão,
      de qualquer meio. Renovar: em aberto e sem recurso, com ou sem orçamento, só do CHN-4, dos AvBs e das LHAIs (cada
-     navio renova os dele). O resto do ano que fechou fica no arquivo do ano ("🗂 Anos anteriores" e o seletor de ano
-     de Pedidos). O arquivo é a lista como fechou e não muda: pedido arquivado que for alterado volta à lista viva com
+     navio renova os dele). O resto do ano que fechou fica no arquivo do ano e aparece no filtro daquele ano.
+     O arquivo é a lista como fechou e não muda: pedido arquivado que for alterado volta à lista viva com
      o mesmo id, e a versão viva vale por cima. */
   // Ano do pedido: o do número ("0012/2026"), o gravado na linha ou, sem nenhum dos dois, `padrao`.
   function ppssAno(r,padrao){var m=/\/\s*(20\d\d)\s*$/.exec(String(r.numero||""));return m?+m[1]:+r.ano||padrao||CUR_YEAR;}
@@ -14222,12 +14236,12 @@ function openPpssKpiDrawer(navio,metric,tipo,rows){
     if(k==="orcnaoind")return"#d9b384";
     return"#1e3a6e";
   }
-  // Ficha do pedido: as colunas da tabela mais o que só existe nas janelas Acompanhar e Renovações.
+  // Ficha do pedido: as colunas da tabela mais o que só existe nas janelas Em execução e Renovar PPSS.
   var PPSS_EXTRA=[["omps","OMPS"],["renovaDe","Renova o pedido"],["renov","Renovação"],["bnvcSit","Situação na BNVC"],["bnvcEm","Verificado em"],["bnvcPor","Verificado por"],["bnvcPrev","Previsão de conclusão"],["bnvcHist","Verificações na BNVC"]];
   function ppssFicha(r){
     if(!r)return;
     var v=r.renovaDe&&ppssAcha(r.renovaDe);
-    openDetailDrawer("ppss_tbl",Object.assign({},r,{bnvcEm:mqBr(r.bnvcEm),bnvcPrev:mqBr(r.bnvcPrev),renovaDe:v?ppssNum(v):r.renovaDe}),
+    openDetailDrawer("ppss_tbl",Object.assign({},r,{bnvcEm:mqBr(r.bnvcEm),bnvcPrev:mqBr(r.bnvcPrev),renov:r.renov?"Excluído da lista de renovação":"",renovaDe:v?ppssNum(v):r.renovaDe}),
       ppssCols.concat(PPSS_EXTRA.filter(function(x){return r[x[0]]&&!ppssCols.some(function(c){return c.key===x[0];});}).map(function(x){return{key:x[0],title:x[1]};})));
   }
   var PPSS_SITUS=PPSS_FIXED.find(function(c){return c.key==="situacao";}).options;
@@ -14410,7 +14424,7 @@ function openPpssKpiDrawer(navio,metric,tipo,rows){
     if(!el)return;
     var itens=ppssVis().filter(ppssMatch);
     itens=itens.slice().sort(function(a,b){return ppssSituRank(a)-ppssSituRank(b)||String(a.navio).localeCompare(String(b.navio));});
-    if(!itens.length){el.innerHTML=ppssVis().length?'<div style="font-size:var(--fs-data);color:var(--text3);font-style:italic;padding:8px 0">Nenhum PPSS encontrado com os filtros atuais.</div>':'<div class="pp-vz">Ainda não há pedidos de '+ppssAnoVis+'. Eles entram pela planilha do ano, na aba Importar, ou pela janela Renovações.</div>';if(dotsEl)dotsEl.innerHTML="";return;}
+    if(!itens.length){el.innerHTML=ppssVazio(ppssVis().length?"Nenhum pedido de "+ppssAnoVis+" com os filtros atuais.":"Ainda não há pedidos de "+ppssAnoVis+". Eles entram pela planilha do ano, na aba Importar, ou ao renovar os de "+(ppssAnoVis-1)+".");if(dotsEl)dotsEl.innerHTML="";return;}
     var PAGE_SIZE=6;
     var pages=Math.ceil(itens.length/PAGE_SIZE);
     if(ppssWorklistPage>=pages)ppssWorklistPage=0;
@@ -14546,24 +14560,24 @@ function openPpssKpiDrawer(navio,metric,tipo,rows){
       row.onclick=function(){openPpssKpiDrawer(row.dataset.navio,row.dataset.metric,row.dataset.tipo);};
     });
   }
-  /* ═══ JANELA "ACOMPANHAR NA BNVC" ═══
-     Pedidos de qualquer meio que ficam na lista até a conclusão. Cada verificação feita com a OMPS fica na própria
+  /* ═══ JANELA "EM EXECUÇÃO" ═══
+     Pedidos de qualquer meio, do ano escolhido e dos anteriores, que ficam na lista até a conclusão. Cada verificação feita com a OMPS fica na própria
      linha: bnvcSit, bnvcEm, bnvcPor, bnvcPrev, bnvcObs e bnvcHist (texto, a mais nova em cima). */
   var PPSS_VER_DIAS=15; // sem verificar há tantos dias, o pedido pede nova cobrança
   var PPSS_PRONTO="Pronto, falta o satisfeito";
   var PPSS_BNVC=[["Não iniciado","#8a97a8"],["Em andamento","#3b82c4"],["Aguardando material","#d99a2b"],["Paralisado","#e63946"],[PPSS_PRONTO,"#2fbf5f"]];
   var ppssAcF="",ppssAb={},ppssTudo={},ppssPrt=false; // indicador escolhido; grupos abertos; grupos com a lista inteira; imprimindo
   // no papel, todos os grupos abertos e inteiros
-  window.addEventListener("beforeprint",function(){if(ppssLoaded&&ppssJan!=="ped"&&document.getElementById("ppss_jan").offsetWidth){ppssPrt=true;renderPpss();}});
+  window.addEventListener("beforeprint",function(){if(ppssLoaded&&ppssJan!=="ped"&&document.getElementById("ppss_ano").offsetWidth){ppssPrt=true;renderPpss();}});
   window.addEventListener("afterprint",function(){if(ppssPrt){ppssPrt=false;renderPpss();}});
   function ppssEu(){return aaEu();}
   function ppssVerHa(r){var d=parseBRDate(r.bnvcEm);return d?Math.max(0,Math.round((TODAY-d)/864e5)):Infinity;} // dias desde a última verificação
   function ppssPronto(r){return ppssDtgs(r.msgOmpsTermino).length>0||r.bnvcSit===PPSS_PRONTO;}
   // Número seguido de "(CAN)" na planilha foi cancelado: sem outro, o pedido está sem ALTCRED.
   function ppssSemAlt(r){var t=String(r.altcredBnvc||"").trim(),v=t.replace(/\S+\s*\(CAN[^)]*\)/gi,"");return v===t?!t:!/\d{5}/.test(v);}
-  var PPSS_ACF={ant:function(r){return ppssAno(r)<CUR_YEAR;},ver:function(r){return ppssVerHa(r)>=PPSS_VER_DIAS;},alt:ppssSemAlt,sat:ppssPronto};
+  var PPSS_ACF={ant:function(r){return ppssAno(r)<ppssAnoVis;},ver:function(r){return ppssVerHa(r)>=PPSS_VER_DIAS;},alt:ppssSemAlt,sat:ppssPronto};
   function ppssSoma(l){return l.reduce(function(a,r){return a+ppssRecIndVal(r);},0);}
-  function ppssBtn(attr,txt,azul){return '<button type="button" class="nv-editbtn'+(azul?" blue":"")+'" '+attr+'>'+txt+'</button>';}
+  function ppssBtn(attr,txt,cor){return '<button type="button" class="nv-editbtn'+(cor?" "+(cor==="pp-ex"?cor:"blue"):"")+'" '+attr+'>'+txt+'</button>';} // azul: a ação principal; pp-ex: excluir
   function ppssKpi(f,cls,n,t,on){return '<div class="kpi '+cls+(on?" active":"")+'" data-status="'+f+'"><div class="kpi-n">'+n+'</div><div class="kpi-t">'+t+'</div></div>';}
   // Grupos por embarcação, na ordem das planilhas. `corpo` monta o miolo; o resumo já diz o que pede atenção.
   function ppssGrupos(j,l,resumo,corpo){
@@ -14580,7 +14594,7 @@ function openPpssKpiDrawer(navio,metric,tipo,rows){
     el.querySelectorAll("[data-tudo]").forEach(function(b){b.onclick=function(){ppssTudo[b.dataset.tudo]=1;renderPpss();};});
   }
   function ppssCabeca(r){
-    return '<div class="ps-num">'+esc([r.tipo,ppssNum(r),r.omps,r.ds?"DS "+r.ds:""].filter(Boolean).join(" · "))+(ppssAno(r)<CUR_YEAR?' · <em>veio de '+ppssAno(r)+'</em>':'')+'</div><div class="ps-desc">'+esc(r.descricao||"—")+'</div>';
+    return '<div class="ps-num">'+esc([r.tipo,ppssNum(r),r.omps,r.ds?"DS "+r.ds:""].filter(Boolean).join(" · "))+(ppssAno(r)<ppssAnoVis-(ppssJan==="rn"?1:0)?' · <em>veio de '+ppssAno(r)+'</em>':'')+'</div><div class="ps-desc">'+esc(r.descricao||"—")+'</div>';
   }
   function ppssAcItem(r,edita){
     var orc=moneyVal(r.orcamento),ind=ppssRecIndVal(r),ha=ppssVerHa(r),dias=ppssDias(r,TODAY),pronto=ppssPronto(r),s=PPSS_BNVC.find(function(x){return x[0]===r.bnvcSit;});
@@ -14598,24 +14612,25 @@ function openPpssKpiDrawer(navio,metric,tipo,rows){
   }
   function renderPpssAcomp(){
     var el=document.getElementById("ppss_p_ac"),kp=document.getElementById("ppss_kpis_ac");if(!el)return;
-    var base=ppssRows.filter(function(r){return ppssAcompanha(r)&&ppssBate(r);}),n=function(k){return base.filter(PPSS_ACF[k]).length;},edita=aaEdita("ppss");
+    var base=ppssRows.filter(function(r){return ppssAcompanha(r)&&ppssAno(r)<=ppssAnoVis&&ppssBate(r);}),ant=base.filter(PPSS_ACF.ant),n=function(k){return base.filter(PPSS_ACF[k]).length;},edita=aaEdita("ppss");
     // dos que atravessaram a virada: o que o arquivo do último ano fechado guardou em aberto, e o que já fechou depois
-    var vieram=ppssArqUlt.filter(ppssAcompanha).map(function(r){return ppssAcha(r.id);}).filter(function(r){return ppssRows.indexOf(r)>=0&&ppssBate(r);}),fech=vieram.filter(function(r){return !ppssAberto(r);});
-    kp.innerHTML=ppssKpi("","k-green",base.length,"Em acompanhamento",!ppssAcF)+(vieram.length?ppssKpi("ant","k-violet",n("ant"),"De anos anteriores",ppssAcF==="ant"):"")+
+    var vieram=(ppssAnoVis===CUR_YEAR?ppssArqUlt:[]).filter(ppssAcompanha).map(function(r){return ppssAcha(r.id);}).filter(function(r){return ppssRows.indexOf(r)>=0&&ppssBate(r);}),fech=vieram.filter(function(r){return !ppssAberto(r);});
+    var de=ant.every(function(r){return ppssAno(r)===ppssAnoVis-1;})?"de "+(ppssAnoVis-1):"de anos anteriores";
+    kp.innerHTML=ppssKpi("","k-green",base.length,"Em execução",!ppssAcF)+(vieram.length||ant.length?ppssKpi("ant","k-violet",ant.length,"Vieram "+de,ppssAcF==="ant"):"")+
       ppssKpi("ver","k-beige",n("ver"),"Sem verificar há "+PPSS_VER_DIAS+" dias ou mais",ppssAcF==="ver")+ppssKpi("alt","k-navy",n("alt"),"Sem ALTCRED válido",ppssAcF==="alt")+ppssKpi("sat","k-teal",n("sat"),"Prontos, falta o satisfeito",ppssAcF==="sat");
     kp.querySelectorAll(".kpi").forEach(function(b){b.onclick=function(){ppssAcF=ppssAcF===b.dataset.status?"":b.dataset.status;ppssRenderFiltered();};});
     var l=ppssAcF?base.filter(PPSS_ACF[ppssAcF]):base;
     // primeiro o que está mais perto de fechar, depois o que está há mais tempo sem verificar
     l.sort(function(a,b){var x=ppssVerHa(a),y=ppssVerHa(b);return ppssPronto(b)-ppssPronto(a)||(x===y?0:y-x)||String(a.numero).localeCompare(String(b.numero));});
-    el.innerHTML='<p class="pp-tx"><b>'+mqPlural(base.length,"pedido","pedidos")+'</b> com recurso indicado ou já em serviço, somando <b>'+fmtBRLFull(ppssSoma(base))+'</b>. Ficam aqui de um ano para o outro, até o satisfeito.</p>'+
-      (vieram.length?'<div class="pp-pg"><span>'+fech.length+' de '+vieram.length+' que vieram de anos anteriores já encerrados</span><div class="pbar"><div style="width:'+Math.round(fech.length/vieram.length*100)+'%;background:var(--c-teal)"></div></div></div>':'')+
+    el.innerHTML=(base.length?'<p class="pp-tx"><b>'+mqPlural(base.length,"pedido","pedidos")+'</b> com recurso indicado ou já em serviço, somando <b>'+fmtBRLFull(ppssSoma(base))+'</b>'+(ant.length?ant.length<base.length?', dos quais <b>'+ant.length+'</b> '+(ant.length>1?'vieram '+de+' e somam':'veio '+de+' e soma')+' <b>'+fmtBRLFull(ppssSoma(ant))+'</b>':base.length>1?', todos vindos '+de:', vindo '+de:'')+'. Acompanhe na BNVC até o satisfeito.</p>':'')+
+      (vieram.length?'<div class="pp-pg"><span>'+fech.length+' de '+vieram.length+' que vieram '+de+' já encerrados</span><div class="pbar"><div style="width:'+Math.round(fech.length/vieram.length*100)+'%;background:var(--c-teal)"></div></div></div>':'')+
       (l.length?ppssGrupos("ac",l,function(g){
         var v=g.filter(PPSS_ACF.ver).length,p=g.filter(ppssPronto).length;
         return '<span>'+mqPlural(g.length,"pedido","pedidos")+' · '+fmtBRL(ppssSoma(g))+'</span>'+(v||p?'<span class="pp-al">'+[p?mqPlural(p,"pronto","prontos"):"",v?v+" sem verificar":""].filter(Boolean).join(" · ")+'</span>':'');
       },function(g,nav,k){
         var c=ppssPrt||ppssTudo[k]||g.length<=10?g:g.slice(0,8);
         return (edita&&g.length>1?'<div class="pp-ga">'+ppssBtn('data-vert="'+esc(nav)+'"',"Verificar os "+g.length+" de uma vez")+'</div>':'')+c.map(function(r){return ppssAcItem(r,edita);}).join("")+(c.length<g.length?ppssBtn('data-tudo="'+esc(k)+'"',"Mostrar mais "+(g.length-c.length)).replace('nv-editbtn','nv-editbtn pp-mais'):'');
-      }):'<div class="pp-vz">'+(base.length?'Nenhum pedido neste indicador.':'Nenhum pedido em acompanhamento com os filtros atuais.')+'</div>')+
+      }):base.length?'<div class="pp-vz">Nenhum pedido neste indicador.</div>':ppssVazio("Nenhum pedido em execução."))+
       (fech.length?'<details class="pp-g" data-g="ac|fim"'+(ppssAb["ac|fim"]?" open":"")+'><summary><b>Encerrados depois da virada</b><span>'+mqPlural(fech.length,"pedido","pedidos")+'</span></summary><div class="pp-gb">'+fech.map(function(r){
         return '<div class="ps-item pp-i" data-rid="'+r.id+'"><div>'+ppssCabeca(r)+'</div><div class="ps-meta">'+esc(r.navio)+'<br>'+esc(String(r.msgSatisfCancelado||"").replace(/\s+/g," "))+'</div><span class="sit-badge" style="background:'+ppssSituColor(r)+'">'+esc(r.situacao)+'</span></div>';
       }).join("")+'</div></details>':'');
@@ -14668,9 +14683,10 @@ function openPpssKpiDrawer(navio,metric,tipo,rows){
     bg.classList.add("open");
   }
 
-  /* ═══ JANELA "RENOVAÇÕES" ═══
-     Pedidos de anos anteriores sem recurso indicado, do CHN-4, dos AvBs e das LHAIs. Renovar cria o pedido do ano novo
-     (renovaDe aponta para o antigo, que fica guardado); "Não renovar" grava renov:"não" no antigo. */
+  /* ═══ JANELA "RENOVAR PPSS" ═══
+     Pedidos sem recurso indicado do ano anterior ao escolhido, do CHN-4, dos AvBs e das LHAIs (e os mais velhos que
+     ainda não tiveram destino). Renovar cria o pedido do ano escolhido (renovaDe aponta para o antigo, que fica
+     guardado); Excluir grava renov:"não" no antigo, que sai desta lista e continua nos pedidos do ano dele. */
   var ppssRnF="pend";
   function ppssRenovAno(){return TODAY.getMonth()===11?CUR_YEAR+1:CUR_YEAR;} // em dezembro já se renova para o ano que vem
   function ppssTxt(s){return buscaNorm(s).replace(/[^a-z0-9]+/g,"");}
@@ -14685,8 +14701,8 @@ function openPpssKpiDrawer(navio,metric,tipo,rows){
     });
     return m;
   }
-  function ppssRenovLs(){
-    var o={alvo:ppssRenovAno(),pend:[],sim:[],nao:[]},viva={};ppssRows.forEach(function(r){viva[r.id]=1;});
+  function ppssRenovLs(alvo){
+    var o={alvo:alvo,pend:[],sim:[],nao:[]},viva={};ppssRows.forEach(function(r){viva[r.id]=1;});
     var l=ppssTodos().filter(function(r){return ppssAno(r)<o.alvo&&ppssRenova(r);});o.novo=ppssNovos(l);
     l.forEach(function(r){ // os já decididos só aparecem no ano da renovação
       var dec=r.renov==="não"?o.nao:o.novo[r.id]?o.sim:null;
@@ -14696,25 +14712,25 @@ function openPpssKpiDrawer(navio,metric,tipo,rows){
   }
   function renderPpssRenov(){
     var el=document.getElementById("ppss_p_rn"),kp=document.getElementById("ppss_kpis_rn");if(!el)return;
-    var o=ppssRenovLs(),edita=aaEdita("ppss"),ls={};["pend","sim","nao"].forEach(function(k){ls[k]=o[k].filter(ppssBate);});
-    kp.innerHTML=ppssKpi("pend","k-beige",ls.pend.length,"A renovar para "+o.alvo,ppssRnF==="pend")+ppssKpi("sim","k-green",ls.sim.length,"Renovados",ppssRnF==="sim")+ppssKpi("nao","k-navy",ls.nao.length,"Não renovar",ppssRnF==="nao");
+    var o=ppssRenovLs(ppssAnoVis),de=o.alvo-1,edita=aaEdita("ppss"),ls={};["pend","sim","nao"].forEach(function(k){ls[k]=o[k].filter(ppssBate);});
+    kp.innerHTML=ppssKpi("pend","k-beige",ls.pend.length,"A renovar para "+o.alvo,ppssRnF==="pend")+ppssKpi("sim","k-green",ls.sim.length,"Renovados",ppssRnF==="sim")+ppssKpi("nao","k-navy",ls.nao.length,"Excluídos",ppssRnF==="nao");
     kp.querySelectorAll(".kpi").forEach(function(b){b.onclick=function(){ppssRnF=b.dataset.status;ppssRenderFiltered();};});
     var l=ls[ppssRnF].slice().sort(function(a,b){return String(a.numero).localeCompare(String(b.numero));}),pend=ppssRnF==="pend";
-    var fora=ppssTodos().filter(function(r){return ppssAno(r)===o.alvo-1&&ppssAberto(r)&&!ppssAcompanha(r)&&!ppssRenova(r);}).length;
-    el.innerHTML='<p class="pp-tx">'+{pend:"Pedidos sem recurso indicado, com ou sem orçamento, do CHN-4, dos AvBs e das LHAIs. Renovar cria o pedido de "+o.alvo+"; o antigo fica guardado.",sim:"O pedido antigo e o de "+o.alvo+" que o renovou. O número entra aqui ou pela planilha do ano, na aba Importar.",nao:"Pedidos que não serão refeitos. Dá para voltar atrás."}[ppssRnF]+'</p>'+
+    var fora=ppssTodos().filter(function(r){return ppssAno(r)===de&&ppssAberto(r)&&!ppssAcompanha(r)&&!ppssRenova(r);}).length;
+    el.innerHTML='<p class="pp-tx">'+{pend:"Pedidos de "+de+" que ficaram sem recurso indicado, com ou sem orçamento, do CHN-4, dos AvBs e das LHAIs. Renove os que ainda são necessários e exclua os outros: o pedido de "+de+" fica guardado nos dois casos.",sim:"O pedido antigo e o de "+o.alvo+" que o renovou. O número entra aqui ou pela planilha do ano, na aba Importar.",nao:"Excluídos da renovação. Continuam na lista de "+de+" e podem voltar."}[ppssRnF]+'</p>'+
       (l.length?ppssGrupos("rn"+ppssRnF,l,function(g,nav){
         var orc=g.filter(function(r){return moneyVal(r.orcamento)>0;}).length;
         return '<span>'+mqPlural(g.length,"pedido","pedidos")+(orc?' · '+mqPlural(orc,"orçado","orçados"):'')+'</span>'+(mqLvad(null,mqMeio(nav))===true?'<span class="pp-lv">LVAD: confirme se ainda vale renovar</span>':'');
       },function(g,nav){
-        return (edita&&pend&&g.length>1?'<div class="pp-ga">'+ppssBtn('data-rnt="'+esc(nav)+'"',"Renovar os "+g.length,1)+ppssBtn('data-nrt="'+esc(nav)+'"',"Não renovar nenhum")+'</div>':'')+g.map(function(r){
+        return (edita&&pend&&g.length>1?'<div class="pp-ga">'+ppssBtn('data-rnt="'+esc(nav)+'"',"Renovar os "+g.length,1)+ppssBtn('data-nrt="'+esc(nav)+'"',"Excluir os "+g.length,"pp-ex")+'</div>':'')+g.map(function(r){
           var v=o.novo[r.id],orc=moneyVal(r.orcamento);
           return '<div class="ps-item pp-i" data-rid="'+(v&&ppssRnF==="sim"?v.id:r.id)+'"><div>'+(ppssRnF==="sim"?ppssCabeca(Object.assign({},v,{numero:v.numero||"sem número ainda"}))+'<div class="ps-meta">Renova o '+esc(ppssNum(r))+'</div>':ppssCabeca(r))+'</div>'+
             '<div class="ps-meta"><span class="sit-badge" style="background:'+ppssSituColor(ppssRnF==="sim"?v:r)+'">'+esc((ppssRnF==="sim"?v:r).situacao||"Sem situação")+'</span>'+(orc?'<br>Orçado em '+ppssAno(r)+': '+fmtBRLFull(orc):'')+'</div>'+
-            (edita?'<div class="pp-bt">'+(pend?ppssBtn('data-rn="'+r.id+'"',"Renovar",1)+ppssBtn('data-nr="'+r.id+'"',"Não renovar"):ppssRnF==="sim"?(v.numero?'':ppssBtn('data-nu="'+r.id+'"',"Informar número",1)):ppssBtn('data-vo="'+r.id+'"',"Voltar a renovar"))+'</div>':'')+
+            (edita?'<div class="pp-bt">'+(pend?ppssBtn('data-rn="'+r.id+'"',"Renovar",1)+ppssBtn('data-nr="'+r.id+'"',"Excluir","pp-ex"):ppssRnF==="sim"?(v.numero?'':ppssBtn('data-nu="'+r.id+'"',"Informar número",1)):ppssBtn('data-vo="'+r.id+'"',"Voltar para a lista"))+'</div>':'')+
           '</div>';
         }).join("");
-      }):'<div class="pp-vz">'+{pend:"Nada a renovar com os filtros atuais.",sim:"Nenhum pedido renovado ainda.",nao:"Nenhum pedido marcado para não renovar."}[ppssRnF]+'</div>')+
-      (fora?'<p class="pp-tx">Os navios têm mais '+mqPlural(fora,"pedido","pedidos")+' sem recurso em '+(o.alvo-1)+'. Cada navio renova os dele, e eles ficam na lista de '+(o.alvo-1)+'. '+ppssBtn('data-ano="'+(o.alvo-1)+'"',"Ver pedidos de "+(o.alvo-1))+'</p>':'');
+      }):ppssVazio({pend:"Nada a renovar.",sim:"Nenhum pedido renovado.",nao:"Nenhum pedido excluído."}[ppssRnF]))+
+      (fora?'<p class="pp-tx">Os navios têm mais '+mqPlural(fora,"pedido","pedidos")+' sem recurso em '+de+'. Cada navio renova os dele, e eles ficam na lista de '+de+'. '+ppssBtn('data-ir="'+de+'" data-ij="ped" data-nv="@navios"',"Ver pedidos de "+de)+'</p>':'');
     ppssLigaGrupos(el);
     function liga(at,fn){el.querySelectorAll("["+at+"]").forEach(function(b){b.onclick=function(){if(GLOBAL_EDIT_LOCK){toast("Finalize a edição em andamento antes de renovar.","info");return;}fn(b.getAttribute(at));};});}
     function doNav(n){return l.filter(function(r){return r.navio===n;}).map(function(r){return r.id;});}
@@ -14725,12 +14741,11 @@ function openPpssKpiDrawer(navio,metric,tipo,rows){
     liga("data-rnt",async function(n){var ids=doNav(n);
       if(await aaPergunta("Renovar "+ids.length+" pedidos do "+n+" para "+o.alvo+"?",{txt:"Cria "+ids.length+" pedidos novos, com a mesma descrição, sem número e sem orçamento. Os antigos ficam guardados.",sim:"Renovar"}))ppssCriaRenov(ids,o.alvo);});
     liga("data-nrt",async function(n){var ids=doNav(n);
-      if(await aaPergunta("Não renovar os "+ids.length+" pedidos do "+n+"?",{txt:"Eles saem da lista de renovação e ficam em Não renovar, de onde dá para voltar atrás.",sim:"Não renovar"}))ppssMarcaRenov(ids,"não");});
-    liga("data-ano",function(a){ppssAnoVis=+a;ppssFiltra("@navios");ppssAbreJan("ped");});
+      if(await aaPergunta("Excluir da renovação os "+ids.length+" pedidos do "+n+"?",{txt:"Eles saem desta lista e continuam na de "+de+". Dá para trazer de volta em Excluídos.",sim:"Excluir",exc:true}))ppssMarcaRenov(ids,"não");});
   }
   function ppssMarcaRenov(ids,v){
     var r=ppssAcha(ids[0]),q=ids.length===1?"o pedido "+ppssNum(r)+" do "+r.navio:ids.length+" pedidos do "+r.navio;
-    ppssGrava((v?"Não renovar ":"Voltar a renovar ")+q,v?"✓ Fora da renovação":"✓ De volta à renovação",function(){ids.forEach(function(id){var x=ppssViva(id);if(x)x.renov=v;});});
+    ppssGrava((v?"Excluir da renovação ":"Voltar para a renovação ")+q,v?"✓ "+(ids.length>1?ids.length+" pedidos excluídos":"Pedido excluído")+" da renovação":"✓ De volta à renovação",function(){ids.forEach(function(id){var x=ppssViva(id);if(x)x.renov=v;});});
   }
   function ppssCriaRenov(ids,ano,campos){
     ppssGrava("Renovar "+mqPlural(ids.length,"pedido","pedidos")+" para "+ano,"✓ "+mqPlural(ids.length,"pedido criado","pedidos criados")+" em "+ano,function(){
@@ -14759,36 +14774,64 @@ function openPpssKpiDrawer(navio,metric,tipo,rows){
     bg.classList.add("open");
   }
 
-  /* ═══ Troca de janela ═══ */
+  /* ═══ Ano e janela ═══
+     Ano corrente e seguinte: Em execução, Renovar PPSS (do ano anterior, se houver) e Pedidos. Ano fechado: só Pedidos,
+     com o atalho para o que dele ainda está em aberto. */
   function ppssFiltra(nav,q){ // deixa só este filtro
     ppssFlt.navio=nav||"";ppssFlt.tipo="";ppssFlt.statusKpi="";ppssFlt.q=q||"";ppssWorklistPage=0;
     [["ppss_f_navio",ppssFlt.navio],["ppss_f_tipo",""],["ppss_f_q",ppssFlt.q]].forEach(function(x){var e=document.getElementById(x[0]);if(e)e.value=x[1];});
   }
+  function ppssAnos(){ // os que têm pedido, o corrente e, em dezembro, o que vem
+    return ppssTodos().map(function(r){return ppssAno(r);}).concat(CUR_YEAR,ppssRenovAno()).filter(function(a,i,l){return l.indexOf(a)===i;}).sort();
+  }
+  function ppssJans(){
+    var a=ppssAnoVis;
+    return a<CUR_YEAR?["ped"]:["ac"].concat(a<=ppssRenovAno()&&ppssTodos().some(function(r){return ppssAno(r)<a;})?["rn"]:[],"ped");
+  }
   function ppssPintaJan(){
-    var bx=document.getElementById("ppss_jan"),s=document.getElementById("ppss_f_ano");if(!bx)return;
-    if(!ppssJan)ppssJan="ped";
-    var anos=ppssTodos().map(function(r){return ppssAno(r);}).concat(CUR_YEAR).filter(function(a,i,l){return l.indexOf(a)===i;}).sort(function(a,b){return b-a;});
+    var ba=document.getElementById("ppss_ano"),bx=document.getElementById("ppss_jan"),fe=document.getElementById("ppss_fe");if(!ba)return;
+    var anos=ppssAnos(),js,de;
     if(anos.indexOf(ppssAnoVis)<0)ppssAnoVis=CUR_YEAR;
-    s.innerHTML=anos.map(function(a){return '<option value="'+a+'"'+(a===ppssAnoVis?" selected":"")+'>Pedidos de '+a+'</option>';}).join("");
-    s.hidden=ppssJan!=="ped"||anos.length<2;
-    document.getElementById("ppss_jan_ano").textContent=" de "+ppssAnoVis;
-    document.getElementById("ppss_jan_ac").textContent=ppssRows.filter(ppssAcompanha).length||"";
-    document.getElementById("ppss_jan_rn").textContent=ppssRenovLs().pend.length||"";
-    bx.querySelectorAll("button").forEach(function(b){var on=b.dataset.j===ppssJan;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);});
+    js=ppssJans();de=ppssAnoVis-1;
+    // enquanto houver pedido de ano anterior a concluir, o ano abre em Em execução
+    if(js.indexOf(ppssJan)<0)ppssJan=js.length>1&&ppssRows.some(function(r){return ppssAno(r)<ppssAnoVis&&ppssAcompanha(r);})?"ac":"ped";
+    ppssJanDo[ppssAnoVis]=ppssJan;
+    if(ba.dataset.l!==anos.join()){ba.dataset.l=anos.join();ba.innerHTML=anos.map(function(a){return '<button type="button" data-ir="'+a+'">'+a+'</button>';}).join("");}
+    function marca(l,v,k){l.forEach(function(b){var on=b.dataset[k]===v;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);});}
+    marca(ba.querySelectorAll("button"),String(ppssAnoVis),"ir");marca(bx.querySelectorAll("button"),ppssJan,"j");
+    bx.querySelectorAll("button").forEach(function(b){b.hidden=js.indexOf(b.dataset.j)<0;});
+    bx.hidden=js.length<2;fe.hidden=!bx.hidden;
+    if(bx.hidden){ // ano fechado
+      var na=ppssRows.filter(function(r){return ppssAno(r)===ppssAnoVis&&ppssAcompanha(r);}).length,nr=ppssRenovLs(CUR_YEAR).pend.filter(function(r){return ppssAno(r)===ppssAnoVis;}).length;
+      fe.innerHTML='<span>Ano fechado.'+(na||nr?' Seguem em '+CUR_YEAR+':':'')+'</span>'+(na?ppssBtn('data-ir="'+CUR_YEAR+'" data-ij="ac"',na+" em execução"):'')+(nr?ppssBtn('data-ir="'+CUR_YEAR+'" data-ij="rn"',nr+" a renovar"):'');
+    }
+    document.getElementById("ppss_jan_ano").textContent=" de "+ppssAnoVis;document.getElementById("ppss_jan_de").textContent=" "+de;
+    document.getElementById("ppss_jan_ac").textContent=ppssRows.filter(function(r){return ppssAcompanha(r)&&ppssAno(r)<=ppssAnoVis;}).length||"";
+    document.getElementById("ppss_jan_rn").textContent=ppssRenovLs(ppssAnoVis).pend.length||"";
+    document.getElementById("ppss_ti").textContent={ac:"Em execução em "+ppssAnoVis,rn:"Renovar PPSS "+de+" para "+ppssAnoVis,ped:"Pedidos de "+ppssAnoVis}[ppssJan];
     [["ppss_kpis","ped"],["ppss_p_ped","ped"],["ppss_kpis_ac","ac"],["ppss_p_ac","ac"],["ppss_kpis_rn","rn"],["ppss_p_rn","rn"]].forEach(function(x){document.getElementById(x[0]).hidden=x[1]!==ppssJan;});
-    document.getElementById("ppss_geral").hidden=!ppssVis().length; // ano ainda sem pedido: nada a resumir
+    if(!ppssVis().length)document.getElementById("ppss_kpis").hidden=true; // ano ainda sem pedido: nada a contar nem a resumir
+    document.getElementById("ppss_geral").hidden=!ppssVis().length;
   }
-  function ppssAbreJan(j){
-    if(j!==ppssJan&&GLOBAL_EDIT_LOCK==="ppss"){toast("Salve ou cancele a edição da tabela antes de trocar de janela.","info");return;}
-    ppssJan=j;renderPpss();
+  function ppssAbre(ano,j){ // sem dizer a janela, o ano volta na última em que foi visto
+    if(GLOBAL_EDIT_LOCK==="ppss"){toast("Salve ou cancele a edição da tabela antes de trocar de ano ou de janela.","info");return;}
+    if(ano!==ppssAnoVis){ppssAcF="";ppssRnF="pend";ppssWorklistPage=0;}
+    ppssAnoVis=ano;ppssJan=j||ppssJanDo[ano]||"";renderPpss();
   }
-  // Quem chega com o pedido (busca geral, maquete) cai na janela onde ele está; se a aberta já o mostra, fica nela.
+  // Janela vazia: com filtro ligado, diz em que ano há pedido que serve e deixa limpar.
+  function ppssVazio(t){
+    var m={},f=ppssFlt.navio||ppssFlt.tipo||ppssFlt.q;
+    if(f)ppssTodos().filter(ppssBate).forEach(function(r){var a=ppssAno(r);if(a!==ppssAnoVis||ppssJan!=="ped")m[a]=(m[a]||0)+1;});
+    return '<div class="pp-vz">'+t+(f||ppssFlt.statusKpi&&ppssJan==="ped"?'<div class="pp-ga">'+Object.keys(m).map(function(a){return ppssBtn('data-ir="'+a+'" data-ij="ped"',"Ver "+m[a]+" em Pedidos de "+a);}).join("")+ppssBtn("data-limpa","Limpar filtros")+'</div>':'')+'</div>';
+  }
+  // Quem chega com o pedido (busca geral, maquete) cai no ano e na janela onde ele está; se a aberta já o mostra, fica nela.
   function ppssLeva(l){
-    var r=l.find(function(x){return ppssRows.indexOf(x)>=0;})||l[0];if(!r)return;
-    var o={ac:ppssRows.indexOf(r)>=0&&ppssAcompanha(r),rn:ppssRenovLs().pend.indexOf(r)>=0,ped:ppssAno(r)===ppssAnoVis};
-    if(o[ppssJan]||GLOBAL_EDIT_LOCK)return;
-    if(!o.ac&&!o.rn)ppssAnoVis=ppssAno(r);
-    ppssJan=o.ac?"ac":o.rn?"rn":"ped";
+    var r=l.find(function(x){return ppssRows.indexOf(x)>=0;})||l[0];if(!r||GLOBAL_EDIT_LOCK)return;
+    var a=ppssAno(r),ac=ppssRows.indexOf(r)>=0&&ppssAcompanha(r);
+    function rn(y){return ppssRenovLs(y).pend.indexOf(r)>=0;}
+    ppssAcF=ppssFlt.statusKpi="";ppssRnF="pend";
+    if(ppssJan==="ac"?ac&&a<=ppssAnoVis:ppssJan==="rn"?rn(ppssAnoVis):ppssJan&&a===ppssAnoVis)return;
+    ppssJan=ac?"ac":rn(CUR_YEAR)?"rn":"ped";ppssAnoVis=ac?Math.max(CUR_YEAR,a):ppssJan==="rn"?CUR_YEAR:a;
   }
 
   function ppssFindCard(cid){return ppssCards.find(function(c){return c.id===cid;});}
@@ -14824,15 +14867,13 @@ function openPpssKpiDrawer(navio,metric,tipo,rows){
       if(!nv){ppssRows.forEach(function(x){x.ano=ppssAno(x,CUR_YEAR-1);});nv=ppssNovos(ppssRows.filter(ppssRenova));} // número sem ano: é do ano que fechou
       return r.ano>=CUR_YEAR||ppssAcompanha(r)||ppssRenova(r)&&r.renov!=="não"&&(!nv[r.id]||r.ano===CUR_YEAR-1);
     });
-    if(kept){ppssRows=kept;ppssSaveRows();await ppssLeArqs();toast("Virada de ano: os PPSS com recurso indicado estão em Acompanhar na BNVC e os sem recurso do CHN-4, AvBs e LHAIs, em Renovações. Os demais ficam na lista do ano que fechou.","info");}
-    // enquanto houver pedido de ano anterior a concluir, a aba abre no acompanhamento
-    if(!ppssJan)ppssJan=ppssRows.some(function(r){return ppssAno(r)<CUR_YEAR&&ppssAcompanha(r);})?"ac":"ped";
-    document.querySelectorAll("#ppss_jan button").forEach(function(b){b.onclick=function(){ppssAbreJan(b.dataset.j);};});
-    document.getElementById("ppss_f_ano").onchange=function(){
-      if(GLOBAL_EDIT_LOCK==="ppss"){this.value=ppssAnoVis;toast("Salve ou cancele a edição da tabela antes de trocar o ano.","info");return;}
-      ppssAnoVis=+this.value;ppssWorklistPage=0;renderPpss();
+    if(kept){ppssRows=kept;ppssSaveRows();await ppssLeArqs();toast("Virada de ano: em "+CUR_YEAR+", os PPSS com recurso indicado estão em Em execução e os sem recurso do CHN-4, AvBs e LHAIs, em Renovar PPSS "+(CUR_YEAR-1)+". Os demais ficam em "+(CUR_YEAR-1)+", no filtro de ano.","info");}
+    document.getElementById("viewPpss").onclick=function(e){
+      var b=e.target.closest("[data-j],[data-ir],[data-limpa]");if(!b)return;
+      if(b.dataset.nv)ppssFiltra(b.dataset.nv);
+      if(b.dataset.limpa!==undefined){ppssFiltra("");renderPpss();mqRefiltrar("ppss");}
+      else ppssAbre(+b.dataset.ir||ppssAnoVis,b.dataset.j||b.dataset.ij);
     };
-    document.getElementById("ppss_arquivo").onclick=function(){openArquivo("PPSS",PPSS_KEY,ppssCols);};
     var selNav=document.getElementById("ppss_f_navio");
     function navOpts(l){return l.map(function(n){return '<option value="'+esc(n)+'">'+esc(n)+'</option>';}).join("");}
     if(selNav)selNav.innerHTML='<option value="">Todas as embarcações</option><option value="@navios">Navios (todos)</option><option value="@embarc">Embarcações (todas)</option><option value="@lanchas">Lanchas (todas)</option>'+
@@ -14853,7 +14894,7 @@ function openPpssKpiDrawer(navio,metric,tipo,rows){
       getArr:function(){return ppssRows;},setArr:function(v){ppssRows=v;},
       onSaveKey:PPSS_KEY,onSaveDataFn:function(){
         var n=(ppssSnapshot||[]).filter(function(r){return ppssRows.every(function(x){return x.id!==r.id;})&&ppssArqs.some(function(x){return x.id===r.id;});}).length;
-        ppssSaveRows();if(n)toast("Saiu do acompanhamento e das renovações. A lista do ano que fechou continua mostrando "+(n>1?"os pedidos":"o pedido")+".","info");
+        ppssSaveRows();if(n)toast("Saiu de Em execução e de Renovar PPSS. A lista do ano que fechou continua mostrando "+(n>1?"os pedidos":"o pedido")+".","info");
       },
       getEditing:function(){return ppssEditing;},setEditing:function(v){ppssEditing=v;},
       getDirty:function(){return ppssDirty;},setDirty:function(v){ppssDirty=v;},
@@ -14881,7 +14922,7 @@ function openPpssKpiDrawer(navio,metric,tipo,rows){
   /* MQ-PPSS: ficha e registro */
   function ppssMqNome(id){return id==="om-chn4"?"CHN4":PPSS_EMBARC.find(function(n){return n!=="CHN4"&&mqMeio(n)===id;});}
   function ppssFocar(nome){ // põe só o filtro do navio e leva à janela que tem pedido dele
-    ppssFiltra(nome);ppssAcF="";ppssRnF="pend";ppssLeva(ppssRows.filter(ppssBate));renderPpss();mqRefiltrar("ppss");
+    ppssFiltra(nome);ppssLeva(ppssRows.filter(ppssBate));renderPpss();mqRefiltrar("ppss");
     var w=document.getElementById({ac:"ppss_p_ac",rn:"ppss_p_rn"}[ppssJan]||"ppss_worklist");if(w)w.scrollIntoView({block:ppssJan==="ped"?"center":"start"});
   }
   function ppssMqFicha(id,d,t){
@@ -15218,7 +15259,7 @@ function openPpssKpiDrawer(navio,metric,tipo,rows){
       var r=cand.find(function(x){return U(x.omps)===U(p.omps)&&String(x.numero)===p.numeroOrig;})||cand.find(function(x){return U(x.omps)===U(p.omps);});
       // reserva: linha antiga cuja OMPS mudou/estava vazia e não casa com nenhum pedido da planilha
       if(!r)r=cand.find(function(x){return !byKey[x.navio+"|"+x.tipo+"|"+U(x.omps)+"|"+ppssNumNorm(x.numero,p.ano)];});
-      // pedido criado em Renovações e ainda sem número: casa pela descrição
+      // pedido criado em Renovar PPSS e ainda sem número: casa pela descrição
       if(!r)r=doMeio.find(function(x){return !x.numero&&ppssTxt(x.descricao)&&ppssTxt(x.descricao)===ppssTxt(p.descricao);});
       if(r)usados[r.id]=true;
       return r;
@@ -21764,7 +21805,7 @@ window.aaMq.regras.agenda=agMqCamada;
     D.com.forEach(function(c){add("navios",c.meio+": "+(c.comissao||"comissão"),[c.inicio,c.fim,c.localizacao,c.status].filter(Boolean).join(" · "),function(){ir("navios",c.comissao||c.meio);},c.pmpe);});
     D.t1.forEach(function(r){add("clg",r.meio,"estoque "+(r.estoque||"—")+" L",function(){ir("clg",r.meio);},"combustível diesel odm "+(r.obs||""));});
     D.mot.forEach(function(m){add("horas",m.meio+": motor "+m.nome,m.falta>0?"faltam "+Math.round(m.falta)+" h para a revisão":"revisão ultrapassada",function(){ir("horas",m.meio);});});
-    var ps={};for(var y=2026;y<CUR_YEAR;y++)(await arr(arqKey("aa_ppss_v1",y))).forEach(function(r){ps[r.id]=r;}); // os dos anos fechados
+    var ps={};for(var y=2026;y<CUR_YEAR;y++)(await arr(arqKey("aa_ppss_v1",y))).forEach(function(r){if(!(r.ano>y))ps[r.id]=r;}); // os dos anos fechados
     D.ppss.forEach(function(r){ps[r.id]=r;});
     Object.keys(ps).map(function(k){return ps[k];}).forEach(function(r){add("ppss",r.descricao||"Pedido "+r.numero,[r.navio,"pedido "+(r.numero||"s/n"),r.omps,r.ds?"DS "+r.ds:"",r.situacao].filter(Boolean).join(" · "),function(){ir("ppss",[r.numero,r.navio].filter(Boolean).join(" ")||r.descricao);},[r.msgOmpsOrc,r.orcamento].join(" "));});
     D.vtr.forEach(function(r){add("garagem",r.modelo||r.placa,[r.placa,r.sit,r.ano].filter(Boolean).join(" · "),function(){ir("garagem",r.placa||r.modelo);},"viatura "+(r.obs||"")+" "+(r.niv||""));});
