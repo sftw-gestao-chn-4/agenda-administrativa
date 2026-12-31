@@ -168,6 +168,16 @@ tr.row-info{background:color-mix(in srgb,var(--c-blue) 8%,transparent)}
 .eng-name{width:230px;flex:none;font-weight:600;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .eng-val{width:170px;flex:none;text-align:right;font-family:var(--mono);font-size:var(--fs-label)}
 .eng-item.eng-flag{flex-wrap:wrap}
+.hr-topo .flt-bar,.hr-cab .flt-bar{margin:0}
+.hr-duo{display:grid;gap:14px;margin-bottom:18px}
+.hr-duo>.stats-card{display:flex;flex-direction:column;min-width:0}
+.hr-cab{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:36px;margin-bottom:8px}
+.hr-cab .dt-table-title{margin:0;text-align:left}
+.hr-leg{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:auto;padding-top:12px}
+.hr-mini+.hr-mini{margin-top:12px;padding-top:10px;border-top:1px dashed var(--border)}
+.hr-mini h4{margin:0 0 4px;font-size:var(--fs-data);font-weight:700;color:var(--text2);text-transform:none;letter-spacing:0}
+.hr-vazio{font-size:var(--fs-data);color:var(--text3);font-style:italic}
+@media(min-width:1024px){.hr-duo{grid-template-columns:repeat(2,minmax(0,1fr))}.hr-duo .eng-name{width:auto;flex:0 1 215px}.hr-duo.um .eng-name{flex-basis:80px}.hr-duo .eng-val{width:auto;min-width:138px}}
 .eng-est{flex:0 0 100%;grid-column:1/-1;line-height:1.4;color:color-mix(in srgb,var(--c-amber) 72%,var(--text))}
 .eng-why{flex:1;min-width:0;grid-column:1/-1;line-height:1.4;color:var(--text3)}
 .eng-sep{padding:12px 0 5px;border-bottom:1px dashed var(--border);font-size:var(--fs-label);font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--text3)}
@@ -2456,22 +2466,23 @@ window.aaMob=function(){return matchMedia("(hover:none) and (pointer:coarse)").m
 
 
 <div class="kpis" id="horas_kpis"></div>
-<div class="dt-section-head">
-  <div class="dt-title-wrap"><h3 class="dt-table-title">Situação dos motores — próximas revisões</h3></div>
+<div class="dt-section-head hr-topo">
+  <div class="flt-bar"><select id="horas_dash_ship" aria-label="Navio mostrado nos dois quadros"></select></div>
   <div class="nv-toolbar">
     <button class="nv-editbtn blue" id="horas_lanc_btn">+ Inserir horas em operação</button>
     <button class="nv-editbtn" id="horas_editlanc_btn">✎ Editar lançamentos</button>
   </div>
 </div>
-<div class="tl-legend-top" id="horas_legend"></div>
-<div class="stats-card" id="horas_dash" style="margin-bottom:18px;flex:none"></div>
-
-<div class="dt-section-head">
-  <div class="dt-title-wrap"><h3 class="dt-table-title">Horas acumuladas</h3></div>
-</div>
-<div class="stats-card" style="margin-bottom:18px;flex:none">
-  <div class="flt-bar" style="margin-bottom:8px"><select id="horas_chart_ship" aria-label="Meio do gráfico"></select><select id="horas_chart_per" aria-label="Período do gráfico"></select></div>
-  <div id="horas_chart"></div>
+<div class="hr-duo">
+  <section class="stats-card" id="horas_q_sit">
+    <div class="hr-cab"><h3 class="dt-table-title">Situação dos motores — próximas revisões</h3></div>
+    <div id="horas_dash"></div>
+    <div class="hr-leg" id="horas_legend"></div>
+  </section>
+  <section class="stats-card" id="horas_q_graf">
+    <div class="hr-cab"><h3 class="dt-table-title">Horas acumuladas</h3><div class="flt-bar"><select id="horas_chart_per" aria-label="Período do gráfico"></select></div></div>
+    <div id="horas_chart"></div>
+  </section>
 </div>
 
 <div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:12px">
@@ -6546,7 +6557,7 @@ function svgLineChart(box,series,opts){
   var step=lchartNiceStep((maxV-minV)/(opts.yMin0?5:4));
   var y0=opts.yMin0?0:Math.floor(minV/step)*step,y1=Math.ceil((maxV+(maxV-minV)*0.06)/step)*step;
   if(y1<=y0)y1=y0+step;
-  var W=960,H=opts.height||330,L=76,R=20,T=18,B=40;
+  var W=opts.largura||960,H=opts.height||330,L=opts.largura?62:76,R=20,T=18,B=40; // largura: quadro estreito, texto em tamanho real
   /* Celular (≤768px): viewBox na largura real do cartão — com 960 o texto dos eixos encolhia para ~4px. */
   var lcMob=!!(window.matchMedia&&matchMedia("(max-width:768px)").matches);
   if(lcMob){W=Math.max(300,Math.min(640,Math.round(box.clientWidth||(innerWidth-56))));H=Math.round(Math.min(H,W*0.86));L=54;R=12;}
@@ -6741,6 +6752,7 @@ function svgLineChart(box,series,opts){
   if(opts.zoomable){
     var hintEl=document.createElement("div");
     hintEl.style.cssText="font-size:var(--fs-label);color:var(--text3);margin-top:4px";
+    hintEl.hidden=!!opts.semDica; // vários gráficos seguidos: a dica só no último
     hintEl.textContent=lcMob?"👆 Arraste o dedo no gráfico para ler os valores · pinça com dois dedos dá zoom · toque duplo restaura":"🔍 Zoom: clique no gráfico para ativar, então role o mouse (desktop) ou faça pinça com dois dedos (touch) · duplo clique/toque restaura · sem clicar, a roda rola a página normalmente";
     box.appendChild(hintEl);
     if(box._lcZoom)svg.querySelectorAll(".cl-line").forEach(function(p2){p2.style.strokeDasharray="none";p2.style.strokeDashoffset="0";});
@@ -18228,7 +18240,7 @@ function pdfTextRuns(buf){
     '<div class="dt-section-head">'+
       '<div class="dt-title-wrap"><h3 class="dt-table-title">'+esc(s.title)+'</h3>'+(horasLvad(s.key)?'<span class="last-edit">Embarcação em processo de LVAD.</span>':'')+'<span class="last-edit" id="'+prefix+'_lastedit"></span></div>'+
       '<div class="nv-toolbar" id="'+prefix+'_toolbar">'+
-        (horasLvad(s.key)?'<button class="dt-colbtn" id="'+prefix+'_toggle">▸ Detalhes</button>':'')+
+        '<button class="dt-colbtn" id="'+prefix+'_toggle">▸ Detalhes</button>'+
         '<button class="nv-editbtn" id="'+prefix+'_edit">✎ Editar tabela</button>'+
         '<span class="nv-edit-actions" id="'+prefix+'_edit_actions" hidden>'+
           '<button class="dt-colbtn" id="'+prefix+'_addcol">+ coluna</button>'+
@@ -18237,7 +18249,7 @@ function pdfTextRuns(buf){
         '</span>'+
       '</div>'+
     '</div>'+
-    '<div id="'+prefix+'_body"'+(horasLvad(s.key)?' hidden':'')+'>'+
+    '<div id="'+prefix+'_body" hidden>'+
     '<div class="dt-table-wrap">'+
       '<table class="dt-table" id="'+prefix+'_table">'+
         '<thead id="'+prefix+'_thead"><tr></tr></thead>'+
@@ -18347,11 +18359,22 @@ function pdfTextRuns(buf){
     return{delta:delta,crono:crono,estado:horasEstadoDe(delta,crono)};
   }
   var horasDashFlt="";
+  var horasDashShip="nsampaio"; // navio dos dois quadros; "" = todos. Com filtro de indicador, mostram a frota.
+  var horasTela=[]; // navios à vista na lista: o gráfico segue os mesmos
   function horasLabel(s,r){return s.title+" — "+(r.tipoMotor||r.meio||"Motor")+(r.bordo?" "+r.bordo:"");}
   /* Comissões para a estimativa de revisão: lista do ano + arquivo do ano anterior (as leituras atravessam a
      virada do ano). Relida a cada render do gráfico, depois de ele carregar a lista do ano (sem carga em
      paralelo); a lista de motores só é redesenhada se algo mudou. */
   var horasComEst=[],horasComEstSig="[]";
+  /* Hoje e busca geral: põe o navio nos dois quadros. Antes da carga, só guarda a escolha. */
+  window.horasMostra=function(txt){
+    var n=lchartStrongNorm(txt),sk=n&&HORAS_SHIP_LIST.find(function(x){return n.indexOf(lchartStrongNorm(x.title))>=0;});
+    if(!sk)return false;
+    horasDashShip=sk.key;horasDashFlt="";
+    if(horasLoaded){renderHorasDash();horasRenderChart();}
+    var q=document.getElementById("horas_q_sit");q.classList.add("hj-flash");setTimeout(function(){q.classList.remove("hj-flash");},2200);
+    return true;
+  };
   function horasComEstRefresh(){
     navGetComissoes(true).then(function(c){
       var sig=JSON.stringify(c.map(function(x){return x?[x.meio,x.comissao,x.inicio,x.fim,x.status]:0;}));
@@ -18580,7 +18603,30 @@ function pdfTextRuns(buf){
     kEl.innerHTML=kpi("","k-purple",eng.length,"Motores monitorados")+kpi("ok","k-teal",ok,"Em dia")+kpi("atencao","k-amber",atencao,"Atenção (≤25%)")+kpi("critico","k-gold",critico,"Crítico (≤10%)")+kpi("ultra","k-red",ultra,"Revisão ultrapassada")+
       kpi("semdado","k-grey",falta.length,"Sem dado","Motores sem Operação, Manutenção ou Cronograma na tabela: ficam fora dos outros números");
     kEl.querySelectorAll(".kpi[data-k]").forEach(function(b){
-      b.onclick=function(){var k=b.dataset.k;horasDashFlt=(horasDashFlt===k?"":k);renderHorasDash();mqRefiltrar("horas");};
+      b.onclick=function(){var k=b.dataset.k;if(!k)horasDashShip="";horasDashFlt=(horasDashFlt===k?"":k);renderHorasDash();horasRenderChart();mqRefiltrar("horas");};
+    });
+    // Os indicadores contam a frota toda; os quadros mostram um navio por vez.
+    var navio=horasDashFlt?"":horasDashShip,sEl=document.getElementById("horas_dash_ship");
+    if(sEl){
+      var ops='<option value="">Todos os navios</option>'+HORAS_SHIP_LIST.map(function(sk){
+        var n=eng.filter(function(e){return e.key===sk.key&&e.estado==="ultra";}).length;
+        return '<option value="'+sk.key+'">'+esc(horasShips[sk.key].title)+(n?" · "+n+(n>1?" revisões ultrapassadas":" revisão ultrapassada"):"")+'</option>';
+      }).join("");
+      if(sEl._ops!==ops){sEl.innerHTML=ops;sEl._ops=ops;} // só remonta se mudou, para não fechar a lista aberta
+      sEl.value=navio;
+      sEl.onchange=function(){
+        if(sEl.value===navio){horasRenderChart();return;} // mudou só a largura da tela
+        horasDashShip=sEl.value;var f=horasDashFlt;horasDashFlt="";renderHorasDash();horasRenderChart();if(f)mqRefiltrar("horas");
+      };
+      sEl.closest(".wrap").querySelector(".hr-duo").classList.toggle("um",!!navio);
+    }
+    if(navio){
+      var doNavio=function(x){return x.key===navio;};
+      eng=eng.filter(doNavio);sem=sem.filter(doNavio);falta=falta.filter(doNavio);
+    }
+    function nomeMotor(x){return navio?x.label.slice(x.label.indexOf(" — ")+3):x.label;} // o navio já está no seletor
+    horasTela=navio?[navio]:HORAS_SHIP_LIST.map(function(sk){return sk.key;}).filter(function(k){
+      return !horasLvad(k)&&(horasDashFlt?(horasDashFlt==="semdado"?falta:eng.filter(function(e){return e.estado===horasDashFlt;})).some(function(x){return x.key===k;}):(horasShips[k].rows||[]).length);
     });
     if(lEl)lEl.innerHTML=Object.keys(HORAS_ESTADO_COR).map(function(k){
       return '<span class="tl-leg-item"><span class="tl-leg-dot" style="background:'+HORAS_ESTADO_COR[k]+'"></span>'+esc(HORAS_ESTADO_LBL[k])+'</span>';
@@ -18595,11 +18641,11 @@ function pdfTextRuns(buf){
         var ud=new Date(av.ultT),ult=String(ud.getDate()).padStart(2,"0")+"/"+String(ud.getMonth()+1).padStart(2,"0")+"/"+ud.getFullYear();
         avHtml='<span class="eng-est">⚠ Pode ter passado da revisão na comissão '+(av.com.comissao?esc(av.com.comissao)+' ('+esc(per)+')':'de '+esc(per))+'. Estimativa: '+av.dias+(av.dias>1?' dias':' dia')+' de comissão desde a leitura de '+ult+', a '+av.ritmo.toFixed(2).replace(".",",")+' h/dia, dão cerca de '+horasFmtNum(av.horas)+' h. Confira o horímetro e lance as horas.</span>';
       }
-      return '<div class="eng-item'+(av?' eng-flag':'')+'"'+horasMqAttr(e.key,e.id)+'><span class="eng-name" title="'+esc(e.label)+'">'+esc(e.label)+'</span><div class="pbar"><div style="width:'+e.pct+'%;background:'+HORAS_ESTADO_COR[e.estado]+'"></div></div><span class="eng-val" style="color:color-mix(in srgb,'+HORAS_ESTADO_COR[e.estado]+' 70%,var(--text))">'+txt+'</span>'+avHtml+'</div>';
+      return '<div class="eng-item'+(av?' eng-flag':'')+'"'+horasMqAttr(e.key,e.id)+'><span class="eng-name" title="'+esc(e.label)+'">'+esc(nomeMotor(e))+'</span><div class="pbar"><div style="width:'+e.pct+'%;background:'+HORAS_ESTADO_COR[e.estado]+'"></div></div><span class="eng-val" style="color:color-mix(in srgb,'+HORAS_ESTADO_COR[e.estado]+' 70%,var(--text))">'+txt+'</span>'+avHtml+'</div>';
     }).join("");
     // Motores sem dado: fora dos KPIs de estado, mas à vista, com o que falta preencher.
     if(falta.length&&(!horasDashFlt||horasDashFlt==="semdado"))html+='<div class="eng-sep">Sem dado para avaliar · '+falta.length+(falta.length>1?' motores':' motor')+' fora dos números acima</div>'+falta.map(function(x){
-      return '<div class="eng-item"'+horasMqAttr(x.key,x.id)+'><span class="eng-name" title="'+esc(x.label)+'">'+esc(x.label)+'</span><span class="eng-why">'+esc(x.txt)+'</span></div>';
+      return '<div class="eng-item"'+horasMqAttr(x.key,x.id)+'><span class="eng-name" title="'+esc(x.label)+'">'+esc(nomeMotor(x))+'</span><span class="eng-why">'+esc(x.txt)+'</span></div>';
     }).join("");
     if(!horasDashFlt&&sem.length>falta.length){
       var lv={},bx=[],partes=[];
@@ -18678,25 +18724,35 @@ function pdfTextRuns(buf){
     return{dias:diasClg,fonte:temClg?"clg":null,qtd:qtdMes,clgNome:clgRow?clgRow.meio:null,nota:null};
   }
   function horasRenderChart(){
-    var sel=document.getElementById("horas_chart_ship"),box=document.getElementById("horas_chart");
-    if(!sel||!box)return;
+    var box=document.getElementById("horas_chart");
+    if(!box)return;
     // as comissões vivem no módulo de Navios e o array é reatribuído (sync, cancelar, undo): relê a cada render
     navGetComissoes(true).then(function(c){horasComEstRefresh();if(c!==horasComissoes&&(c.length||horasComissoes.length)){horasComissoes=c;horasRenderChart();}});
-    if(!sel.options.length){
-      sel.innerHTML=HORAS_SHIP_LIST.map(function(sk){return '<option value="'+sk.key+'">'+esc(horasShips[sk.key].title)+'</option>';}).join("");
-      sel.onchange=function(){box._lcZoom=null;horasRenderChart();};
-    }
-    var s=horasShips[sel.value]||horasShips[HORAS_SHIP_LIST[0].key];
-    var per=lchartPeriodo(document.getElementById("horas_chart_per"),[].concat.apply([],(s.rows||[]).map(function(r){return horasHist[r.id]||[];})),function(){box._lcZoom=null;horasRenderChart();});
+    var chaves=horasTela,um=chaves.length===1&&!horasDashFlt,pts=[];
+    chaves.forEach(function(k){(horasShips[k].rows||[]).forEach(function(r){pts=pts.concat(horasHist[r.id]||[]);});});
+    var per=lchartPeriodo(document.getElementById("horas_chart_per"),pts,function(){box._k=null;horasRenderChart();});
+    // Um gráfico por navio à vista. Cada um guarda o próprio zoom; trocar de navio ou de período recomeça.
+    var k=chaves.join()+(um?"|um":"");
+    if(box._k!==k){box._k=k;box.innerHTML=chaves.map(function(c){return '<div class="hr-mini">'+(um?"":"<h4>"+esc(horasShips[c].title)+"</h4>")+'<div class="hr-g"></div></div>';}).join("")||'<div class="hr-vazio">Nenhum navio nessa situação.</div>';}
+    box.querySelectorAll(".hr-g").forEach(function(g,i){
+      var series=horasSeries(horasShips[chaves[i]],per);
+      if(!um){
+        if(!series.some(function(x){return x.points.some(function(p){return p.v>0;});})){g.innerHTML='<div class="hr-vazio">Sem horas lançadas no período.</div>';return;}
+        series.forEach(function(x){x.nota="";});
+      }
+      svgLineChart(g,series,{iniT:per.ini,fimT:per.fim,largura:g.clientWidth,height:um?235:165,semDica:!um&&i<chaves.length-1,markedDotsOnly:true,yMin0:true,zoomable:true,fmtY:function(v){return(v>0?"+":"")+horasFmtNum(v)+"h";},fmtVal:function(v){return(v>0?"+":"")+horasFmtNum(v)+" h no período";}});
+    });
+  }
+  function horasSeries(s,per){
     // Lançamentos mensais reais (auditoria) por motor — cada um vira o ponto clicável com a
     // média de h/dia CALCULADA SOBRE OS DIAS DE COMISSÃO (não sobre todos os dias do mês).
     var lancsByRow={},cmCache={};
     auditLog.forEach(function(e){
       var l=horasParseLanc(e);
-      if(!l||l.key!==sel.value)return;
+      if(!l||l.key!==s.key)return;
       (lancsByRow[e.rowId]||(lancsByRow[e.rowId]=[])).push(l);
     });
-    var series=(s.rows||[]).map(function(r){
+    return (s.rows||[]).map(function(r){
       var lancs=(lancsByRow[r.id]||[]).slice();
       var byT={};
       lancs.forEach(function(l){var t=new Date(l.data.split("/").reverse().join("-")+"T00:00:00").getTime();byT[t]=l;});
@@ -18737,7 +18793,6 @@ function pdfTextRuns(buf){
       return{name:(r.tipoMotor||"Motor")+(r.bordo?" "+r.bordo:""),points:pts,
         nota:p0?"partida "+per.ano+": "+horasFmtNum(p0.v)+" h"+(p0.t<per.virada-31*864e5?" (leitura de "+new Date(p0.t).toLocaleDateString("pt-BR")+")":""):""};
     }).filter(function(x){return x.points.length;});
-    svgLineChart(box,series,{iniT:per.ini,fimT:per.fim,height:300,markedDotsOnly:true,yMin0:true,zoomable:true,fmtY:function(v){return(v>0?"+":"")+horasFmtNum(v)+"h";},fmtVal:function(v){return(v>0?"+":"")+horasFmtNum(v)+" h no período";}});
   }
   /* ── Lançamento mensal de horas em operação (mesmo padrão dos botões de CLG):
      navio → motor → formulário (mês de referência + horas no mês + observação).
@@ -19116,7 +19171,7 @@ function pdfTextRuns(buf){
   syncMods.push({view:"viewHoras",own:function(k){return k.indexOf("aa_horas_")===0;},
     loaded:function(){return horasLoaded;},reload:horasReload,render:function(){renderHoras();}});
   /* MQ-HORAS: ficha e registro */
-  function hmqGrafico(key){return function(){var s=document.getElementById("horas_chart_ship"),b=document.getElementById("horas_chart");s.value=key;if(s.onchange)s.onchange();b.scrollIntoView({block:"center"});};}
+  function hmqGrafico(key){return function(){var s=document.getElementById("horas_dash_ship"),b=document.getElementById("horas_chart");s.value=key;if(s.onchange)s.onchange();b.scrollIntoView({block:"center"});};}
   function hmqTabela(key){
     var b=document.getElementById("horas_"+key+"_body"),t=document.getElementById("horas_"+key+"_toggle");
     if(b&&b.hidden&&t)t.click();
@@ -22080,6 +22135,7 @@ window.aaMq.regras.agenda=agMqCamada;
   /* ── navegação: abre a aba, aplica a busca dela e destaca o que foi pedido ── */
   function ir(v,txt){
     var b=document.querySelector('.nav-item[data-view="'+v+'"]');if(b)b.click();window.scrollTo(0,0);
+    if(v==="horas"&&window.horasMostra(txt))return;
     var q={ppss:"ppss_f_q",garagem:"gar_f_q",obras:"obr_q",licitacoes:"lic_busca"}[v],n=0;
     (function tenta(){
       var e=q&&$h(q),w=$h({agenda:"viewAgenda",navios:"viewNavios",clg:"viewCLG",horas:"viewHoras",ppss:"viewPpss",garagem:"viewGaragem",obras:"viewObras",pessoal:"viewPessoal",licitacoes:"viewLicitacoes"}[v]);
@@ -25893,7 +25949,7 @@ document.addEventListener("keydown",function(e){
 /* ── troca de largura (girar o aparelho, redimensionar): sair do celular desfaz as marcas nas tabelas
    originais; os gráficos de linha são redesenhados porque a escala do SVG depende da largura ── */
 function redrawCharts(){
-  [["clg_chart","clg_chart_meio"],["horas_chart","horas_chart_ship"]].forEach(function(p){
+  [["clg_chart","clg_chart_meio"],["horas_chart","horas_dash_ship"]].forEach(function(p){
     var box=$(p[0]),sel=$(p[1]);
     if(box&&sel&&box.querySelector("svg"))try{sel.dispatchEvent(new Event("change"));}catch(e){}
   });
