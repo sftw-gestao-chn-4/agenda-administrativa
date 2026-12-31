@@ -225,6 +225,7 @@ tr.row-info{background:color-mix(in srgb,var(--c-blue) 8%,transparent)}
 .cx-m>b{display:block;font-size:var(--fs-body);font-weight:600;line-height:1.3;color:var(--text);overflow-wrap:anywhere}
 .cx-m>span{display:block;margin-top:2px;font-size:var(--fs-data);line-height:1.45;color:var(--text2)}
 .cx-m>.al{font-weight:600;color:var(--ink-red)}.cx-m>.at{font-weight:600;color:var(--ink-amber)}.cx-m>.li{font-weight:600;color:var(--ink-blue)}
+.cx-l .ps-item.cx.cx-im{--st:var(--c-red);background:color-mix(in srgb,var(--c-red) 14%,transparent)!important}.cx-im>.vp-n{color:var(--ink-red)}
 .cx>.vp-n{min-width:46px;font-size:24px}
 .cx-s{flex:none;display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:99px;background:color-mix(in srgb,var(--st,var(--text3)) 17%,transparent);font-size:var(--fs-data);font-weight:700;color:var(--text)}
 .cx-s::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--st,var(--text3))}
@@ -1362,6 +1363,7 @@ tr[draggable="true"] td{background:var(--c-sky)!important}
 <style id="ops-additions">
 /* ── Melhorias de operador (CONDEF/CLG/Horas/Pessoal/Garagem) ── */
 .nv-stdays{font-size:var(--fs-label);color:var(--text3);margin-top:2px;line-height:1.2;font-weight:600}
+.nv-im{font-weight:700;color:var(--ink-red);border-radius:6px;padding:0 5px;margin-left:-5px;background:color-mix(in srgb,var(--c-red) 15%,transparent)}
 .nv-ppss-badge{display:inline-block;font-size:var(--fs-label);font-weight:700;color:var(--ink-blue);background:var(--c-sky);border:1px solid rgba(65,97,140,.25);border-radius:99px;padding:1px 7px;margin-top:3px;cursor:pointer}
 .nv-table:not(.nv-editing) td.nv-restr-link{cursor:pointer}
 .nv-table:not(.nv-editing) td.nv-restr-link:hover{background:color-mix(in srgb,var(--c-blue) 8%,transparent)}
@@ -9642,7 +9644,7 @@ var MQ_CSS="*{box-sizing:border-box;margin:0}:host{display:block}button{font:inh
   ".sg{flex:none;padding:0 7px;border-radius:99px;font-style:normal;font-size:var(--fs-data);font-weight:700;background:color-mix(in srgb,var(--s,var(--c-blue)) 24%,transparent)}.sg.IM{--s:var(--c-red)}.sg.IO{--s:#d8b23a}.sg.PO{--s:var(--c-teal)}.sg.P{--s:var(--c-blue)}"+
   ".br{display:flex;height:7px;border-radius:99px;overflow:hidden;background:var(--border)}.br i{display:block;min-width:3px}.md{position:relative;height:9px;border-radius:99px;background:var(--border)}.md i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--f)}.md i.fa{background:repeating-linear-gradient(90deg,var(--text2) 0 2px,transparent 2px 5px);opacity:.7}.md u{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--text)}"+
   ".f{padding:12px 14px;border-left:1px solid var(--border);overflow-wrap:anywhere}.f h4{font-size:var(--fs-body);display:flex;gap:8px;align-items:center}.f .x{margin-left:auto}.f p{padding:5px 0;border-top:1px solid var(--border)}.f p.s{border:0;color:var(--text2)}.f h5{margin-top:10px;font-size:var(--fs-data);color:var(--text2)}.f .li{display:block;width:100%;padding:5px 0;border:0;border-top:1px solid var(--border);background:none;text-align:left;color:var(--ink-blue)}.f .li:hover{text-decoration:underline}.f .ac{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}"+
-  ".rm{display:grid;gap:2px;padding:4px 0 8px}.rm b{font-weight:600}.rm span{font-size:var(--fs-data);color:var(--text2)}.f .rs{display:flex;gap:11px;align-items:flex-start;width:100%;margin-top:7px;padding:10px 12px 9px;border:0;border-radius:14px;background:color-mix(in srgb,var(--text) 5%,transparent);color:var(--text);font:inherit;text-align:left}.f button.rs{cursor:pointer;transition:background-color .15s ease}.f button.rs:hover{background:color-mix(in srgb,var(--c-blue) 14%,transparent)}.rn{flex:none;min-width:34px;font-size:17px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}.rt{display:grid;gap:2px;min-width:0;flex:1;font-size:var(--fs-data);line-height:1.35;color:var(--text2)}.rt>b{font-size:var(--fs-ui);font-weight:600;line-height:1.25;color:var(--text)}.rt .k{font-weight:600}.rt .rl{font-weight:600;color:var(--ink-blue)}"+
+  ".rm{display:grid;gap:2px;padding:4px 0 8px}.rm b{font-weight:600}.rm span{font-size:var(--fs-data);color:var(--text2)}.f .rs{display:flex;gap:11px;align-items:flex-start;width:100%;margin-top:7px;padding:10px 12px 9px;border:0;border-radius:14px;background:color-mix(in srgb,var(--text) 5%,transparent);color:var(--text);font:inherit;text-align:left}.f button.rs{cursor:pointer;transition:background-color .15s ease}.f button.rs:hover{background:color-mix(in srgb,var(--c-blue) 14%,transparent)}.rn{flex:none;min-width:34px;font-size:17px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}.rt{display:grid;gap:2px;min-width:0;flex:1;font-size:var(--fs-data);line-height:1.35;color:var(--text2)}.rt>b{font-size:var(--fs-ui);font-weight:600;line-height:1.25;color:var(--text)}.rt .k{font-weight:600}.rt .rl{font-weight:600;color:var(--ink-blue)}.f .rs.im{background:color-mix(in srgb,var(--c-red) 15%,transparent);box-shadow:inset 4px 0 0 var(--c-red)}.f button.rs.im:hover{background:color-mix(in srgb,var(--c-red) 23%,transparent)}.rs.im .rn,.rt .im{color:var(--ink-red)}.rt .im{font-weight:700}"+
   ".lg{display:flex;flex-wrap:wrap;gap:4px 14px;padding:0 14px 10px;color:var(--text2);font-size:var(--fs-data)}.lg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}"+
   ".pl{position:relative;height:clamp(360px,58vh,680px);border-top:1px solid var(--border);background:#141b20;overflow:hidden}.pl[hidden]{display:none}.pn,.ce,.et{position:absolute;inset:0}.ce{isolation:isolate}.et{overflow:hidden;pointer-events:none}"+
   ".tg{position:absolute;left:0;top:0;display:flex;gap:6px;align-items:center;padding:3px 9px;border-radius:99px;background:rgba(14,20,26,.82);color:#fff;font-size:var(--fs-data);font-weight:600;white-space:nowrap;will-change:transform}.tg[hidden]{display:none}.tg.vz{border:1px dashed rgba(255,255,255,.65);border-radius:var(--r-md);max-width:170px;white-space:normal;text-align:center;line-height:1.3}.tg .sg,.tg .n{color:#fff}"+
@@ -9820,9 +9822,9 @@ function mqFicha(aba,p){
     if(l.resumo)return'<div class="rm"><b>'+esc(l.resumo)+'</b><span>'+esc(l.texto)+'</span></div>';
     if(l.secao)return"<h5>"+esc(l.secao)+"</h5>";
     if(l.cod){ // restrição da CONDEF: número, equipamento, prazo e o pedido ligado
-      var d='<b class="rn">'+esc(l.cod)+'</b><span class="rt"><b>'+esc(l.texto)+'</b>'+(l.onde?'<span>'+esc(l.onde)+'</span>':'')+'<span class="'+(l.cor?"k "+l.cor:"")+'">'+esc(l.prazo)+'</span><span class="'+(l.ligado?"rl":"")+'">'+esc(l.ppss)+'</span></span>';
-      if(!l.fn||l.lanca&&!pode)return'<div class="rs">'+d+'</div>';
-      fns.push(l.fn);return'<button type="button" class="rs" data-fn="'+(fns.length-1)+'"'+(l.lanca?' data-lanca="1"':'')+' title="Vincular a um PPSS">'+d+'</button>';
+      var d='<b class="rn">'+esc(l.cod)+'</b><span class="rt">'+(l.causa?'<span class="im">Gerou o IM</span>':'')+'<b>'+esc(l.texto)+'</b>'+(l.onde?'<span>'+esc(l.onde)+'</span>':'')+'<span class="'+(l.cor?"k "+l.cor:"")+'">'+esc(l.prazo)+'</span><span class="'+(l.ligado?"rl":"")+'">'+esc(l.ppss)+'</span></span>';
+      if(!l.fn||l.lanca&&!pode)return'<div class="rs'+(l.causa?" im":"")+'">'+d+'</div>';
+      fns.push(l.fn);return'<button type="button" class="rs'+(l.causa?" im":"")+'" data-fn="'+(fns.length-1)+'"'+(l.lanca?' data-lanca="1"':'')+' title="Vincular a um PPSS">'+d+'</button>';
     }
     if(l.grupo)return'<div class="'+l.classe+'">'+l.grupo.map(lin).join("")+'</div>';
     if(l.html!==undefined){ // conteúdo desenhado pela aba, já com esc() no que é dado
@@ -9838,7 +9840,7 @@ function mqFicha(aba,p){
   h+=(f.linhas||[]).map(lin).join("");
   if(x.dona&&x.dona!==aba&&x.donaAlvo)h+=lin({texto:(mqReg[x.dona].rotulo||x.dona)+": "+x.donaAlvo.texto,fn:function(){mqIr(x.dona,id);}});
   if(x.dona===aba)x.sinc.ficha.forEach(function(b){h+="<h5>"+esc(b.rotulo)+"</h5>"+b.linhas.map(lin).join("");});
-  if(r.aoChegar)h+=lin({texto:r.chegarRotulo||"↧ Ver na tabela",fn:function(){r.aoChegar(cod);}});
+  if(r.aoChegar)h+=lin({texto:r.chegarRotulo,fn:function(){r.aoChegar(cod);}});
   var todas=(f.acoes||[]).slice(0,4),ac=todas.filter(function(a){return a.ver||pode;});
   if(ac.length)h+='<div class="ac">'+ac.map(function(a){fns.push(a.fn);return'<button type="button" class="b"'+(a.ver?'':' data-lanca="1"')+' data-fn="'+(fns.length-1)+'"'+(preso&&!a.ver?" disabled":"")+'>'+esc(a.rotulo)+'</button>';}).join("")+'</div>';
   if(ac.length<todas.length)h+='<p class="s">Lançar pela maquete: só o administrador, por enquanto. Use a aba.</p>';
@@ -10348,9 +10350,36 @@ var mqCondef=(function(){
     while(j>0&&h[j-1].st===atual)j--;
     return Math.max(0,dias(h[j].d,hoje));
   }
+  /* Restrição que pôs o navio em IM: a que a mensagem do começo do IM atual incluiu ou alterou. Se ela já saiu da tabela
+     e o IM segue, vale a incluída durante ele; se o IM só foi cortado por IO (experiência de máquinas), vale a do IM de antes.
+     Sem registro que diga, só marca quando há uma restrição só. LVAD não entra. */
+  function codsDe(t){return String(t||"").match(/\b\d{3}\b/g)||[];}
+  function codsDaMsg(t,soInclui){
+    return[].concat.apply([],String(t||"").split(/\s*[·\n]\s*/).filter(function(p){return!/^(retirar|pend[êe]ncia|t[ée]rmino)/i.test(p)&&!(soInclui&&/^alterar/i.test(p));}).map(function(p){
+      p=p.replace(/^(incluir|alterar)\s+/i,"");return codsDe(p).length?codsDe(p):p&&!/^([—–-]+|ajuste|exp\. de m.*)$/i.test(p)?[p.toUpperCase()]:[];}));
+  }
+  function marcaCausaIM(v,hoje,rs){
+    if(String(v.condef||"").trim().toUpperCase()!=="IM"||window.aaNav.lvad(v)||!rs.length)return rs;
+    var hist=Array.isArray(v.condefHist)?v.condefHist:[],st=(Array.isArray(v.stHist)?v.stHist:[]).map(function(e,i){return{st:e.st,d:tsIso(e.ts),t:new Date(e.ts).getTime(),i:i,src:e.srcId};})
+      .filter(function(e){return e.d<=hoje;}).sort(function(a,b){return a.t-b.t||a.i-b.i;});
+    function marca(l){var ok=false;rs.forEach(function(r){var c=codsDe(r.txt);if((c.length?c:[r.txt.trim().toUpperCase()]).some(function(x){return l.indexOf(x)>=0;}))ok=r.causa=true;});return ok;}
+    var j=st.length-1,ate="9999";
+    if(j>=0&&st[j].st==="IM")while(j>=0){
+      while(j>0&&st[j-1].st==="IM")j--;
+      var ini=st[j],e0=hist.filter(function(h){return h.id===ini.src;})[0];
+      if(e0&&marca(codsDaMsg(e0.restricaoAdicionada)))return rs;
+      var meio=hist.filter(function(h){return h!==e0&&!h.retroativo&&h.vigencia>=ini.d&&h.vigencia<ate&&h.vigencia<=hoje;}).sort(function(a,b){return a.vigencia<b.vigencia?-1:a.vigencia>b.vigencia?1:0;});
+      for(var k=0;k<meio.length;k++)if(marca(codsDaMsg(meio[k].restricaoAdicionada,true)))return rs;
+      ate=ini.d;j--;
+      while(j>=0&&st[j].st==="IO")j--;
+      if(j<0||st[j].st!=="IM")break;
+    }
+    if(rs.length===1)rs[0].causa=true;
+    return rs;
+  }
   function condefEm(n,dia){var r=null;historia(n).forEach(function(e){if(e.d<=dia)r=e.st;});return r;}
   function avaliar(n,hoje,opt){
-    var v=vigente(n,hoje),sig=String(v.condef||"").trim().toUpperCase(),rs=restricoes(v,hoje),po=(opt&&opt.poEstavel)||MQ_PO_ESTAVEL;
+    var v=vigente(n,hoje),sig=String(v.condef||"").trim().toUpperCase(),rs=marcaCausaIM(v,hoje,restricoes(v,hoje)),po=(opt&&opt.poEstavel)||MQ_PO_ESTAVEL;
     var venc=rs.filter(function(r){return r.dias!==null&&r.dias<0;}),perto=rs.filter(function(r){return r.dias!==null&&r.dias>=0&&r.dias<=PRAZO_PERTO;});
     var prox=null;rs.forEach(function(r){if(r.prazo&&(prox===null||r.prazo<prox))prox=r.prazo;});
     var md=dtgIso(v.msg),a={sigla:SIGLAS[sig]?sig:"",bruta:String(v.condef||"").trim(),lvad:!!window.aaNav.lvad(v),restr:rs,vencidas:venc.length,perto:perto.length,
@@ -10704,7 +10733,11 @@ var SPLASH_MIN_MS=450; // piso só para a animação de entrada não piscar; o r
         rtd.classList.add("nv-restr-link");
         var lines=navSplitLines(s.restricao);
         rtd.title=lines.length>1?"Clique para vincular uma das restrições a um PPSS":"Clique para vincular esta restrição a um PPSS";
-        var links=navLinksByLine(s);
+        var links=navLinksByLine(s),tx=[].filter.call(rtd.childNodes,function(n){return n.nodeType===3&&n.nodeValue.trim();});
+        if(tx.length===lines.length)mqCondef.avaliar(s,dstr(TODAY)).restr.forEach(function(r){ // a que gerou o IM, em vermelho
+          if(!r.causa)return;
+          var bx=document.createElement("b");bx.className="nv-im";bx.title="Restrição que gerou o IM";bx.textContent=lines[r.i];rtd.replaceChild(bx,tx[r.i]);
+        });
         lines.forEach(function(ln,i){
           var pid=links[i]&&links[i].pid;
           if(!pid)return;
@@ -10946,7 +10979,7 @@ var SPLASH_MIN_MS=450; // piso só para a animação de entrada não piscar; o r
     mqCondef.avaliar(ship,dstr(TODAY)).restr.forEach(function(r){dias[r.i]=r;});
     body.innerHTML='<div class="cx-l">'+lines.map(function(ln,i){
       var pid=links[i]&&links[i].pid,p=pid?navPpssById(pid):null,c=navCodDe(ln),r=dias[i],n=pid?0:navSugere(ship,ln,navMicDe(ship,ln),doMeio).length,mt=navMicTextos(ship,ln)[0];
-      return'<div class="ps-item cx" data-i="'+i+'"><b class="vp-n">'+esc(c||"•")+'</b><div class="cx-m"><b>'+esc(navEquip(ln)||(c?"Equipamento sem nome cadastrado":ln))+'</b>'+
+      return'<div class="ps-item cx'+(r&&r.causa?" cx-im":"")+'" data-i="'+i+'"><b class="vp-n">'+esc(c||"•")+'</b><div class="cx-m">'+(r&&r.causa?'<span class="al">Gerou o IM</span>':'')+'<b>'+esc(navEquip(ln)||(c?"Equipamento sem nome cadastrado":ln))+'</b>'+
         '<span'+(r&&r.dias!==null?r.dias<0?' class="al"':r.dias<=mqCondef.PRAZO_PERTO?' class="at"':'':'')+'>'+esc(prazos[i]&&prazos[i]!=="—"?"Prazo "+prazos[i]+(r&&r.dias!==null&&r.dias<=mqCondef.PRAZO_PERTO?" · "+mqCondef.prazoTxt(r):""):"Sem prazo")+'</span>'+
         '<span'+(p?' class="li"':'')+'>'+esc(p?"PPSS Nº "+(p.numero||"—")+(p.situacao?" · "+p.situacao:""):pid?"PPSS vinculado não está mais na lista":"Sem PPSS vinculado"+(n?" · "+mqPlural(n,"sugestão","sugestões"):""))+'</span>'+(mt?'<span class="cx-q">'+esc(mt.t[0])+'</span>':'')+'</div></div>';
     }).join("")+'</div>';
@@ -11677,18 +11710,7 @@ var SPLASH_MIN_MS=450; // piso só para a animação de entrada não piscar; o r
       Object.keys(pre).forEach(function(k){var e=document.getElementById("nva_"+k);if(e&&pre[k]){e.value=pre[k];e.dispatchEvent(new Event("change",{bubbles:true}));}});
     },
     abrirPeriodos:function(id){var s=navFindShip(id);if(s&&!navEmEdicao("editar os períodos lançados"))navOpenPeriodsList(s);},
-    abrirVinculo:function(id,i){var s=navFindShip(id);if(s&&!navEmEdicao("vincular PPSS"))navOpenPpssPicker(s,i);},
-    editarPrazo:function(id){
-      if(!navFindShip(id)||navEmEdicao("editar o prazo"))return;
-      document.getElementById("nv_table_edit").click();
-      var td=document.querySelector('#nv_tbody td.nv-cell[data-id="'+id+'"][data-key="previsao"]');
-      if(td){td.scrollIntoView({block:"center"});td.focus();}
-    },
-    irParaLinha:function(id){
-      var q='#nv_tbody td[data-id="'+id+'"]',td=document.querySelector(q),b=document.getElementById("nv_lvad_toggle");
-      if(!td&&b){b.click();td=document.querySelector(q);}
-      return mqPisca(td&&td.closest("tr"));
-    }};
+    abrirVinculo:function(id,i){var s=navFindShip(id);if(s&&!navEmEdicao("vincular PPSS"))navOpenPpssPicker(s,i);}};
   function navMqLinha(d,cod){return(d.aa_navios_ships_v1||[]).find(function(n){return n&&mqMeio(n.nome)===cod;});}
   function navMqFicha(cod,d,t){
     var n=navMqLinha(d,cod);
@@ -11711,7 +11733,7 @@ var SPLASH_MIN_MS=450; // piso só para a animação de entrada não piscar; o r
     var doMeio=navPpssDoMeio(n);
     a.restr.slice().sort(function(x,y){return(x.dias===null?1e9:x.dias)-(y.dias===null?1e9:y.dias);}).forEach(function(r){
       var pid=r.i<nt&&lk[r.i]&&lk[r.i].pid,p=pid?navPpssById(pid):null,m=navMicDe(v,r.txt,msgs),eq=navEquip(r.txt,cods),c=navCodDe(r.txt),sg=pid||a.lvad?[]:navSugere(n,r.txt,m,doMeio,cods);
-      ls.push({cod:c||"•",texto:eq||(c?"Equipamento sem nome cadastrado":r.txt),onde:m&&m.onde||"",prazo:r.prazo?"Prazo "+mqBr(r.prazo)+(r.dias<=mqCondef.PRAZO_PERTO?" · "+mqCondef.prazoTxt(r):""):"Sem prazo",
+      ls.push({cod:c||"•",causa:r.causa,texto:eq||(c?"Equipamento sem nome cadastrado":r.txt),onde:m&&m.onde||"",prazo:r.prazo?"Prazo "+mqBr(r.prazo)+(r.dias<=mqCondef.PRAZO_PERTO?" · "+mqCondef.prazoTxt(r):""):"Sem prazo",
         cor:a.lvad||r.dias===null?"":r.dias<0?"alerta":r.dias<=mqCondef.PRAZO_PERTO?"atencao":"",
         ppss:pid?p?"PPSS Nº "+(p.numero||"—")+(navPpssTrava(p)?" · falta atualizar para "+CUR_YEAR:p.situacao?" · "+p.situacao:""):"PPSS vinculado não está mais na lista":"Sem PPSS vinculado"+(sg.length?" · "+mqPlural(sg.length,"sugestão","sugestões"):""),
         ligado:!!pid,lanca:true,fn:r.i<nt?function(){aaNav.abrirVinculo(n.id,r.i);}:null});
@@ -11719,7 +11741,6 @@ var SPLASH_MIN_MS=450; // piso só para a animação de entrada não piscar; o r
     a.agendadas.forEach(function(g){ls.push("⏳ "+(g.sigla?NAV_ST_LABELS[g.sigla]||g.sigla:"Alteração")+" vale a partir de "+mqBr(g.vigencia));});
     if(a.aplicadas)ls.push("Alteração agendada já vale: abra o CONDEF para gravar.");
     acoes.push({rotulo:falta?"Inserir alteração desta MSG":"Inserir alteração",fn:function(){aaNav.abrirAlteracao(n.id,pre);}});
-    if(a.restr.length)acoes.push({rotulo:"Editar prazo na tabela",fn:function(){aaNav.editarPrazo(n.id);}});
     if(aaNav.temPeriodos(n))acoes.push({rotulo:"Editar períodos lançados",fn:function(){aaNav.abrirPeriodos(n.id);}});
     return{titulo:n.nome,sub:n.indicativo||"",sigla:a.sigla,linhas:ls,acoes:acoes};
   }
@@ -11727,7 +11748,6 @@ var SPLASH_MIN_MS=450; // piso só para a animação de entrada não piscar; o r
     chaves:["aa_navios_ships_v1","aa_navios_micondef_v1","aa_ppss_v1",NAV_COD_KEY],
     camada:function(d,t){return mqCondef.camada(d,t.hoje,mqMeio);},
     aoTocar:navMqFicha,
-    aoChegar:function(cod){var n=navShips.find(function(s){return mqMeio(s.nome)===cod;});if(n)aaNav.irParaLinha(n.id);},
     cabecalho:function(el,d,t){ // LVAD fora de todas as contagens
       var c=mqCalc("condef","base"),k={P:0,PO:0,IO:0,IM:0},venc=0,perto=0,sem=0,lv=0,p={fora:0,incerto:0,saem7:0},cm=mqCalc("comissoes","base"),ult=null;
       if(!c)return;
@@ -14318,8 +14338,7 @@ window.aaMq.regras.comissoes={prep:cmsPrep,camada:cmsCamada,meios:cmsMeios,conta
     cabecalho:function(el,d){
       var v=(Array.isArray(d[CLG_T1_KEY])?d[CLG_T1_KEY]:[]).map(function(r){return clgNum(r&&r.estoque);}).filter(function(n){return!isNaN(n);});
       el.textContent=v.length?"ODM a bordo (lançado): "+clgMqL(v.reduce(function(s,n){return s+n;},0)):"Nenhum meio cadastrado no Estoque de ODM.";
-    },
-    aoChegar:function(cod){var r=(clgMqPorNavio({aa_clg_t1_v1:clgT1}).por[cod.split("/")[0]]||{t1:[]}).t1[0],td=r&&document.querySelector('#clg_t1_tbody [data-id="'+r.id+'"]');mqPisca(td?td.closest("tr"):document.getElementById("clg_t1_table"));}});
+    }});
   window.aaMq.regras.clg={camada:clgSituacao,geral:clgGeral,serie:clgSerieDoMeio,media:clgMediaOper,janelas:clgJanelasDe,previsao:clgPrevisaoFor,lancs:function(t){return t.map(clgParseLanc).filter(Boolean);},marcas:clgMarcas};
   /* FIM MQ-CLG */
   clgInit=function(){return clgInitP||(clgInitP=(async function(){
@@ -19478,8 +19497,7 @@ function pdfTextRuns(buf){
   mqRegistrar({aba:"horas",view:"horas",rotulo:"Motores",areas:["cais","lanchas"],
     chaves:function(t){var k="aa_navios_comissoes_v1";return HORAS_SHIP_LIST.map(function(s){return"aa_horas_"+s.key+"_v1";}).concat([HORAS_HIST_KEY,"aa_navios_ships_v1",k,arqKey(k,+t.hoje.slice(0,4)-1)]);},
     camada:horasMqCamada,aoTocar:horasMqFicha,
-    filtro:function(){return!horasDashFlt?null:horasDashFlt==="semdado"?function(m){return!!m.falta;}:function(m){return m.est===horasDashFlt&&m.nivel!=="neutro";};},
-    aoChegar:function(cod){var p=cod.split("/"),tb=hmqTabela(p[0].slice(3)),tr=p[2]&&tb&&tb.querySelector('tr[data-hr="'+p[2]+'"]');mqPisca(tr||tb);}});
+    filtro:function(){return!horasDashFlt?null:horasDashFlt==="semdado"?function(m){return!!m.falta;}:function(m){return m.est===horasDashFlt&&m.nivel!=="neutro";};}});
   window.aaMq.regras.horas={camada:horasMqCamada,regua:hmqRegua,pares:hmqPares,mesesSemLeitura:hmqMesesSemLeitura};
   /* FIM MQ-HORAS */
   /* ── ABA IMPORTAR — Horas de Funcionamento (planilha ODS mensal → lançamentos) ──
@@ -25807,11 +25825,12 @@ function ships(v){
     var sub=["indicativo","tipo","msg"].map(function(k){return by[k]?cellText(by[k].td):"";}).filter(function(s){return!empty(s);});
     var dEl=stTd.querySelector(".nv-stdays:not(.nv-pendente)"),pends=[].map.call(stTd.querySelectorAll(".nv-pendente"),function(d){return d.textContent.trim();});
     var rl=lines(by.restricao&&by.restricao.td).filter(function(x){return!empty(x);}),pl=lines(by.previsao&&by.previsao.td);
+    var imL=by.restricao?[].map.call(by.restricao.td.querySelectorAll(".nv-im"),function(b){return b.textContent.trim();}):[];
     var n=Math.max(rl.length,pl.filter(function(x){return!empty(x);}).length),list="";
     for(var i=0;i<n;i++){
       var pz=pl[i]!==undefined?pl[i]:(pl.length===1?pl[0]:""),d=parseBR(pz),cl="";
       if(d){var dd=Math.round((d-t0)/864e5);cl=dd<0?" mm-late":(dd<=7?" mm-soon":"");}
-      list+='<div class="mm-rl'+cl+'" style="--mm-i:'+i+'"><b>'+esc(rl[i]||"—")+'</b><span class="mm-rl-ln"></span><time>'+esc(empty(pz)?"—":pz)+'</time></div>';
+      list+='<div class="mm-rl'+cl+'" style="--mm-i:'+i+'"><b'+(imL.indexOf(rl[i])>=0?' class="nv-im"':'')+'>'+esc(rl[i]||"—")+'</b><span class="mm-rl-ln"></span><time>'+esc(empty(pz)?"—":pz)+'</time></div>';
     }
     var badges=by.restricao?[].map.call(by.restricao.td.querySelectorAll(".nv-ppss-badge"),function(b){return'<span class="mm-badge">'+esc(b.textContent.trim())+'</span>';}).join(""):"";
     var al=by.previsao&&by.previsao.td.querySelector(".nv-stdays"),alT=al?al.textContent.trim():"",alC=/vencid/i.test(alT)?"mm-late":"mm-soon";
