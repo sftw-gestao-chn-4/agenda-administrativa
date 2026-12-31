@@ -1654,6 +1654,16 @@ p{text-wrap:pretty}
 }
 </style>
 <style id="aud-css">
+.reg-b{display:inline-block;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--border2);text-underline-offset:3px}
+.reg-b:hover{color:var(--ink-blue);text-decoration-color:currentColor}.reg-b:focus-visible{outline:2px solid var(--c-blue);outline-offset:3px;border-radius:4px}
+.reg-so{display:none}html.reg-h .reg-so{display:inline-block}html.reg-h .reg-so.histbtn{display:flex}
+.reg-p{margin:12px 0 0;font-size:var(--fs-ui);color:var(--text2)}html:not(.reg-h) .reg-p,.reg-p:empty{display:none}
+.reg-lugar{margin:0 0 10px}.reg-lugar:empty,.last-edit:empty{display:none}
+.task .histbtn.reg-so{margin-top:6px}
+#regHistBg{z-index:760}#regHistBg .aud-c{padding-left:16px}#regHistBg .reg-sel{display:flex;flex-direction:column;gap:4px;margin-bottom:8px;font-size:var(--fs-sm);font-weight:600;color:var(--text2)}
+#regHistBg .reg-sel select{width:100%;min-height:36px;padding:0 14px;border:1px solid var(--border);border-radius:99px;background:var(--surface);color:var(--text);font:500 var(--fs-ui) var(--sans)}
+@media(pointer:coarse){.reg-b{padding:6px 0}#regHistBg .reg-sel select,#regHistBg .btn{min-height:44px}}
+@media(max-width:768px){#regHistBg .reg-sel select{font-size:16px}}
 .aud-fs{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px 12px;align-items:end;margin-bottom:8px}
 .aud-fs label{display:flex;flex-direction:column;gap:4px;min-width:0;font-size:var(--fs-sm);font-weight:600;color:var(--text2)}
 .aud-fs select,.aud-fs input{width:100%;min-width:0;max-width:none;box-sizing:border-box;min-height:36px;height:36px;padding:0 14px;border:1px solid var(--border);border-radius:99px;background:var(--surface);color:var(--text);font:500 var(--fs-ui) var(--sans)}
@@ -2144,7 +2154,7 @@ window.aaMob=function(){return matchMedia("(hover:none) and (pointer:coarse)").m
 <div class="legend" id="legend"><span class="li"><span class="li-dot" style="background:var(--c-blue)"></span>Tarefas da Divisão</span><span class="li"><span class="li-dot" style="background:var(--c-amber)"></span>Subsídios das Unidades Subordinadas</span><span class="li"><span class="li-dot" style="background:var(--c-teal)"></span>Concluída</span><span style="margin-left:auto;font-size:var(--fs-label);color:var(--text3)">Hoje: <b style="color:var(--text2)">19/06/2026</b></span></div>
 <div class="spot-section">
   <div class="spot-head"><i class="ibx-ico" aria-hidden="true">📥</i><h2>Mural de fainas<small class="ibx-hint">arraste para a agenda</small></h2><span class="sh-count" id="spotCount">0 ativas</span><button class="spot-add" id="spotAddBtn">+ Nova faina</button></div>
-  <div class="mu-filtros" id="muFiltros"></div>
+  <div class="reg-lugar" style="padding:8px 16px 0;margin:0"><span class="last-edit" id="mural_lastedit"></span></div><div class="mu-filtros" id="muFiltros"></div>
   <div class="spot-body" id="spotBody"><div class="spot-empty">Mural vazio.</div></div>
 </div>
 <div class="ag-yearbar">
@@ -2175,6 +2185,7 @@ window.aaMob=function(){return matchMedia("(hover:none) and (pointer:coarse)").m
 <div id="iobar" class="iobar" style="display:none"></div>
 <div class="scope" id="scope"><b>Junho de 2026</b>  — 25 de 25 tarefas</div>
 <div class="view-toggle"><button class="vtbtn active" data-v="lista">☰ Lista</button><button class="vtbtn" data-v="cal">📅 Calendário</button><button class="vtbtn" data-v="tl">📊 Timeline</button><button class="vtbtn" data-v="hm-mes">🌡 HeatMap Mensal</button><button class="vtbtn" data-v="hm-ano">🌡 HeatMap Anual</button></div>
+<div class="reg-lugar"><span class="last-edit" id="agenda_lastedit"></span></div>
 <div id="body"></div>
 <div class="foot">Agenda Administrativa<br><br> <span class="kbd">/ buscar</span> <span class="kbd">N inserir</span> <span class="kbd">Ctrl+Z desfazer</span> <span class="kbd">Ctrl+Y refazer</span></div>
 </div>
@@ -2471,7 +2482,7 @@ window.aaMob=function(){return matchMedia("(hover:none) and (pointer:coarse)").m
 <div class="pessoal-stats" id="pessoal_stats"></div>
 
 <div class="dt-section-head" style="margin-top:18px">
-  <h3 class="dt-table-title">Controle de Férias/Afastamentos</h3>
+  <div class="dt-title-wrap"><h3 class="dt-table-title">Controle de Férias/Afastamentos</h3><span class="last-edit" id="pessoal_ferias_lastedit"></span></div>
 </div>
 <div class="nv-toolbar" id="pessoal_year_tabs" style="margin-bottom:8px"></div>
 <div class="ferias-legend" id="ferias_legend"></div>
@@ -2519,7 +2530,7 @@ window.aaMob=function(){return matchMedia("(hover:none) and (pointer:coarse)").m
 <div id="ppss_p_ac" hidden></div>
 <div id="ppss_p_rn" hidden></div>
 <div id="ppss_p_ped">
-<div class="dt-section-head"><h3 class="dt-table-title">Acompanhamento dos PPSS — micro</h3></div>
+<div class="dt-section-head"><div class="dt-title-wrap"><h3 class="dt-table-title">Acompanhamento dos PPSS — micro</h3><span class="last-edit" id="ppss_vis_lastedit"></span></div></div>
 <div id="ppss_worklist"></div>
 <div class="ps-dots" id="ppss_worklist_dots"></div>
 
@@ -2600,11 +2611,11 @@ window.aaMob=function(){return matchMedia("(hover:none) and (pointer:coarse)").m
   <button class="nv-editbtn" id="gar_report_btn">📋 Relatório mensal</button>
 </div>
 
-<div class="dt-section-head"><h3 class="dt-table-title">Frota</h3></div>
+<div class="dt-section-head"><div class="dt-title-wrap"><h3 class="dt-table-title">Frota</h3><span class="last-edit" id="vtr_vis_lastedit"></span></div></div>
 <div class="ovw-grid" id="gar_fleet"></div>
 
 <div class="dt-section-head" style="margin-top:18px">
-  <div class="dt-title-wrap"><h3 class="dt-table-title">Calendário de uso de viaturas</h3></div>
+  <div class="dt-title-wrap"><h3 class="dt-table-title">Calendário de uso de viaturas</h3><span class="last-edit" id="vtr_uso_lastedit"></span></div>
 </div>
 <div class="stats-card" style="flex:none;margin-bottom:18px"><div id="gar_cal"></div></div>
 
@@ -2749,7 +2760,7 @@ window.aaMob=function(){return matchMedia("(hover:none) and (pointer:coarse)").m
 </header>
 <div class="stats-grid" id="lic_kpis"></div>
 
-<div class="dt-section-head"><div class="dt-title-wrap"><h3 class="dt-table-title">Atas de Registro de Preços</h3><span class="lic-count" id="lic_atas_count"></span></div></div>
+<div class="dt-section-head"><div class="dt-title-wrap"><h3 class="dt-table-title">Atas de Registro de Preços</h3><span class="lic-count" id="lic_atas_count"></span><span class="last-edit" id="lic_atas_lastedit"></span></div></div>
 <div class="dt-note">Uma linha por Ata da planilha do CeIMBe (784810) e da BNVC (784800). Por padrão só as atas em que o CHN-4 ou um meio subordinado consta como órgão participante com item aparecem; os cartões abaixo trocam para as sem item ou a lista inteira. <b>Clique numa linha com item</b> para restringir a consulta de itens, abaixo, só àquela ata.</div>
 <div class="stats-grid" id="lic_cobertura"></div>
 <div class="dt-table-wrap" style="max-height:440px;overflow-y:auto">
@@ -2763,7 +2774,7 @@ window.aaMob=function(){return matchMedia("(hover:none) and (pointer:coarse)").m
 </div>
 
 <div class="dt-section-head">
-  <div class="dt-title-wrap"><h3 class="dt-table-title">Consulta de itens — demandas dos meios em Ata</h3><span class="lic-count" id="lic_count"></span></div>
+  <div class="dt-title-wrap"><h3 class="dt-table-title">Consulta de itens — demandas dos meios em Ata</h3><span class="lic-count" id="lic_count"></span><span class="last-edit" id="lic_emp_lastedit"></span></div>
   <div class="nv-toolbar">
     <button class="nv-editbtn" id="lic_clear" style="display:none">✕ Limpar filtros</button>
     <button class="nv-editbtn" id="lic_imp_btn" title="Inclui atas e itens novos e corrige vigência, quantidade e preço, a partir de um CSV no formato do Exportar">⤒ Atualizar atas (CSV)</button><input type="file" id="lic_imp_file" accept=".csv,text/csv" hidden>
@@ -3155,7 +3166,7 @@ html.fx-off #obr_kpis .kpi.obr-pulse::after,html.fx-off .obr-card[data-g="seg"] 
 <nav class="obr-nav" id="obr_nav" aria-label="Partes da aba Obras"></nav>
 
 <div class="dt-section-head obr-part" id="obr_p_obras">
-  <div class="dt-title-wrap"><h3 class="dt-table-title">Ocorrências e obras</h3><span class="lic-count" id="obr_os_count"></span></div>
+  <div class="dt-title-wrap"><h3 class="dt-table-title">Ocorrências e obras</h3><span class="lic-count" id="obr_os_count"></span><span class="last-edit" id="obras_os_lastedit"></span></div>
   <div class="nv-toolbar">
     <button class="nv-editbtn" id="obr_clear" style="display:none">✕ Limpar filtros</button>
   </div>
@@ -3169,21 +3180,21 @@ html.fx-off #obr_kpis .kpi.obr-pulse::after,html.fx-off .obr-card[data-g="seg"] 
 <div class="cv"><div class="obr-board" id="obr_board"></div></div>
 
 <div class="dt-section-head obr-part" id="obr_p_faxina" style="margin-top:20px">
-  <div class="dt-title-wrap"><h3 class="dt-table-title">Faxina diária</h3><span class="lic-count" id="obr_faxina_count"></span></div>
+  <div class="dt-title-wrap"><h3 class="dt-table-title">Faxina diária</h3><span class="lic-count" id="obr_faxina_count"></span><span class="last-edit" id="obras_faxina_lastedit"></span></div>
   <div class="nv-toolbar"><button class="nv-editbtn" data-obr="nova-licpag">Licpag</button><button class="nv-editbtn" data-obr="fax-hoje">✓ Concluir faxina de hoje</button><button class="nv-editbtn blue" data-rot-new="faxina">+ Ambiente</button></div>
 </div>
 <div class="obr-part-d">Ambientes, dias, turno e equipe. Faixa: últimos 7 dias (verde feita · vermelho sem registro · âmbar pendente hoje). Feriado e licpag não contam; se caírem na sexta, a limpeza passa para a véspera. <b id="obr_licpag"></b></div>
 <div id="obr_faxina"></div>
 
 <div class="dt-section-head obr-part" id="obr_p_lixo" style="margin-top:20px">
-  <div class="dt-title-wrap"><h3 class="dt-table-title">Lixo</h3><span class="lic-count" id="obr_lixo_count"></span></div>
+  <div class="dt-title-wrap"><h3 class="dt-table-title">Lixo</h3><span class="lic-count" id="obr_lixo_count"></span><span class="last-edit" id="obras_lixo_lastedit"></span></div>
   <div class="nv-toolbar"><button class="nv-editbtn blue" data-rot-new="lixo">+ Rotina de lixo</button></div>
 </div>
 <div class="obr-part-d">Recolhimento, coleta municipal, recicláveis e resíduos perigosos, com registro de cada execução.</div>
 <div id="obr_lixo"></div>
 
 <div class="dt-section-head obr-part" id="obr_p_entulho" style="margin-top:20px">
-  <div class="dt-title-wrap"><h3 class="dt-table-title">Entulho</h3><span class="lic-count" id="obr_ent_count"></span></div>
+  <div class="dt-title-wrap"><h3 class="dt-table-title">Entulho</h3><span class="lic-count" id="obr_ent_count"></span><span class="last-edit" id="obras_ent_lastedit"></span></div>
   <div class="nv-toolbar"><button class="nv-editbtn blue" data-obr="novo-ent">+ Entulho</button></div>
 </div>
 <div class="obr-part-d">Do acúmulo à retirada: classe (CONAMA 307), volume, caçamba/MTR. Fica vermelho parado há mais de 15 dias ou com prazo vencido.</div>
@@ -3210,22 +3221,22 @@ html.fx-off #obr_kpis .kpi.obr-pulse::after,html.fx-off .obr-card[data-g="seg"] 
 
 <div class="obr-split">
   <section class="obr-col">
-    <div class="dt-section-head"><div class="dt-title-wrap"><h3 class="dt-table-title">Preventivas</h3><span class="lic-count" id="obr_prev_count"></span></div></div>
+    <div class="dt-section-head"><div class="dt-title-wrap"><h3 class="dt-table-title">Preventivas</h3><span class="lic-count" id="obr_prev_count"></span><span class="last-edit" id="obras_prev_lastedit"></span></div></div>
     <div id="obr_prev"></div>
   </section>
   <section class="obr-col">
-    <div class="dt-section-head"><div class="dt-title-wrap"><h3 class="dt-table-title">Eventos e preparo</h3><span class="lic-count" id="obr_evt_count"></span></div></div>
+    <div class="dt-section-head"><div class="dt-title-wrap"><h3 class="dt-table-title">Eventos e preparo</h3><span class="lic-count" id="obr_evt_count"></span><span class="last-edit" id="obras_evt_lastedit"></span></div></div>
     <div id="obr_evt"></div>
   </section>
 </div>
 
 <div class="dt-section-head obr-part" id="obr_p_pint" style="margin-top:20px">
-  <div class="dt-title-wrap"><h3 class="dt-table-title">Plano de pintura</h3><span class="lic-count" id="obr_pint_count"></span></div>
+  <div class="dt-title-wrap"><h3 class="dt-table-title">Plano de pintura</h3><span class="lic-count" id="obr_pint_count"></span><span class="last-edit" id="obras_pint_lastedit"></span></div>
   <div class="nv-toolbar"><button class="nv-editbtn" id="obr_atas_tinta">💲 Ver atas de tinta</button></div>
 </div>
 <div id="obr_pint"></div>
 <div class="dt-section-head" style="margin-top:14px">
-  <div class="dt-title-wrap"><h3 class="dt-table-title">Rotinas de pintura</h3><span class="lic-count" id="obr_pintrot_count"></span></div>
+  <div class="dt-title-wrap"><h3 class="dt-table-title">Rotinas de pintura</h3><span class="lic-count" id="obr_pintrot_count"></span><span class="last-edit" id="obras_pintrot_lastedit"></span></div>
   <div class="nv-toolbar"><button class="nv-editbtn blue" data-rot-new="pintrot">+ Rotina de pintura</button></div>
 </div>
 <div id="obr_pintrot"></div>
@@ -4075,7 +4086,7 @@ start();
 
 <div class="mbg" id="fe3bg"><div class="modal"><div class="mh"><h3 id="fe3_title">Períodos cadastrados</h3><button class="mx" id="fe3_close">✕</button></div><div class="mbody"><div id="fe3_list" style="display:flex;flex-direction:column;gap:8px"></div></div></div></div>
 <div class="mbg" id="sbg"><div class="modal"><div class="mh"><h3 id="s_title">Demanda</h3><button class="mx" id="s_close">✕</button></div><div class="mbody"><div class="mgrid"><div class="fld full"><label>Descrição</label><textarea id="s_desc" rows="2" placeholder="Ex: Elaborar relatório mensal de consumo de CLG"></textarea></div><div class="fld full"><label>Quem deve realizar</label><select id="s_para"><option value="">Ninguém: só anotar</option></select></div><div class="fld"><label>Demandante</label><input id="s_from" placeholder="Ex: Comandante / Diretor"></div><div class="fld"><label>Prazo</label><input type="date" id="s_due"></div><div class="fld full"><label>Etapas (uma por linha)</label><textarea id="s_steps" rows="3" placeholder="Etapa 1
-Etapa 2"></textarea></div></div></div><div class="mfoot"><button class="brestore left" id="s_del" style="display:none">Excluir</button><button class="bcancel" id="s_cancel">Cancelar</button><button class="bsave" id="s_save">Salvar</button></div></div></div>
+Etapa 2"></textarea></div></div><div id="s_reg"></div></div><div class="mfoot"><button class="brestore left" id="s_del" style="display:none">Excluir</button><button class="bcancel" id="s_cancel">Cancelar</button><button class="bsave" id="s_save">Salvar</button></div></div></div>
 
 <div class="mbg" id="hmbg"><div class="modal"><div class="mh"><h3>Inserir manutenção</h3><button class="mx" id="hm_close">✕</button></div><div class="mbody"><div class="mgrid">
   <div class="fld full"><label>Navio / Embarcação</label><select id="hm_ship"></select></div>
@@ -5062,7 +5073,7 @@ function sbBumpMeta(){
 }
 // Aplica ao estado em memória as chaves de dc que acabaram de mudar no servidor.
 function applyDcToState(keys){
-  dataRev++;
+  dataRev++;regPede();
   if(keys.some(function(k){return k!==AUDIT_KEY&&k!==LASTEDIT_KEY;}))dropUndo(); // desfazer regravaria a cópia anterior à alteração do colega
   function p(k){try{return dc[k]?JSON.parse(dc[k]):null;}catch(e){return null;}}
   if(keys.indexOf(AUDIT_KEY)>=0)auditLog=auditAdopt(p(AUDIT_KEY)||[]);
@@ -5414,6 +5425,7 @@ async function regLe(){
   if(bk!=="supabase"||!aaLoggedIn())return;
   try{regPilha=await regRpc("registro_pilha")||{};regOn=true;}catch(e){if(e.falta){if(regOn)undoStack=[];regOn=false;regPilha={};}}
   updHist();
+  await regLeUlt();
 }
 function regPede(){clearTimeout(regT);regT=setTimeout(function(){regLe();if(aaIsAdmin()&&document.getElementById("viewConfig").style.display!=="none")audLe();},600);}
 /* Uma volta no banco. qual: "desfazer" | "refazer"; a: argumentos. Devolve true se valeu. */
@@ -5531,6 +5543,7 @@ function audJ(t){if(t===null||t===undefined)return null;try{return JSON.parse(t)
 function audObj(v){return v&&typeof v==="object"&&!Array.isArray(v);}
 function audDif(i){
   if(i.tipo==="evento")return"";
+  if(i.reservado)return'<p class="aud-n">Em Pessoal, só o administrador vê de quem se trata e o que mudou.</p>';
   if(i.grande)return'<p class="aud-n">Conteúdo grande demais para mostrar aqui. O desfazer funciona do mesmo jeito.</p>';
   var a=audJ(i.antes),d=audJ(i.depois),l=[];
   function par(n,x,y){if(/^(vazio|—)$/.test(x)&&/^(vazio|—)$/.test(y))return'';return'<div class="aud-d"><b>'+esc(n)+'</b><span class="aud-a">'+esc(x)+'</span><span class="aud-s" aria-label="passou a">→</span><span class="aud-p">'+esc(y)+'</span></div>';}
@@ -5550,10 +5563,9 @@ function audDif(i){
   }
   return l.join("");
 }
-function audPinta(){
-  var dia="",h="",aberto={};
-  audEl("aud_lista").querySelectorAll("details[open]").forEach(function(x){aberto[x.dataset.l]=1;});
-  audLotes.forEach(function(l){
+function audHtml(lotes,aberto,so){
+  var dia="",h="";
+  lotes.forEach(function(l){
     var d=new Date(l.em),dd=d.toLocaleDateString("pt-BR",{weekday:"long",day:"2-digit",month:"long",year:"numeric"});
     if(dd!==dia){h+=(dia?"</div>":"")+'<h3 class="aud-dia">'+esc(dd)+'</h3><div class="cfg-l">';dia=dd;}
     var it=l.itens; // o banco já manda na ordem: lançamento, excluído, criado, editado
@@ -5564,8 +5576,9 @@ function audPinta(){
     h+='<details class="aud-l'+(desf.length&&!vivos.length?" aud-off":"")+'" data-l="'+l.id+'"'+(aberto[l.id]?" open":"")+'><summary><time>'+d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})+'</time><span class="aud-q"><b>'+esc(l.nome||l.conta||"Sem identificação")+'</b> <span>'+esc(ch+regFrase(p))+(n>1?' <span class="aud-m">e mais '+(n-1)+'</span>':"")+'</span>'+tags+(q?'<span class="aud-u">'+(vivos.length?"Desfeito em parte":"Desfeito")+" por "+esc(q[0])+", em "+esc(regHora(q[1]))+'</span>':"")+'</span></summary><div class="aud-c">';
     if(l.conta&&l.conta!==l.nome)h+='<p class="aud-n">Conta: '+esc(l.conta)+'</p>';
     it.forEach(function(i){
-      h+='<div class="aud-i">'+(it.length>1?'<p class="aud-f">'+esc(regFrase(i))+(i.desf?' <span class="aud-t">desfeito</span>':"")+'</p>':"")+audDif(i)+(it.length>1&&l.tipo==="normal"&&!i.desf&&audVolta(i)?'<button type="button" class="btn" data-aud="item" data-l="'+l.id+'" data-i="'+i.id+'">Desfazer só este</button>':"")+'</div>';
+      h+='<div class="aud-i">'+(it.length>1?'<p class="aud-f">'+esc(regFrase(i))+(i.desf?' <span class="aud-t">desfeito</span>':"")+'</p>':"")+audDif(i)+(!so&&it.length>1&&l.tipo==="normal"&&!i.desf&&audVolta(i)?'<button type="button" class="btn" data-aud="item" data-l="'+l.id+'" data-i="'+i.id+'">Desfazer só este</button>':"")+'</div>';
     });
+    if(so){if(l.n>it.length)h+='<p class="aud-n">E mais '+(l.n-it.length)+' nesta mesma ação.</p>';h+='</div></details>';return;}
     if(l.n>l.itens.length)h+='<button type="button" class="btn" data-aud="tudo" data-l="'+l.id+'">Mostrar os '+l.n+' itens</button>';
     h+='<div class="aud-b">';
     if(l.tipo==="normal"&&vivos.length)h+='<button type="button" class="btn primary" data-aud="desf" data-l="'+l.id+'">Desfazer'+(n>1?" tudo":"")+'</button>';
@@ -5573,7 +5586,12 @@ function audPinta(){
     if(l.tipo==="normal")Object.keys(rs).forEach(function(x){h+='<button type="button" class="btn" data-aud="ref" data-r="'+x+'" data-l="'+l.id+'">Refazer</button>';});
     h+='</div></div></details>';
   });
-  audEl("aud_lista").innerHTML=h?h+"</div>":'<p class="aud-v">Nenhuma alteração com estes filtros.</p>';
+  return h?h+"</div>":"";
+}
+function audPinta(){
+  var aberto={},box=audEl("aud_lista");
+  box.querySelectorAll("details[open]").forEach(function(x){aberto[x.dataset.l]=1;});
+  box.innerHTML=audHtml(audLotes,aberto)||'<p class="aud-v">Nenhuma alteração com estes filtros.</p>';
 }
 function audAbre(){
   audEl("aud").hidden=!aaIsAdmin();if(!aaIsAdmin())return;
@@ -5597,6 +5615,84 @@ document.addEventListener("DOMContentLoaded",function(){
     b.disabled=false;
   };
 });
+/* ═══════════ HISTÓRICO NO LUGAR E ÚLTIMA EDIÇÃO (registro_historico e registro_ultimas, no registro.sql) ═══════════
+   A linha "Última edição" de cada tabela vem do registro do banco: vale para o app, o assistente (MCP) e o painel do banco,
+   com o posto e o nome de quem fez. Tocar nela abre quem criou, editou e excluiu. Tabela nova: incluir em REG_LUGAR.
+   Sem as funções no banco (regUlt = null), a linha mostra só a data anotada pelo próprio app, como antes. */
+var regUlt=null,regCart=[];
+// id da linha → [chaves (começo do nome), escopos dos lançamentos na trilha]
+var REG_LUGAR={navios_table:[["aa_navios_ships_v1"]],nv_comissao:[["aa_navios_comissoes_"]],
+  clg_t1:[["aa_clg_t1_v1"],["clg_t1"]],clg_t2:[["aa_clg_t2_v1"]],clg_t3nav:[["aa_clg_t3nav_v1"],["clg_t3nav"]],clg_t3emb:[["aa_clg_t3emb_v1"],["clg_t3emb"]],
+  pessoal_tbl:[["aa_pessoal_v1"]],pessoal_ferias:[["aa_pessoal_ferias_"]],ppss_tbl:[["aa_ppss_v1","aa_ppss_2"]],
+  vtr_tbl:[["aa_vtr_v1","aa_vtr_sit_v1","aa_vtr_manut_v1","aa_vtr_abast_v1","aa_vtr_cond_v1","aa_vtr_km_v1"]],vtr_uso:[["aa_vtr_uso_v1"]],
+  obras_os:[["aa_obras_os_v1"]],obras_faxina:[["aa_obras_faxina_v1","aa_obras_licpag_v1"]],obras_lixo:[["aa_obras_lixo_v1"]],obras_ent:[["aa_obras_entulho_v1"]],obras_prev:[["aa_obras_prev_v1"]],
+  obras_evt:[["aa_obras_evt_v1"]],obras_pint:[["aa_obras_pint_v1"]],obras_pintrot:[["aa_obras_pintrot_v1"]],lic_atas:[["aa_lic_extra_v1"]],lic_emp:[["aa_lic_emp_v1"]],
+  agenda:[["ag_base","ag_user","ag_edits","ag_instedit","ag_status","ag_done","ag_subtasks","ag_subsids","ag_tships","ag_ships","ag_nup","ag_order","ag_years","ag_obs","ag_func"]],mural:[["ag_spots"]]};
+// a mesma linha em outro ponto da tela (a tabela completa de PPSS e de Garagem abre fechada)
+var REG_MESMA={nv_table:"navios_table",ppss_vis:"ppss_tbl",vtr_vis:"vtr_tbl"};
+// Pessoal é reservado: linha a linha, só o administrador (o banco também recusa).
+function regLugar(id){var m=/^horas_(.+)$/.exec(id);return REG_LUGAR[id]||(m?[["aa_horas_"+m[1]+"_v1"],[id]]:null);}
+function regQuem(u){return", por "+u.nome+(u.origem==="assistente"?", pelo assistente":"");}
+function regUltDe(ks){
+  var r=null;Object.keys(regUlt||{}).forEach(function(k){var u=regUlt[k];if(ks.some(function(c){return k.indexOf(c)===0;})&&(!r||new Date(u.em)>new Date(r.em)))r=u;});return r;
+}
+function regBt(txt,o,cls){return'<button type="button" class="'+(cls||"reg-b reg-so")+'" data-reg="'+esc(JSON.stringify(o))+'">'+esc(txt)+'</button>';}
+// Botão dentro de uma ficha: só a linha dela. chaves: começo dos nomes; ids: o que identifica a linha.
+function regFicha(chaves,ids,titulo,escopos){return'<p class="reg-p">'+regBt("Ver quem criou, editou e excluiu",{t:titulo||"",c:chaves,e:escopos||[],i:ids?[].concat(ids).filter(Boolean):null})+'</p>';}
+function paintLastEdit(elId,id){
+  var el=document.getElementById(elId);if(!el)return;
+  var l=regLugar(id),u=l&&regUltDe(l[0]),iso=u?u.em:lastEdits[id];
+  if(!regUlt||!l){el.textContent=fmtLastEdit(iso);return;}
+  var h=el.closest(".dt-title-wrap,.dt-section-head,.spot-section"),t=h&&h.querySelector(".dt-table-title,h2");
+  el.innerHTML=regBt(iso?fmtLastEdit(iso).slice(0,-1)+(u?regQuem(u):"")+".":"Ver histórico",{t:id==="agenda"?"Agenda":id==="mural"?"Mural de fainas":t?t.textContent:"",c:l[0],e:l[1]||[],i:null},"reg-b");
+}
+function regCartao(c){
+  var l=regCart.filter(function(x){return x.id===c.id;}),d=+new Date(c.updatedAt||0);
+  l.sort(function(a,b){return Math.abs(new Date(a.em)-d)-Math.abs(new Date(b.em)-d);}); // ids podem se repetir entre abas
+  var u=l[0];if(u&&c.updatedAt&&Math.abs(new Date(u.em)-d)>6e5&&new Date(u.em)<d)u=null;
+  if(!u)return c.updatedAt?'<span class="last-edit card-lastedit">'+fmtLastEdit(c.updatedAt)+'</span>':"";
+  return'<span class="last-edit card-lastedit">'+regBt(fmtLastEdit(u.em).slice(0,-1)+regQuem(u)+".",{t:c.title||"Cartão",c:[u.chave],e:[],i:[c.id]},"reg-b")+'</span>';
+}
+function regPinta(){
+  document.querySelectorAll('.last-edit[id$="_lastedit"]').forEach(function(e){var id=e.id.slice(0,-9);paintLastEdit(e.id,REG_MESMA[id]||id);});
+}
+async function regLeUlt(){
+  try{var r=await regRpc("registro_ultimas");regUlt=r&&r.chaves||{};regCart=r&&r.cartoes||[];}
+  catch(e){if(!e.falta)return;regUlt=null;regCart=[];} // falha de rede: fica o que já estava na tela
+  document.documentElement.classList.toggle("reg-h",!!regUlt);regPinta();
+}
+/* A janela. o: {t título, c chaves, e escopos, i ids da linha ou null, oc ocorrência da tarefa} */
+var regH=null;
+function regJanela(o){
+  var bg=ensureModal("regHistBg","Histórico"+(o.t?" · "+o.t:"")),b=bg.querySelector(".mbody");
+  document.body.appendChild(bg); // por cima da ficha que a abriu
+  regH={o:o,i:o.i,lotes:[],n:0};
+  b.innerHTML='<div class="reg-s"></div><div class="reg-l" aria-live="polite"><p class="aud-v">Carregando…</p></div><button type="button" class="btn" id="reg_mais" hidden>Mostrar mais</button><p class="aud-n reg-n" style="margin-top:12px"></p>';
+  b.querySelector("#reg_mais").onclick=function(){regHLe(true);};
+  bg.classList.add("open");regHLe();
+}
+async function regHLe(mais){
+  var h=regH,n=++h.n,b=document.querySelector("#regHistBg .mbody"),box=b.querySelector(".reg-l"),bm=b.querySelector("#reg_mais");
+  var f={chaves:h.o.c,escopos:h.o.e||[],limite:30};if(h.i)f.itens=h.i;if(h.o.oc)f.oc=h.o.oc;if(mais&&h.lotes.length)f.antes_de=h.lotes[h.lotes.length-1].id;
+  try{
+    var r=await regRpc("registro_historico",{f:f});if(regH!==h||n!==h.n)return;
+    h.lotes=mais?h.lotes.concat(r.lotes):r.lotes;bm.hidden=r.lotes.length<r.limite;
+    if(r.linhas&&!h.o.i&&!h.sel){
+      var g={};r.linhas.forEach(function(x){var t=regNome(x)||(x.grupo?"":regChave(x.chave)+" sem nome");if(t)(g[t]||(g[t]=[])).push(x.alvo);});
+      var ts=Object.keys(g).sort(function(a,c){return a.localeCompare(c,"pt-BR",{numeric:true});});h.sel=true;
+      if(ts.length>1){
+        b.querySelector(".reg-s").innerHTML='<label class="reg-sel">Ver só<select><option value="">Tudo</option>'+ts.map(function(t,k){return'<option value="'+k+'">'+esc(t)+'</option>';}).join("")+'</select></label>';
+        b.querySelector(".reg-s select").onchange=function(){h.i=this.value===""?null:g[ts[+this.value]];regHLe();};
+      }
+    }
+    box.innerHTML=audHtml(h.lotes,{},true)||'<p class="aud-v">Nenhuma alteração registrada aqui.</p>';
+    b.querySelector(".reg-n").textContent=r.desde?"O registro começou em "+regHora(r.desde)+". O que foi feito antes não tem autor anotado."+(aaIsAdmin()?" Para desfazer, use Configurações › Auditoria.":""):"";
+  }catch(e){if(regH===h&&n===h.n){box.innerHTML='<p class="aud-v">'+(e.falta?"O histórico ainda não está ligado no banco. Falta rodar o registro.sql no Supabase.":esc(e.message))+'</p>';bm.hidden=true;}}
+}
+document.addEventListener("click",function(e){
+  var b=e.target.closest&&e.target.closest("[data-reg]");if(!b)return;
+  e.preventDefault();e.stopPropagation();regJanela(JSON.parse(b.dataset.reg));
+},true);
 /* Contas excluídas: guardadas bloqueadas, voltam com o mesmo login, senha, perfil e militar. */
 var regExcl=[];
 async function regExcluidas(us){
@@ -5929,7 +6025,7 @@ function cardHtmlGeneric(c,st,lockedOut){
       toolbar+
       (isEditing?'<button class="card-del" data-cid="'+c.id+'" title="Excluir cart\u00E3o">\uD83D\uDDD1</button>':"")+
     '</div>'+
-    (c.updatedAt?'<span class="last-edit card-lastedit">'+fmtLastEdit(c.updatedAt)+'</span>':"")+
+    regCartao(c)+
     '<ul>'+c.items.map(function(it,i){
       var vals=it.vals||[it.v!==undefined?it.v:""];
       return '<li'+(isEditing?' data-cid="'+c.id+'" data-ri="'+i+'"':"")+'>'+
@@ -6094,7 +6190,6 @@ function fmtLastEdit(iso){
   function p(n){return String(n).padStart(2,"0");}
   return "Última edição em "+p(d.getHours())+":"+p(d.getMinutes())+" do dia "+p(d.getDate())+"/"+p(d.getMonth()+1)+"/"+d.getFullYear()+".";
 }
-function paintLastEdit(elId,id){var el=document.getElementById(elId);if(el)el.textContent=fmtLastEdit(lastEdits[id]);}
 
 /* ── Trilha de auditoria — 1 chave no Supabase (aa_audit_v1) compartilhada por todo o app.
    Alimentada automaticamente pelo bindDataTable (diff campo a campo no save) e pelo
@@ -6107,10 +6202,11 @@ function auditIsLanc(e){
   if(e.estornado||e.field!=null)return false;
   return /^clg_t(1|3nav|3emb)$/.test(e.scope)&&/^(Consumo |Abastecimento)/.test(e.action||"")||/^horas_/.test(e.scope||"")&&/^Lançamento de horas: /.test(e.action||"");
 }
+function aaEu(){return aaSession?aaMilitar()?aaMilNome(aaMilitar()):(aaIsAdmin()?"Administrador":"Operador")+" (conta sem militar ligado)":"";}
 function auditPush(entries){
   if(aaPerm())entries=entries.filter(function(e){return aaEdita(aaAbaTrilha(e.scope));});
   if(!entries.length)return;
-  var eu=aaSession?aaMilitar()?aaMilNome(aaMilitar()):(aaSession.email||"").split("@")[0]:"";if(eu)entries.forEach(function(e){if(!e.por)e.por=eu;});
+  var eu=aaEu();if(eu)entries.forEach(function(e){if(!e.por)e.por=eu;});
   auditLog=auditLog.concat(entries);
   var extra=auditLog.length-1000;
   if(extra>0)auditLog=auditLog.filter(function(e,i){return i>=extra||auditIsLanc(e);});
@@ -6203,14 +6299,14 @@ function openDetailDrawer(scope,row,cols){
   var fields=cols.map(function(c){
     return '<div class="drawer-fld"><b>'+esc(c.title)+'</b>'+esc(fmtAuditVal(row[c.key]))+'</div>';
   }).join("");
-  var hist=auditHistoryFor(row.id);
+  var hist=auditHistoryFor(row.id),res=scope==="pessoal_tbl"&&bk==="supabase"&&!aaIsAdmin(),lg=scope==="pessoal_tbl"?[["aa_pessoal_v1","aa_pessoal_ferias_"]]:regLugar(scope==="ppss"?"ppss_tbl":scope);
   var histHtml=hist.length?hist.map(function(h){
     var lbl=cols.find(function(c){return c.key===h.field;});
     var what=h.field?('<b>'+esc(lbl?lbl.title:h.field)+'</b>: '+esc(fmtAuditVal(h.before))+' → '+esc(fmtAuditVal(h.after))):('<b>Registro '+esc(h.action)+'</b>');
     return '<div class="drawer-hist-item">'+fmtAuditTs(h.ts)+(h.por?' · '+esc(h.por):"")+' — '+what+'</div>';
   }).join(""):'<div class="drawer-hist-item" style="font-style:italic;color:var(--text3)">Sem histórico registrado ainda.</div>';
   document.getElementById("detailDrawerTitle").textContent=row.navio||row.placa||row.modelo||row.meio||row.nome||("Item "+row.id);
-  document.getElementById("detailDrawerBody").innerHTML=fields+'<div class="drawer-hist"><h4 style="margin:0 0 8px;font-size:var(--fs-data);color:var(--text2);text-transform:uppercase">Histórico de alterações</h4>'+histHtml+'</div>';
+  document.getElementById("detailDrawerBody").innerHTML=fields+'<div class="drawer-hist"><h4 style="margin:0 0 8px;font-size:var(--fs-data);color:var(--text2);text-transform:uppercase">Histórico de alterações</h4>'+(res?'<div class="drawer-hist-item">Só o administrador vê o histórico de cada militar.</div>':histHtml)+(lg&&!res?regFicha(lg[0],[row.id,scope==="pessoal_tbl"?row.nome:""],document.getElementById("detailDrawerTitle").textContent,lg[1]):"")+'</div>';
   bg.classList.add("open");
 }
 function closeDetailDrawer(){var bg=document.getElementById("detailDrawerBg");if(bg)bg.classList.remove("open");}
@@ -7190,6 +7286,7 @@ function taskHTML(i){
   det+='<div class="statusrow"><span class="slabel">Status</span><button class="sbtn'+(done&&st!=="PENDENTE"?" on-ok":"")+'" data-st="CONCLUIDO" data-key="'+esc(i.key)+'" '+(canC?"":"disabled")+'>✓ Concluída</button><button class="sbtn'+(st==="PENDENTE"?" on-pend":"")+'" data-st="PENDENTE" data-key="'+esc(i.key)+'">⏳ Pendente</button><button class="sbtn" data-st="NONE" data-key="'+esc(i.key)+'">Limpar</button></div>';
   if(done)det+='<div class="doneblock"><span class="dl">✓ Concluída em</span><input type="datetime-local" class="doneinput" data-key="'+esc(i.key)+'" value="'+toLDT(doneAt(i))+'"><button class="done-confirm" data-key="'+esc(i.key)+'">✓ Confirmar</button></div>';
   var H=histFor(i);
+  det+=regBt("Quem criou, editou e excluiu",{t:i.tarefa,c:REG_LUGAR.agenda[0],e:[],i:[String(i.id)],oc:i.key},"histbtn reg-so");
   det+='<button class="histbtn" data-hist="'+esc(i.key)+'">'+(hO?"▲":"▼")+' Histórico <span class="kbd">'+H.length+'</span></button><div class="histlist'+(hO?" open":"")+'" id="h'+detId+'">'+
   (H.length?H.map(function(e){return'<div class="hentry"><span class="h-dot">●</span><div><span class="h-action">'+esc(e.a)+"</span>"+(e.d?' <span class="h-detail">— '+esc(e.d)+"</span>":"")+'<span class="h-src">'+esc(e.src)+'</span><div class="h-meta">'+esc(e.u)+" · "+fmtDT(e.at)+"</div></div></div>";}).join(""):"<div style=\"color:var(--text3);font-size:var(--fs-data)\">Sem registros.</div>")+"</div></div>";
 
@@ -7707,7 +7804,7 @@ function bindEv(){
     var cb4=function(){openModal(id,key,"past");};
     confirmRec("edição",key,function(){openModal(id,key,"one");},function(){openModal(id,key,"future");},function(){openModal(id,key,"all");},cb4);}else{openModal(id);}};});
   document.querySelectorAll(".delb").forEach(function(b){b.onclick=function(e){e.stopPropagation();pedirExclusao(b.dataset.delid,b.dataset.delkey,null);};});
-  document.querySelectorAll(".histbtn").forEach(function(b){b.onclick=function(e){e.stopPropagation();var k=b.dataset.hist;if(histOpen.has(k))histOpen.delete(k);else histOpen.add(k);var el=document.getElementById("h"+did(k));if(el)el.classList.toggle("open");b.firstChild.nodeValue=(histOpen.has(k)?"▲":"▼")+b.firstChild.nodeValue.slice(1);};});
+  document.querySelectorAll(".histbtn[data-hist]").forEach(function(b){b.onclick=function(e){e.stopPropagation();var k=b.dataset.hist;if(histOpen.has(k))histOpen.delete(k);else histOpen.add(k);var el=document.getElementById("h"+did(k));if(el)el.classList.toggle("open");b.firstChild.nodeValue=(histOpen.has(k)?"▲":"▼")+b.firstChild.nodeValue.slice(1);};});
   document.querySelectorAll(".nupinput").forEach(function(inp){inp.onclick=function(e){e.stopPropagation();};inp.onchange=async function(e){var k=e.target.dataset.key,val=e.target.value.trim(),i=findI(k);if(!i)return;var was=isDone(i),prev=ovNup[k];if(val)ovNup[k]=val;else delete ovNup[k];if(!val&&ovStatus[k]==="CONCLUIDO"){delete ovStatus[k];await svs(K.st,ovStatus);}await svs(K.np,ovNup);logH("i",k,val?"NUP registrado":"NUP removido",val);syncDone(findI(k),was);if(val&&isDone(findI(k))){var dhISO=parseDH(val);if(dhISO){ovDone[k]=dhISO;await svs(K.dn,ovDone);}}pushUndo("NUP",async function(){if(prev)ovNup[k]=prev;else delete ovNup[k];await svs(K.np,ovNup);});renderAll();};});
   document.querySelectorAll(".subsid-ab").forEach(function(b){b.onclick=async function(e){e.stopPropagation();var k=b.dataset.key,inp=b.previousElementSibling,val=inp.value.trim();if(!val)return;var prev=JSON.parse(JSON.stringify(ovSubsids));if(!ovSubsids[k])ovSubsids[k]=[];ovSubsids[k].push({name:val,done:false});await svs(K.sb,ovSubsids);logH("i",k,"Subsídio",val);pushUndo("Subsídio",async function(){ovSubsids=prev;await svs(K.sb,ovSubsids);});inp.value="";openPanels.add(k);renderAll();};});
   document.querySelectorAll(".subsid-ai").forEach(function(inp){inp.onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();inp.nextElementSibling.click();}};});
@@ -8073,7 +8170,7 @@ async function muMilitares(sel,v,vN){
 async function openSpotModal(id){
   spEId=id||null;var s=id?spots.find(function(x){return x.id===id;}):null,g=function(i){return document.getElementById(i);};
   await muMilitares(g("s_para"),s&&s.para,s&&s.paraN);
-  g("s_title").textContent=(id?"Editar":"Nova")+" faina";g("s_desc").value=s?s.desc:"";g("s_from").value=s?(s.from||""):"";g("s_due").value=s?(s.due||""):"";
+  g("s_title").textContent=(id?"Editar":"Nova")+" faina";g("s_reg").innerHTML=id?regFicha(["ag_spots"],id,s&&s.desc):"";g("s_desc").value=s?s.desc:"";g("s_from").value=s?(s.from||""):"";g("s_due").value=s?(s.due||""):"";
   g("s_steps").value=s&&s.steps?s.steps.map(function(e){return e.t;}).join("\n"):"";g("s_del").style.display=id?"block":"none";
   g("sbg").classList.add("open");spForm0=spRead();setTimeout(function(){g("s_desc").focus();},50);
 }
@@ -9072,7 +9169,7 @@ function openFeriados(ano){
   var c=feriadosCfg||{},SEM=["dom","seg","ter","qua","qui","sex","sáb"];
   function br(d){return fmtD(d)+" · "+SEM[d.getDay()];}
   var ex=(c.extra||[]).filter(function(x){return x.d.slice(0,4)===String(y);}).sort(function(p,q){return p.d.localeCompare(q.d);});
-  b.innerHTML='<div class="fer-nota">Os dias marcados deixam de contar como dia útil nos prazos da Agenda. Prazo de dia fixo não muda.</div>'+
+  b.innerHTML='<div class="fer-nota">Os dias marcados deixam de contar como dia útil nos prazos da Agenda. Prazo de dia fixo não muda.</div>'+regFicha(["ag_feriados"],null,"Feriados e dias sem expediente")+
     '<div class="fer-ano"><button type="button" class="btn" data-fy="'+(y-1)+'" aria-label="Ano anterior">‹</button><b>'+y+'</b><button type="button" class="btn" data-fy="'+(y+1)+'" aria-label="Próximo ano">›</button></div>'+
     '<div class="fer-l">'+FERIADOS_BASE.map(function(f){return{f:f,d:feriadoData(f,y)};}).sort(function(p,q){return p.d-q.d;}).map(function(x){
       return'<label class="fer-i"><input type="checkbox" data-fid="'+x.f.id+'"'+(feriadoAtivo(x.f)?" checked":"")+'><span>'+esc(x.f.n)+'</span><em>'+br(x.d)+'</em></label>';}).join("")+'</div>'+
@@ -10120,7 +10217,7 @@ var SPLASH_MIN_MS=450; // piso só para a animação de entrada não piscar; o r
     aaPintaPermissoes();
     paintSyncBanner();regLe();
     splashStep(65,"Verificando auditoria…");
-    await loadLastEdits();
+    await loadLastEdits();regPinta();
     await loadAudit();
     // Carrega a tabela de Pessoal já no boot — é a fonte única de militares usada por outras abas
     // (ex: dropdown de responsável da Agenda), não só quando o usuário abre a aba Pessoal.
@@ -10538,14 +10635,14 @@ var SPLASH_MIN_MS=450; // piso só para a animação de entrada não piscar; o r
     var bg=ensureModal("nvPeriodsBg","Períodos lançados — "+(ship.nome||"—"));
     var body=bg.querySelector(".mbody");
     var entries=(ship.condefHist||[]).filter(function(h){return h.retroativo||h.pendente;}).sort(function(a,b){return a.vigencia<b.vigencia?1:-1;});
-    body.innerHTML=entries.length?entries.map(function(h){
+    body.innerHTML=(entries.length?entries.map(function(h){
       return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--border);border-radius:var(--r-md);padding:9px 12px;margin-bottom:8px">'+
         (h.pendente?'<div><b>'+esc(NAV_ST_LABELS[h.condefDepois]||h.condefDepois||"—")+'</b><br><span style="font-size:var(--fs-data);color:var(--text3)">pendente — vale a partir de '+navFmtBR(h.vigencia)+(h.obs?(" · "+esc(h.obs)):"")+'</span></div>':
         '<div><b>'+esc(NAV_ST_LABELS[h.condicaoAnterior]||h.condicaoAnterior||"—")+'</b><br>'+
         '<span style="font-size:var(--fs-data);color:var(--text3)">'+navFmtBR(h.vigencia)+(h.fim?(" a "+navFmtBR(h.fim)):" (sem data de retorno)")+(h.condicaoFinal?(" · retorno: "+(NAV_ST_LABELS[h.condicaoFinal]||h.condicaoFinal)):"")+(h.obs?(" · "+esc(h.obs)):"")+'</span></div>')+
         '<button type="button" class="brestore" data-id="'+h.id+'">Editar</button>'+
       '</div>';
-    }).join(""):'<div class="spot-empty">Nenhum período retroativo ou pendente lançado para este navio.</div>';
+    }).join(""):'<div class="spot-empty">Nenhum período retroativo ou pendente lançado para este navio.</div>')+regFicha(["aa_navios_ships_v1"],ship.id,ship.nome);
     body.querySelectorAll("button[data-id]").forEach(function(b){
       b.onclick=function(){
         bg.classList.remove("open");
@@ -14459,7 +14556,7 @@ function openPpssKpiDrawer(navio,metric,tipo,rows){
   // no papel, todos os grupos abertos e inteiros
   window.addEventListener("beforeprint",function(){if(ppssLoaded&&ppssJan!=="ped"&&document.getElementById("ppss_jan").offsetWidth){ppssPrt=true;renderPpss();}});
   window.addEventListener("afterprint",function(){if(ppssPrt){ppssPrt=false;renderPpss();}});
-  function ppssEu(){return aaSession?aaMilitar()?aaMilNome(aaMilitar()):(aaSession.email||"").split("@")[0]:"";}
+  function ppssEu(){return aaEu();}
   function ppssVerHa(r){var d=parseBRDate(r.bnvcEm);return d?Math.max(0,Math.round((TODAY-d)/864e5)):Infinity;} // dias desde a última verificação
   function ppssPronto(r){return ppssDtgs(r.msgOmpsTermino).length>0||r.bnvcSit===PPSS_PRONTO;}
   // Número seguido de "(CAN)" na planilha foi cancelado: sem outro, o pedido está sem ALTCRED.
@@ -16991,7 +17088,7 @@ function openPpssKpiDrawer(navio,metric,tipo,rows){
   function garFichaHist(r,c){
     var H=garHistItems(r),fl=garFichaSt.histF;
     var its=H.items.filter(function(i){return !fl||i.k===fl;});
-    c.innerHTML=garChipTabs([["","Tudo"],["sit","Situação"],["uso","Uso"],["man","Manutenção"],["aba","Abastecimento"],["edit","Cadastro"]],fl,"data-hf")+
+    c.innerHTML=garChipTabs([["","Tudo"],["sit","Situação"],["uso","Uso"],["man","Manutenção"],["aba","Abastecimento"],["edit","Cadastro"]],fl,"data-hf")+regFicha(["aa_vtr_"],r.id,garNome(r))+
       (H.rancho&&(!fl||fl==="uso")?'<div class="dt-note">O rancho CeIMBe automático, encerrado em 29/12/2026 ('+H.rancho+' lançamentos), fica só no calendário.</div>':'')+
       (its.length?its.slice(0,300).map(function(i){
         return '<div class="gar-kv" style="justify-content:flex-start;align-items:flex-start"><span style="width:74px">'+(i.d?usoBR(i.d):"—")+'</span><span style="width:9px;height:9px;border-radius:50%;flex:none;margin-top:4px;background:'+i.cor+'"></span><div style="min-width:0"><b style="text-align:left;display:block">'+esc(i.t)+'</b>'+(i.s?'<div class="gar-sub" style="margin-top:1px">'+esc(i.s)+'</div>':'')+'</div></div>';
@@ -20672,7 +20769,7 @@ function pessoalAnosGravados(){
       }else commit("Editar ocorrência: "+o.titulo,function(){ler(o);aplicarEtapa(o,et);},o.id);
       fechar();
     }});
-    modal(novo?"Nova ocorrência":"Ocorrência",corpo,bts,true);
+    modal(novo?"Nova ocorrência":"Ocorrência",corpo+(novo?"":regFicha([KEYS.os],id)),bts,true);
     var na=$o("of_note_add");
     if(na)na.onclick=function(){var t=val("of_note");if(!t)return;commit("Andamento: "+o.titulo,function(){o.log=o.log||[];o.log.push({ts:new Date().toISOString(),by:quem(),txt:t});},o.id).then(function(){fichaOS(o.id);});};
   }
@@ -20702,7 +20799,7 @@ function pessoalAnosGravados(){
         if(novo)S.prev.push(x);
       },x.id);fechar();
     }});
-    modal(novo?"Nova preventiva":"Preventiva",corpo,bts);
+    modal(novo?"Nova preventiva":"Preventiva",corpo+(novo?"":regFicha([KEYS.prev],id)),bts);
   }
 
   function fichaPint(id){
@@ -20732,7 +20829,7 @@ function pessoalAnosGravados(){
         if(novo)S.pint.push(x);
       },x.id,"obras_pintura");fechar();
     }});
-    modal(novo?"Nova área de pintura":"Área de pintura",corpo,bts);
+    modal(novo?"Nova área de pintura":"Área de pintura",corpo+(novo?"":regFicha([KEYS.pint],id)),bts);
     function calc(){
       var l=num(val("nf_m2"))*(num(val("nf_dem"))||2)/(num(val("nf_rend"))||10),m=num(val("nf_mes"));
       $o("nf_calc").innerHTML='<b>'+fmtN(l,1)+' L</b> de tinta · '+Math.ceil(l/3.6)+' galões de 3,6 L ou '+Math.ceil(l/18)+' latas de 18 L'+(m&&CHUVA.indexOf(m-1)>=0&&/ext|met|meio|piso/.test(val("nf_sup"))?'<span class="obr-warn">Área externa em mês chuvoso: chuva atrasa a cura e a pintura costuma ser refeita. Prefira jun a nov.</span>':"");
@@ -20777,7 +20874,7 @@ function pessoalAnosGravados(){
         if(novo)S.evt.push(x);
       },x.id);fechar();
     }});
-    modal(novo?"Novo evento":"Evento",corpo,bts,true);
+    modal(novo?"Novo evento":"Evento",corpo+(novo?"":regFicha([KEYS.evt],id)),bts,true);
     desenhar();
     $o("ef_add").onclick=function(){lerItens();itens.push({id:nid("ei"),off:7,txt:"",resp:"",feito:""});desenhar();var r=$o("ef_itens").querySelectorAll("[data-f=txt]");if(r.length)r[r.length-1].focus();};
     var md=$o("ef_mod");if(md){md.onchange=function(){aplicaModelo(md.value);};if(!itens.length)aplicaModelo(md.value);}
@@ -21060,7 +21157,7 @@ function pessoalAnosGravados(){
         if(novo)S[t].push(x);
       },x.id,C.scope);fechar();
     }});
-    modal(novo?(C.item==="rotina"?"Nova ":"Novo ")+C.item+" — "+C.nome:C.nome+" — "+r.nome,corpo,bts,true);
+    modal(novo?(C.item==="rotina"?"Nova ":"Novo ")+C.item+" — "+C.nome:C.nome+" — "+r.nome,corpo+(novo?"":regFicha([KEYS[t]],id,r.nome)),bts,true);
     function vis(){var p=val("rf_modo")==="per";$o("rf_per_w").style.display=p?"":"none";$o("rf_dias_w").style.display=p?"none":"";}
     $o("rf_modo").onchange=vis;vis();
     if(!novo)ligaExcluirExec(function(){var y=byId(S[t],r.id);return y&&y.exec||[];},C.nome+": "+r.nome,C.scope,r.id,function(){fichaRot(t,r.id);});
@@ -21215,7 +21312,7 @@ function pessoalAnosGravados(){
         if(novo)S.ent.push(y);
       },y.id,"obras_entulho");fechar();
     }});
-    modal(novo?"Registrar entulho":"Entulho",corpo,bts,true);
+    modal(novo?"Registrar entulho":"Entulho",corpo+(novo?"":regFicha([KEYS.ent],id)),bts,true);
     if(!novo)ligaExcluirExec(function(){var y=byId(S.ent,x.id);return y&&y.exec||[];},"Entulho: "+x.desc,"obras_entulho",x.id,function(){fichaEnt(x.id);},function(){var y=byId(S.ent,x.id);if(y&&y.etapa==="retirado"&&num(y.vol)&&entResta(y)>0.001){y.etapa="solicitado";y.retirado="";}});
   }
 
@@ -22391,7 +22488,7 @@ syncTheme();
       l.map(function(e){return '<div class="emp-r"><span><b>'+fmtNum(e.q)+'</b> · '+fmtData(e.d)+' · '+esc(e.ne)+(e.o?' · '+esc(e.o):"")+'</span><button type="button" class="nv-cancelbtn" data-x="'+esc(e.id)+'" title="Excluir" aria-label="Excluir empenho">✕</button></div>';}).join("")+
       '<div class="mgrid" style="margin-top:12px"><div class="fld"><label>Quantidade</label><input id="em_q" inputmode="decimal"></div><div class="fld"><label>Data</label><input type="date" id="em_d" value="'+window.aaLic.hoje()+'" max="'+window.aaLic.hoje()+'"></div>'+
       '<div class="fld"><label>Nota de empenho</label><input id="em_ne" placeholder="Ex.: 2026NE000123"></div><div class="fld"><label>Observação</label><input id="em_o"></div></div>'+
-      '<div id="em_err" class="ferias-msg warn" style="display:none;margin-top:10px"></div><div style="display:flex;justify-content:flex-end;margin-top:12px"><button type="button" class="bsave" id="em_ok">Lançar empenho</button></div>';
+      '<div id="em_err" class="ferias-msg warn" style="display:none;margin-top:10px"></div><div style="display:flex;justify-content:flex-end;margin-top:12px"><button type="button" class="bsave" id="em_ok">Lançar empenho</button></div>'+regFicha(["aa_lic_emp_v1"],ch,"Empenhos do item");
     function salva(n,rot){var antes=JSON.parse(JSON.stringify(EMP));if(n.length)EMP[ch]=n;else delete EMP[ch];
       return window.aaLic.gravar("aa_lic_emp_v1",EMP,rot,antes,window.licRecarrega).then(function(){renderAll();fichaEmp(ch);});}
     b.querySelectorAll("[data-x]").forEach(function(x){x.onclick=function(){salva(l.filter(function(e){return e.id!==x.dataset.x;}),"Excluir empenho");};});
