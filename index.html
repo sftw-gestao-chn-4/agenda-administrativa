@@ -1265,6 +1265,7 @@ tr[draggable="true"] td{background:var(--c-sky)!important}
 .lchart-legend-item{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-data);color:var(--text2);padding:3px 9px 3px 6px;border-radius:99px;background:var(--c-100);transition:background .15s}
 .lchart-legend-item:hover{background:var(--isl-border)}
 .lchart-legend-swatch{width:9px;height:9px;border-radius:50%;flex:none}
+.lchart-legend-nota{font-size:inherit;color:var(--text3);font-variant-numeric:tabular-nums}
 .lchart-single{display:flex;flex-direction:column;gap:8px;padding:6px 2px}
 .lchart-single-row{display:flex;align-items:center;gap:10px;font-size:var(--fs-sm);color:var(--text2)}
 .lchart-single-dot{width:10px;height:10px;border-radius:50%;flex:none;box-shadow:0 0 0 4px color-mix(in srgb,currentColor 14%,transparent)}
@@ -2248,7 +2249,7 @@ window.aaMob=function(){return matchMedia("(hover:none) and (pointer:coarse)").m
 
 <div class="dt-section-head"><h3 class="dt-table-title">Evolução do estoque</h3></div>
 <div class="stats-card" style="margin-bottom:18px;flex:none">
-  <div class="flt-bar" style="margin-bottom:8px"><select id="clg_chart_meio" aria-label="Meio do gráfico"><option value="">Todos os meios</option></select></div>
+  <div class="flt-bar" style="margin-bottom:8px"><select id="clg_chart_meio" aria-label="Meio do gráfico"><option value="">Todos os meios</option></select><select id="clg_chart_per" aria-label="Período do gráfico"></select></div>
   <div id="clg_chart"></div>
 </div>
 
@@ -2349,7 +2350,7 @@ window.aaMob=function(){return matchMedia("(hover:none) and (pointer:coarse)").m
   <div class="dt-title-wrap"><h3 class="dt-table-title">Horas acumuladas</h3></div>
 </div>
 <div class="stats-card" style="margin-bottom:18px;flex:none">
-  <div class="flt-bar" style="margin-bottom:8px"><select id="horas_chart_ship" aria-label="Meio do gráfico"></select></div>
+  <div class="flt-bar" style="margin-bottom:8px"><select id="horas_chart_ship" aria-label="Meio do gráfico"></select><select id="horas_chart_per" aria-label="Período do gráfico"></select></div>
   <div id="horas_chart"></div>
 </div>
 
@@ -6236,6 +6237,36 @@ function openLchartDetail(meta){
 /* Gráfico de linhas SVG genérico. Desenha dentro de `box` e liga hover/clique.
    series: [{name, points:[{t:msEpoch, v:número, dot?, meta?}]}]. opts.fmtY formata o eixo Y;
    opts.fmtVal formata o valor no tooltip (padrão = fmtY); opts.refLines:[{v,label,color}]. */
+/* ── Período dos gráficos de linha (CLG e Horas) ──
+   O padrão, "Últimos 12 meses", atravessa a virada: em janeiro a curva segue do ano que fechou, em vez de
+   recomeçar do zero. Cada ano parte de 31/12 do anterior, que é o número de partida dele (`virada`). */
+function lchartPeriodo(sel,pts,aoMudar){
+  var h=new Date(),y=h.getFullYear(),t0=h.getTime(),t1=t0,v=sel.value,o='<option value="">Últimos 12 meses</option>';
+  pts.forEach(function(p){if(!p)return;if(p.t<t0)t0=p.t;if(p.t>t1)t1=p.t;});
+  for(var a=y,a0=new Date(t0+864e5).getFullYear();a>=a0;a--)o+='<option value="'+a+'">Ano de '+a+'</option>';
+  if(sel._o!==o){sel._o=o;sel.innerHTML=o;sel.value=v;if(sel.selectedIndex<0)sel.value="";}
+  sel.onchange=aoMudar;
+  var ano=+sel.value||y,virada=new Date(ano-1,11,31).getTime(),ini=sel.value?virada:Math.max(t0,new Date(y-1,h.getMonth(),0).getTime());
+  return{ano:ano,virada:virada,ini:ini,fim:ano<y?new Date(ano,11,31).getTime():Math.max(t1,ini+31*864e5)};
+}
+// Ponto da curva no instante t (interpolado entre dois); null antes do primeiro.
+function lchartEm(pts,t){
+  var a=null;
+  for(var i=0;i<pts.length;i++){
+    var p=pts[i];
+    if(p.t===t)return p;
+    if(p.t>t)return a&&{t:t,v:a.v+(p.v-a.v)*(t-a.t)/(p.t-a.t),dot:false,proj:!!(a.proj||p.proj)};
+    a=p;
+  }
+  return a&&{t:t,v:a.v,dot:false,proj:!!a.proj};
+}
+// Trecho da curva dentro do período, com as pontas no valor que ela tinha ali.
+function lchartJanela(pts,ini,fim){
+  var o=pts.filter(function(p){return p.t>ini&&p.t<fim;}),a=lchartEm(pts,ini);
+  if(a)o.unshift(a);
+  if(pts.length&&pts[pts.length-1].t>=fim)o.push(lchartEm(pts,fim));
+  return o.filter(Boolean);
+}
 function svgLineChart(box,series,opts){
   if(!box)return;
   opts=opts||{};
@@ -6256,10 +6287,8 @@ function svgLineChart(box,series,opts){
     box.innerHTML='<div class="lchart-single">'+rows0+'</div><div class="lchart-single-note">Ainda há apenas uma leitura registrada — a tendência aparece aqui assim que houver leituras em datas diferentes.</div>';
     return;
   }
-  // Eixo do tempo: ano corrente inteiro (1º jan → hoje), igual ao preview — dá contexto e ancora a linha "HOJE".
-  var yr=new Date().getFullYear();
-  var minT=new Date(yr,0,1).getTime(),nowT=Date.now(),maxT=Math.max(nowT,rawMaxT);
-  if(rawMaxT<minT)minT=rawMinT; // sem leitura no ano corrente: senão o clip esconde todos os pontos
+  // Eixo do tempo: o período escolhido (lchartPeriodo).
+  var minT=opts.iniT,maxT=opts.fimT,nowT=Date.now();
   var fullMinT=minT,fullMaxT=maxT;
   if(opts.zoomable&&box._lcZoom){
     minT=Math.max(fullMinT,box._lcZoom.minT);
@@ -6306,6 +6335,13 @@ function svgLineChart(box,series,opts){
       '<text x="'+x.toFixed(1)+'" y="'+(baseY+19)+'" text-anchor="middle" font-size="10" fill="var(--text3)" font-weight="600">'+fmtX(t)+'</text>';
   });
   grid+='<line x1="'+L+'" y1="'+baseY+'" x2="'+(W-R)+'" y2="'+baseY+'" stroke="var(--border2)" stroke-width="1.2"></line>';
+  /* virada do ano dentro do período: divisória com o ano de cada lado */
+  for(var vy=new Date(minT).getFullYear()+1,vt;(vt=new Date(vy,0,1).getTime())<maxT;vy++){
+    var vx=X(vt),vTx=function(x,anc,a){return'<text x="'+x.toFixed(1)+'" y="'+(T+10)+'" text-anchor="'+anc+'" font-size="11" fill="var(--text3)" font-weight="700">'+a+'</text>';};
+    if(vx-L<30)continue;
+    grid+='<line class="lchart-virada" x1="'+vx.toFixed(1)+'" y1="'+T+'" x2="'+vx.toFixed(1)+'" y2="'+baseY+'" stroke="var(--border2)" stroke-width="1.4"></line>'+
+      vTx(vx-6,"end",vy-1)+(W-R-vx<36?"":vTx(vx+6,"start",vy));
+  }
   /* linhas de referência (ex.: ROP / estoque mínimo) */
   var refHtml="";
   (opts.refLines||[]).forEach(function(r){
@@ -6362,7 +6398,7 @@ function svgLineChart(box,series,opts){
     }).join("");
     return '<g class="cl-series" data-si="'+si+'">'+area+line+dots+'</g>';
   }).join("");
-  var legend2='<div class="lchart-legend">'+series.map(function(s,si){var pal=PAL[si%PAL.length];return '<span class="lchart-legend-item"><span class="lchart-legend-swatch" style="background:linear-gradient(90deg,'+pal[0]+','+pal[1]+')"></span>'+esc(s.name)+'</span>';}).join("")+'</div>';
+  var legend2='<div class="lchart-legend">'+series.map(function(s,si){var pal=PAL[si%PAL.length];return '<span class="lchart-legend-item"><span class="lchart-legend-swatch" style="background:linear-gradient(90deg,'+pal[0]+','+pal[1]+')"></span>'+esc(s.name)+(s.nota?'<small class="lchart-legend-nota">'+esc(s.nota)+'</small>':"")+'</span>';}).join("")+'</div>';
   /* linha "HOJE" */
   var tx=X(nowT);
   var today=(nowT<minT||nowT>maxT)?"":'<line x1="'+tx.toFixed(1)+'" y1="'+(T-2)+'" x2="'+tx.toFixed(1)+'" y2="'+baseY+'" stroke="var(--c-red)" stroke-width="1.3" opacity=".38"></line>'+
@@ -8666,7 +8702,7 @@ document.getElementById("ay_confirm").onclick=async function(){
 (function(){
   function roll(){
     var lastY=activeYears[activeYears.length-1];
-    if(CUR_YEAR<=lastY){aaShowRollNotice(null);return;}
+    if(CUR_YEAR<=lastY){aaShowRollNotice(TODAY.getMonth()===0&&!clockBad()?{from:CUR_YEAR-1,to:CUR_YEAR}:null);return;} // ano já criado na Agenda: em janeiro o aviso sai do mesmo jeito
     if(clockBad())return;
     try{localStorage.setItem("aa_rollover_pending",JSON.stringify({from:lastY,to:CUR_YEAR}));}catch(e){}
     var chain=Promise.resolve();
@@ -8683,10 +8719,11 @@ document.getElementById("ay_confirm").onclick=async function(){
     var bg=ensureModal("aaYearRollBg","Virada de ano — "+p.from+" → "+p.to);
     bg.querySelector(".mbody").innerHTML=
       '<div style="display:flex;flex-direction:column;gap:9px;font-size:var(--fs-ui);line-height:1.55">'+
-      '<div>✅ <b>Continuam automaticamente:</b> demandas do dia, eficiência dos meios e tabela do CONDEF, PPSS com recurso indicado / serviço em andamento, timeline de CONDEF (a última condição segue evoluindo dia a dia), estoque de CLG (o novo ano parte do estoque de 31/12), previsão de duração (médias acumuladas com todo o histórico), horas de motores, militares do departamento e frota da Garagem.</div>'+
-      '<div>♻ <b>Reiniciados para '+p.to+':</b> comissões concluídas (arquivadas — as em andamento na virada continuam), PPSS sem recurso indicado, percentual de férias gozadas (novo ciclo criado) e relatórios mensais da Garagem.</div>'+
-      '<div style="background:color-mix(in srgb,var(--c-amber) 14%,transparent);border:1px solid var(--c-amber);border-radius:8px;padding:9px 11px">⚠ <b>PPSS:</b> solicite aos Navios a <b>renovação dos pedidos</b> vinculados às restrições de CONDEF, visando o orçamento de '+p.to+'.</div>'+
-      '<div>🗂 O ano de '+p.from+' permanece disponível para consulta nas próprias abas (navegação de anos e timelines) e no botão “🗂 Anos anteriores” de PPSS e de CONDEF › Comissões.</div>'+
+      '<div>✅ <b>Seguem do ano que fechou:</b> estoque de CLG ('+p.to+' parte do saldo de 31/12), horas de motores, condição dos meios e timeline do CONDEF, médias de consumo e autonomia, militares, férias (ciclo próprio) e frota da Garagem. Os gráficos de CLG e de Horas abrem nos últimos 12 meses e mostram a partida de cada ano; dá para escolher um ano só.</div>'+
+      '<div>📌 <b>PPSS com recurso indicado ou em andamento</b> seguem na aba PPSS até a conclusão, de todos os meios: acompanhe na BNVC.</div>'+
+      '<div>♻ <b>PPSS sem recurso</b> do CHN-4, dos AvBs e das LHAIs seguem na lista para renovação. Os dos navios foram arquivados.</div>'+
+      '<div style="background:color-mix(in srgb,var(--c-amber) 14%,transparent);border:1px solid var(--c-amber);border-radius:8px;padding:9px 11px">⚠ Solicite aos Navios a <b>renovação dos pedidos deles</b>, a começar pelos vinculados a restrições de CONDEF, visando o orçamento de '+p.to+'.</div>'+
+      '<div>🗂 '+p.from+' continua disponível para consulta nas próprias abas e no botão “🗂 Anos anteriores” de PPSS e de CONDEF › Comissões, para onde foram as comissões encerradas.</div>'+
       '</div>';
     bg.classList.add("open");
   };
@@ -8902,6 +8939,7 @@ var rStartDate=null,rModulos=true;
 document.getElementById("reportbtn").onclick=function(){
   var Y=curYear,inst=allYrInst(Y);if(curMonth===12)inst=inst.concat(allYrInst(Y+1));
   if(!rStartDate){rStartDate=new Date(Y,curMonth-1,1);}
+  activeYears.forEach(function(a){if(a<Y&&a>=rStartDate.getFullYear())inst=inst.concat(allYrInst(a));}); // período que começa no ano que fechou: as vencidas de lá também entram
   var START=rStartDate,END=new Date(TODAY);END.setHours(23,59,59,999);
   var sn=new Date(Y,curMonth,1),en=new Date(Y,curMonth+1,0);
   var venc=inst.filter(function(i){return!isDone(i)&&i.deadline&&i.deadline>=START&&i.deadline<TODAY;}).sort(function(a,b){return a.deadline-b.deadline;});
@@ -10053,9 +10091,8 @@ var SPLASH_MIN_MS=450; // piso só para a animação de entrada não piscar; o r
   var NAVIOS_FIXED_KEYS=["nome"];
   function navColsDefault(){return NAVIOS_FIXED.map(function(c){var o={key:c.key,title:c.title,type:c.type};if(c.multiline)o.multiline=true;return o;});}
   var navShips=[],navCards=[],navLoaded=false,navInitP=null;
-  var NAV_YEAR_KEY="aa_navios_tl_year_v1";
   var NAV_YEAR_MIN=2026;
-  var navYear=(function(){try{var v=+localStorage.getItem(NAV_YEAR_KEY);return v>=NAV_YEAR_MIN?v:new Date().getFullYear();}catch(e){return new Date().getFullYear();}})();
+  var navYear=CUR_YEAR; // ◀ ▶ valem só nesta abertura: guardado, o ano que fechou continuaria na tela depois da virada
   var navCols=navColsDefault();
   // Trava de edição: null (livre) | "table" | "card:<id>" — impede editar tabela e cartões ao mesmo tempo
   var navTableEditing=false,navTableDirty=false,navTableSnapshot=null,navColsSnapshot=null;
@@ -10691,12 +10728,13 @@ var SPLASH_MIN_MS=450; // piso só para a animação de entrada não piscar; o r
     if(c==null){try{c=JSON.parse(localStorage.getItem(NAVIOS_COMISSAO_COLS_KEY));}catch(e){}}
     if(c&&c.length)navComissaoCols=c;
     navComissaoCols.forEach(function(col){if(col.key==="inicio"||col.key==="fim")col.type="date";});
-    // Virada de ano: só continuam na lista as comissões que atravessam a virada (fim em jan do ano novo em
-    // diante) ou ainda em andamento; a lista inteira do ano que fechou fica em "🗂 Anos anteriores".
+    // Virada de ano: continuam na lista as comissões que entram no ano novo (fim de janeiro em diante) e as que
+    // não terminaram (em andamento, previstas, a ser adiadas); a lista inteira do ano que fechou fica em
+    // "🗂 Anos anteriores".
     var j1=new Date(CUR_YEAR,0,1).getTime();
     var kept=await rollList(NAVIOS_COMISSAO_KEY,navComissoes,function(c){
       var f=c&&c.fim?new Date(String(c.fim).split("/").reverse().join("-")+"T00:00:00").getTime():0;
-      return f>=j1||String(c&&c.status||"")==="Em andamento";
+      return f>=j1||!/^(Concluída|Cancelada)$/.test(String(c&&c.status||""));
     });
     if(kept){navComissoes=kept;navSaveComissoes();}
   }
@@ -10816,7 +10854,6 @@ var SPLASH_MIN_MS=450; // piso só para a animação de entrada não piscar; o r
   }
   function navSetYear(y){
     navYear=Math.max(y,NAV_YEAR_MIN);
-    try{localStorage.setItem(NAV_YEAR_KEY,String(navYear));}catch(e){}
     navRenderTimeline();navRenderOperReport();
   }
   function navYearControls(idPrefix,piePref){
@@ -11124,8 +11161,18 @@ var SPLASH_MIN_MS=450; // piso só para a animação de entrada não piscar; o r
     }});
   /* FIM MQ-CONDEF */
   // Consulta das comissões pelo importador de CLG sem precisar abrir a aba CONDEF (carrega sob demanda).
-  // comArquivo: junta as do ano que fechou (quem importa dezembro em janeiro precisa delas)
-  navGetComissoes=async function(comArquivo){if(!navComissoes.length)await navLoadComissoes();return comArquivo?navComissoes.concat((await gtj(arqKey(NAVIOS_COMISSAO_KEY,CUR_YEAR-1)))||[]):navComissoes;};
+  // comArquivo: junta as dos anos que fecharam (quem importa dezembro em janeiro precisa delas, e os gráficos
+  // atravessam a virada). Enquanto nada muda devolve a mesma lista: os gráficos só se redesenham quando ela troca.
+  var navComTodas={};
+  navGetComissoes=async function(comArquivo){
+    if(!navComissoes.length)await navLoadComissoes();
+    if(!comArquivo)return navComissoes;
+    var arq=[];
+    for(var y=CUR_YEAR-1;y>=NAV_YEAR_MIN;y--)arq=arq.concat((await gtj(arqKey(NAVIOS_COMISSAO_KEY,y)))||[]);
+    var ids={},l=navComissoes.concat(arq).filter(function(c){return c&&(!c.id||!ids[c.id]&&(ids[c.id]=1));}),sig=JSON.stringify(l); // a que segue na lista vale sobre a cópia arquivada
+    if(navComTodas.sig!==sig)navComTodas={sig:sig,lista:l};
+    return navComTodas.lista;
+  };
   /* ── ABA IMPORTAR — PMPE (PDF → tabela Comissões do CONDEF) ──
      Extração POSICIONAL validada contra os PDFs reais: cada página é uma tabela sem
      bordas; as colunas vêm dos centros dos rótulos do cabeçalho (linhas 8/9 visuais)
@@ -11409,7 +11456,7 @@ var SPLASH_MIN_MS=450; // piso só para a animação de entrada não piscar; o r
         if(avisos&&nNum&&+nNum[1]!==mesRef&&!cont)avisos.push("evento "+nEvt+" ("+meios.join(", ")+") no PMPE de "+String(mesRef).padStart(2,"0")+"/"+anoRef+": nº não corresponde ao mês — confira digitação");
         if(per[0]==null&&!cancelado&&avisos)avisos.push("evento "+nEvt+" ("+meios.join(", ")+"): período \""+periodoTxt+"\" não reconhecido — informe as datas na prévia");
         meios.forEach(function(meio){
-          eventos.push({nEvt:nEvt,parte:parte,tipo:tipo,meio:meio,meios:meios,inicio:per[0],fim:per[1],periodoTexto:periodoTxt,area:area,operacao:operacao,
+          eventos.push({ref:new Date(anoRef,mesRef-1,15).getTime(),nEvt:nEvt,parte:parte,tipo:tipo,meio:meio,meios:meios,inicio:per[0],fim:per[1],periodoTexto:periodoTxt,area:area,operacao:operacao,
             clg:pmpeImpClgMeio(obs,meio,meios),duracao:dm?+dm[1].replace(",","."):null,contDe:cont?cont[1]:null,cancelado:cancelado,nomeSusp:nomeSusp,nomeOrigem:nomeOrigem,alt:alt+(inferido?(alt?" · ":"")+inferido:"")});
         });
     });
@@ -11492,16 +11539,23 @@ var SPLASH_MIN_MS=450; // piso só para a animação de entrada não piscar; o r
     if(outros.length)row.pmpeCont=outros.join(", ");
     if(e.duracao!=null)row.dc=e.duracao;
   }
-  function impPmpeMontar(eventos){
+  function impPmpeMontar(eventos,todas){ // todas: as comissões da lista e as dos anos arquivados
     impPmpeItens=[];
     var vistos={};
+    // O nº NN.NN recomeça em janeiro: só é a mesma comissão se for da mesma época. Sem isso a primeira de janeiro
+    // casaria com a de mesmo número do ano passado e a sobrescreveria.
+    function mesma(r,e,nums){
+      if(String(r.meio||"").trim()!==e.meio||nums.indexOf(impNormEvt(r.pmpe))<0)return false;
+      var a=pmpeImpDate(r.inicio),b=pmpeImpDate(e.inicio)||e.ref;
+      return a==null||!b||Math.abs(a-b)<200*864e5;
+    }
     eventos.forEach(function(e){
       if(e.tipo==="ADM")return; // ADM não é comissão operativa
       vistos[e.meio+"|"+e.nEvt]=true;
       var fimT=pmpeImpDate(e.fim); // encerradas TAMBÉM entram (viram "Concluída" no status auto)
       // linha já lançada: pelo nº canônico ou por qualquer nº lido do mesmo evento (continuações em outros meses)
       var nums=[e.nEvt].concat(e.nEvtsLidos||[]).map(impNormEvt);
-      var doMeio=navComissoes.filter(function(r){return String(r.meio||"").trim()===e.meio&&nums.indexOf(impNormEvt(r.pmpe))>=0;});
+      var doMeio=navComissoes.filter(function(r){return mesma(r,e,nums);});
       doMeio.sort(function(a,b){return nums.indexOf(impNormEvt(a.pmpe))-nums.indexOf(impNormEvt(b.pmpe));});
       var row=doMeio[0];
       doMeio.slice(1).forEach(function(d){vistos[e.meio+"|"+impNormEvt(d.pmpe)]=true;
@@ -11518,6 +11572,7 @@ var SPLASH_MIN_MS=450; // piso só para a animação de entrada não piscar; o r
         else{it.kind="emdia";it.info="cancelado"+nota;}
         impPmpeItens.push(it);return;
       }
+      if(!row&&(todas||[]).some(function(r){return mesma(r,e,nums);})){it.kind="emdia";it.info="já está em 🗂 Anos anteriores: a importação não altera ano fechado"+nota;impPmpeItens.push(it);return;}
       if(!row){
         it.kind="novo";
         if(e.inicio==null){it.status="datas";it.info="período \""+e.periodoTexto+"\" não reconhecido — informe início e fim";}
@@ -11614,7 +11669,7 @@ var SPLASH_MIN_MS=450; // piso só para a animação de entrada não piscar; o r
     var files=Array.prototype.slice.call(inp.files||[]);
     impPmpeAvisos=[];impPmpeItens=[];
     if(!files.length){toast("Selecione o PDF do PMPE mais recente.","info");impPmpeRender();return;}
-    await navGetComissoes();
+    var todas=await navGetComissoes(true);
     // vários PDFs: processa em ordem cronológica; o mais recente prevalece por meio+evento
     var lidos=[];
     for(var i=0;i<files.length;i++){
@@ -11631,7 +11686,7 @@ var SPLASH_MIN_MS=450; // piso só para a animação de entrada não piscar; o r
     }
     lidos.sort(function(a,b){return a.refKey<b.refKey?-1:1;});
     var porChave=pmpeImpConsolidar(lidos,impPmpeAvisos);
-    impPmpeMontar(Object.keys(porChave).map(function(k){return porChave[k];}));impLida.pmpe=impVer("pmpe");
+    impPmpeMontar(Object.keys(porChave).map(function(k){return porChave[k];}),todas);impLida.pmpe=impVer("pmpe");
     impPmpeRender();
   }
   async function impPmpeGravar(){
@@ -12134,9 +12189,9 @@ window.aaMq.regras.comissoes={prep:cmsPrep,camada:cmsCamada,meios:cmsMeios,conta
     return h;
   }
   // Curva de um meio: o que está no histórico mais o trecho estimado até hoje (proj:true).
-  // ctx={hist,marks,periodos,wins,media,hojeT,cutoffT}: nada é lido de fora.
+  // ctx={hist,marks,periodos,wins,media,hojeT}: nada é lido de fora.
   function clgSerieDoMeio(r,ctx){
-    var pts=ctx.hist.filter(function(p){return p.t>=ctx.cutoffT;}).map(function(p){
+    var pts=ctx.hist.map(function(p){
       var l=ctx.marks[p.t],meta=null;
       if(l){
         if(l.kind==="consumo"){
@@ -12166,20 +12221,12 @@ window.aaMq.regras.comissoes={prep:cmsPrep,camada:cmsCamada,meios:cmsMeios,conta
       }
       return{t:p.t,v:p.v,dot:!!l,meta:meta};
     });
-    // Virada de ano: âncora em 01/jan com o estoque de 31/12 do ano anterior — o novo ano
-    // parte de (x0,y0) = estoque na virada, não do primeiro lançamento.
-    var prevClg=ctx.hist.filter(function(p){return p.t<ctx.cutoffT;});
-    if(prevClg.length){
-      var lastPrev=prevClg.reduce(function(a,p){return p.t>a.t?p:a;},prevClg[0]);
-      pts.unshift({t:ctx.cutoffT,v:lastPrev.v,dot:false});
-    }
     // Ponto-âncora na véspera do início de cada comissão: sem ele, a linha interpola direto do
     // último ponto anterior até o 1º dia do período e o gráfico "desce antes" da comissão começar.
     // O âncora segura o valor plano até a véspera; só entra se não houver ponto naquele intervalo.
     pts.sort(function(a,b){return a.t-b.t;});
     ctx.periodos.forEach(function(per){
       var anchorT=per.start-86400000;
-      if(anchorT<ctx.cutoffT)return;
       if(pts.some(function(p){return p.t>=anchorT&&p.t<per.start;}))return;
       var prev=null;
       pts.forEach(function(p){if(p.t<anchorT&&(!prev||p.t>prev.t))prev=p;});
@@ -12242,7 +12289,7 @@ window.aaMq.regras.comissoes={prep:cmsPrep,camada:cmsCamada,meios:cmsMeios,conta
     var sel=document.getElementById("clg_chart_meio"),box=document.getElementById("clg_chart");
     if(!sel||!box)return;
     // navComissoes é reatribuído (sync, cancelar, undo): relê a cada render e só re-renderiza se mudou.
-    if(typeof navGetComissoes==="function")navGetComissoes().then(function(c){
+    if(typeof navGetComissoes==="function")navGetComissoes(true).then(function(c){
       if(!Array.isArray(c)||c===clgComissoesCache)return;
       var redo=c.length||(clgComissoesCache&&clgComissoesCache.length);
       clgComissoesCache=c;if(redo)clgRenderChart();
@@ -12251,19 +12298,20 @@ window.aaMq.regras.comissoes={prep:cmsPrep,camada:cmsCamada,meios:cmsMeios,conta
     sel.innerHTML='<option value="">Todos os meios</option>'+clgT1.map(function(r){return '<option value="'+r.id+'">'+esc(r.meio||"—")+'</option>';}).join("");
     sel.value=selV;if(sel.selectedIndex<0)sel.value="";
     sel.onchange=clgRenderChart;
-    var cutoff=new Date(new Date().getFullYear(),0,1); // ano corrente inteiro
     // Bolinhas só nas datas de lançamento (consumo/abastecimento), extraídas da auditoria;
     // os pontos intermediários (consumo diário distribuído, leituras automáticas) viram só linha.
     // lancDates guarda o lançamento COMPLETO (não só um flag) — vira o detalhe clicável do ponto.
     var mk=clgMarcas(auditLog.map(clgParseLanc)),hoje0=new Date();hoje0.setHours(0,0,0,0);
     var rows=sel.value?clgT1.filter(function(r){return r.id===sel.value;}):clgT1;
+    var per=lchartPeriodo(document.getElementById("clg_chart_per"),[].concat.apply([],rows.map(function(r){return clgHist[r.id]||[];})),function(){box._lcZoom=null;clgRenderChart();});
     var series=rows.map(function(r){
       var prev=clgPrevisaoFor(r);
-      return{name:r.meio||"—",points:clgSerieDoMeio(r,{hist:clgSemRepeticao(clgHist[r.id]||[],mk.datas[r.id]||{}),marks:mk.datas[r.id]||{},periodos:mk.periodos[r.id]||[],wins:clgComissaoJanelas(r.meio),media:prev?prev.media:0,hojeT:hoje0.getTime(),cutoffT:cutoff.getTime()})};
+      var pts=clgSerieDoMeio(r,{hist:clgSemRepeticao(clgHist[r.id]||[],mk.datas[r.id]||{}),marks:mk.datas[r.id]||{},periodos:mk.periodos[r.id]||[],wins:clgComissaoJanelas(r.meio),media:prev?prev.media:0,hojeT:hoje0.getTime()}),p0=lchartEm(pts,per.virada)||lchartEm(pts,per.virada+864e5); // o estoque com que o ano começou (há série que nasce em 01/01)
+      return{name:r.meio||"—",points:lchartJanela(pts,per.ini,per.fim),nota:p0?"partida "+per.ano+": "+(p0.proj?"≈ ":"")+Math.round(p0.v).toLocaleString("pt-BR")+" L":""};
     }).filter(function(x){return x.points.length;});
-    svgLineChart(box,series,{height:330,yMin0:!series.some(function(s){return s.points.some(function(p){return p.v<0;});}),markedDotsOnly:true,zoomable:true,fmtY:function(v){return v.toLocaleString("pt-BR");},fmtVal:function(v){return v.toLocaleString("pt-BR")+" L";}});
+    svgLineChart(box,series,{iniT:per.ini,fimT:per.fim,height:330,yMin0:!series.some(function(s){return s.points.some(function(p){return p.v<0;});}),markedDotsOnly:true,zoomable:true,fmtY:function(v){return v.toLocaleString("pt-BR");},fmtVal:function(v){return v.toLocaleString("pt-BR")+" L";}});
     var temProj=series.some(function(s){return(s.points||[]).some(function(p){return p.proj;});});
-    if(temProj)box.insertAdjacentHTML("beforeend",'<div style="font-size:var(--fs-data);color:var(--text3);margin-top:6px">Trecho <b>tracejado</b> = estimativa depois do último consumo lançado (SITREP): em comissão a curva cai pela média diária operativa do meio (a mesma da previsão de autonomia); atracado ou com a comissão encerrada, segue reta; abastecimento no período salta para o saldo lançado. O SITREP seguinte substitui o trecho estimado pelo consumo real.</div>');
+    if(temProj)box.insertAdjacentHTML("beforeend",'<div style="font-size:var(--fs-data);color:var(--text3);margin-top:6px">Trecho <b>tracejado</b> = estimativa depois do último consumo lançado (SITREP): em comissão a curva cai pela média diária operativa do meio (a mesma da previsão de autonomia); atracado ou com a comissão encerrada, segue reta; abastecimento no período salta para o saldo lançado. O SITREP seguinte substitui o trecho estimado pelo consumo real.'+(series.some(function(s){return/≈/.test(s.nota);})?" Partida com <b>≈</b> também é estimativa: vira o número real quando o SITREP de dezembro for lançado.":"")+'</div>');
   }
   /* ── Previsão de duração do estoque por meio, a partir do consumo médio diário registrado no histórico ── */
   // Autonomia operativa: média de consumo diário EM COMISSÃO = soma dos consumos OPERATIVOS
@@ -13379,8 +13427,8 @@ window.aaMq.regras.comissoes={prep:cmsPrep,camada:cmsCamada,meios:cmsMeios,conta
     o.previstos.sort(function(a,b){return(a.t==null?1e15:a.t)-(b.t==null?1e15:b.t);});
     if(isNaN(est))return Object.assign(o,{nivel:"sem-dado",texto:"Estoque de ODM não lançado"});
     var pts=(d[CLG_HIST_KEY]||{})[r.id];pts=Array.isArray(pts)?pts:[];
-    var media=clgMediaOper(ctx.lancs,r.id),mk=ctx.marcas;pts=clgSemRepeticao(pts,mk.datas[r.id]||{});var corte=new Date(new Date(hojeT).getFullYear(),0,1).getTime();
-    var serie=clgSerieDoMeio(r,{hist:pts,marks:mk.datas[r.id]||{},periodos:mk.periodos[r.id]||[],wins:clgJanelasDe(ctx.coms.filter(function(c){return mqMeio(c.meio)===me;}),hojeT),media:media,hojeT:hojeT,cutoffT:corte});
+    var media=clgMediaOper(ctx.lancs,r.id),mk=ctx.marcas;pts=clgSemRepeticao(pts,mk.datas[r.id]||{});
+    var serie=clgSerieDoMeio(r,{hist:pts,marks:mk.datas[r.id]||{},periodos:mk.periodos[r.id]||[],wins:clgJanelasDe(ctx.coms.concat(ctx.comsAnt).filter(function(c){return mqMeio(c.meio)===me;}),hojeT),media:media,hojeT:hojeT});
     var real=pts.reduce(function(a,p){return p&&p.t<=hojeT&&(!a||p.t>a.t)?p:a;},null),fim=serie[serie.length-1];
     o.desde=real?real.t:null;o.estimado=fim&&fim.proj?fim.v:null;
     o.diasLiq=media>0?Math.max(0,Math.round((est-(isNaN(na)?0:na))/media)):null;o.media=media;
@@ -13419,10 +13467,11 @@ window.aaMq.regras.comissoes={prep:cmsPrep,camada:cmsCamada,meios:cmsMeios,conta
     if(ks.every(function(k){return!String(r[k[0]]==null?"":r[k[0]]).trim();}))return{r:r,nivel:"sem-dado",texto:"Nada lançado"};
     return{r:r,nivel:"neutro",texto:ks.map(function(k){return k[1]+" "+(String(r[k[0]]==null?"":r[k[0]]).trim()||"—");}).join(" · ")};
   }
+  function clgMqComAnt(t){return arqKey("aa_navios_comissoes_v1",+t.hoje.slice(0,4)-1);} // as comissões do ano que fechou
   function clgMqContexto(d,t){
     var j=clgMqPorNavio(d),lancs=(Array.isArray(d.trilha)?d.trilha:[]).map(function(e){return e?clgParseLanc(e):null;}).filter(Boolean);
     var coms=(Array.isArray(d.aa_navios_comissoes_v1)?d.aa_navios_comissoes_v1:[]).filter(Boolean),t1=(Array.isArray(d[CLG_T1_KEY])?d[CLG_T1_KEY]:[]).filter(Boolean);
-    return{por:j.por,sem:j.sem,lancs:lancs,marcas:clgMarcas(lancs),coms:coms,cols:Array.isArray(d[CLG_T1_COLS_KEY])&&d[CLG_T1_COLS_KEY].length?d[CLG_T1_COLS_KEY]:clgT1ColsDefault(),
+    return{por:j.por,sem:j.sem,lancs:lancs,marcas:clgMarcas(lancs),coms:coms,comsAnt:(Array.isArray(d[clgMqComAnt(t)])?d[clgMqComAnt(t)]:[]).filter(Boolean),cols:Array.isArray(d[CLG_T1_COLS_KEY])&&d[CLG_T1_COLS_KEY].length?d[CLG_T1_COLS_KEY]:clgT1ColsDefault(),
       faltas:comissoesSemClg(coms,t1)};
   }
   function clgMqPrazo(ms){var p=ms.map(function(m){return m.prazo;}).filter(function(x){return x!=null;}).sort(function(a,b){return a-b;})[0];return p==null?null:clgImpIso(p);}
@@ -13646,7 +13695,7 @@ window.aaMq.regras.comissoes={prep:cmsPrep,camada:cmsCamada,meios:cmsMeios,conta
       venc?{rotulo:"Receber o previsto de "+clgMqBr(venc.t,true),fn:abre(function(){var v=clgT2.find(function(x){return x.id===venc.r.id;});if(v)clgReceberDialog(v);})}:{rotulo:"Ver lançamentos",fn:abre(function(){clgOpenLancamentos("odm");})}]};
   }
   mqRegistrar({aba:"clg",view:"clg",rotulo:"Combustível",areas:["cais","lanchas"],nada:"Nenhum meio cadastrado no Estoque de ODM.",
-    chaves:[CLG_T1_KEY,CLG_T1_COLS_KEY,CLG_T2_KEY,CLG_T3NAV_KEY,CLG_T3EMB_KEY,CLG_HIST_KEY,"aa_navios_comissoes_v1","aa_navios_ships_v1"],avisos:[AUDIT_KEY],
+    chaves:function(t){return[CLG_T1_KEY,CLG_T1_COLS_KEY,CLG_T2_KEY,CLG_T3NAV_KEY,CLG_T3EMB_KEY,CLG_HIST_KEY,"aa_navios_comissoes_v1",clgMqComAnt(t),"aa_navios_ships_v1"];},avisos:[AUDIT_KEY],
     ler:function(){return{trilha:auditLog};},camada:clgSituacao,geral:clgGeral,aoTocar:clgMqFicha,
     cabecalho:function(el,d){
       var v=(Array.isArray(d[CLG_T1_KEY])?d[CLG_T1_KEY]:[]).map(function(r){return clgNum(r&&r.estoque);}).filter(function(n){return!isNaN(n);});
@@ -13898,6 +13947,15 @@ function openPpssKpiDrawer(navio,metric,tipo){
     if(moneyVal(r.orcamento)>0)return moneyVal(r.recInd)>0?"falta":"orcnaoind";
     return "naoorc";
   }
+  /* ── De um ano para o outro ──
+     Acompanhar: em aberto e com recurso indicado, todo ou em parte, ou com serviço já executado. Vai até a conclusão,
+     de qualquer meio. Renovar: em aberto e sem recurso, com ou sem orçamento, só do CHN-4, dos AvBs e das LHAIs (cada
+     navio renova os dele). O resto do ano que fechou fica em "🗂 Anos anteriores". */
+  // Ano do pedido: o do número ("0012/2026"), o gravado na linha ou, sem nenhum dos dois, `padrao`.
+  function ppssAno(r,padrao){var m=/\/\s*(20\d\d)\s*$/.exec(String(r.numero||""));return m?+m[1]:+r.ano||padrao||CUR_YEAR;}
+  function ppssAberto(r){return r.situacao!=="Concluído"&&r.situacao!=="Cancelado";}
+  function ppssAcompanha(r){return ppssAberto(r)&&(r.situacao==="Recurso Indicado"||r.situacao==="Falta Indicar"||moneyVal(r.recInd)>0||ppssDtgs(r.msgCominsupIndRec).length>0||ppssDtgs(r.msgOmpsTermino).length>0);}
+  function ppssRenova(r){return ppssAberto(r)&&!ppssAcompanha(r)&&PPSS_EMBQ.concat(PPSS_LANCHAS).indexOf(ppssNavCanon(r.navio))>=0;}
   function ppssRowCls(r){return "row-ppss-"+ppssStatusKey(r);}
   function renderPpssKpis(){
     var el=document.getElementById("ppss_kpis");if(!el)return;
@@ -14297,13 +14355,13 @@ function openPpssKpiDrawer(navio,metric,tipo){
   renderPpss=function(){renderPpssKpis();renderPpssWorklist();renderPpssMacro();renderPpssStats();renderPpssTable();renderPpssCards();};
   ppssInit=function(){return ppssInitP||(ppssInitP=(async function(){
     await ppssLoad();
-    // Virada de ano: no ano novo ficam só os PPSS com recurso indicado (os demais são renovados pelos
-    // Navios); a lista inteira do ano que fechou fica em "🗂 Anos anteriores".
+    // Virada de ano: seguem na lista os pedidos a acompanhar e os a renovar; a lista inteira do ano que
+    // fechou fica em "🗂 Anos anteriores".
     var kept=await rollList(PPSS_KEY,ppssRows,function(r){
-      var st=r.situacao||"";
-      return st==="Recurso Indicado"||(st==="Falta Indicar"&&moneyVal(r.recInd)>0);
+      r.ano=ppssAno(r,CUR_YEAR-1); // número sem ano: é do ano que fechou
+      return r.ano>=CUR_YEAR||ppssAcompanha(r)||ppssRenova(r);
     });
-    if(kept){ppssRows=kept;ppssSaveRows();toast("Virada de ano: os PPSS do ano que fechou estão em 🗂 Anos anteriores. Solicite aos Navios a renovação dos PPSS para o orçamento de "+CUR_YEAR+".","info");}
+    if(kept){ppssRows=kept;ppssSaveRows();toast("Virada de ano: seguem na lista os PPSS com recurso indicado, de todos os meios, e os sem recurso do CHN-4, AvBs e LHAIs. Os demais estão em 🗂 Anos anteriores.","info");}
     document.getElementById("ppss_arquivo").onclick=function(){openArquivo("PPSS",PPSS_KEY,ppssCols);};
     var selNav=document.getElementById("ppss_f_navio");
     function navOpts(l){return l.map(function(n){return '<option value="'+esc(n)+'">'+esc(n)+'</option>';}).join("");}
@@ -14323,7 +14381,7 @@ function openPpssKpiDrawer(navio,metric,tipo){
       getEditing:function(){return ppssEditing;},setEditing:function(v){ppssEditing=v;},
       getDirty:function(){return ppssDirty;},setDirty:function(v){ppssDirty=v;},
       getSnap:function(){return ppssSnapshot;},setSnap:function(v){ppssSnapshot=v;},
-      newRowFn:function(){return{id:genUid("ps"),navio:"",tipo:"",numero:"",descricao:"",omps:"",ds:"",orcamento:"",aditamentos:"",recInd:"",faltaIndicar:"",msgOmpsOrc:"",msgNavSolIndRec:"",msgCominsupIndRec:"",msgOmpsTermino:"",msgSatisfCancelado:"",situacao:"",altcredBnvc:""};},
+      newRowFn:function(){return{id:genUid("ps"),ano:CUR_YEAR,navio:"",tipo:"",numero:"",descricao:"",omps:"",ds:"",orcamento:"",aditamentos:"",recInd:"",faltaIndicar:"",msgOmpsOrc:"",msgNavSolIndRec:"",msgCominsupIndRec:"",msgOmpsTermino:"",msgSatisfCancelado:"",situacao:"",altcredBnvc:""};},
       addRowBtnId:"ppss_tbl_addrow",
       getTitles:function(){return ppssCols;},setTitles:function(v){ppssCols=v;},
       saveTitlesFn:ppssSaveCols,titlesKey:PPSS_COLS_KEY,
@@ -17808,13 +17866,13 @@ function pdfTextRuns(buf){
     var sel=document.getElementById("horas_chart_ship"),box=document.getElementById("horas_chart");
     if(!sel||!box)return;
     // as comissões vivem no módulo de Navios e o array é reatribuído (sync, cancelar, undo): relê a cada render
-    navGetComissoes().then(function(c){horasComEstRefresh();if(c!==horasComissoes&&(c.length||horasComissoes.length)){horasComissoes=c;horasRenderChart();}});
+    navGetComissoes(true).then(function(c){horasComEstRefresh();if(c!==horasComissoes&&(c.length||horasComissoes.length)){horasComissoes=c;horasRenderChart();}});
     if(!sel.options.length){
       sel.innerHTML=HORAS_SHIP_LIST.map(function(sk){return '<option value="'+sk.key+'">'+esc(horasShips[sk.key].title)+'</option>';}).join("");
       sel.onchange=function(){box._lcZoom=null;horasRenderChart();};
     }
     var s=horasShips[sel.value]||horasShips[HORAS_SHIP_LIST[0].key];
-    var cutoff=new Date(new Date().getFullYear(),0,1).getTime(); // ano corrente inteiro
+    var per=lchartPeriodo(document.getElementById("horas_chart_per"),[].concat.apply([],(s.rows||[]).map(function(r){return horasHist[r.id]||[];})),function(){box._lcZoom=null;horasRenderChart();});
     // Lançamentos mensais reais (auditoria) por motor — cada um vira o ponto clicável com a
     // média de h/dia CALCULADA SOBRE OS DIAS DE COMISSÃO (não sobre todos os dias do mês).
     var lancsByRow={},cmCache={};
@@ -17827,7 +17885,9 @@ function pdfTextRuns(buf){
       var lancs=(lancsByRow[r.id]||[]).slice();
       var byT={};
       lancs.forEach(function(l){var t=new Date(l.data.split("/").reverse().join("-")+"T00:00:00").getTime();byT[t]=l;});
-      var pts=(horasHist[r.id]||[]).filter(function(p){return p.t>=cutoff;}).map(function(p){
+      var hist=(horasHist[r.id]||[]).slice().sort(function(a,b){return a.t-b.t;});
+      var ate=function(t){return hist.filter(function(p){return p.t<=t;}).pop();}; // a leitura que valia no dia
+      var pts=hist.filter(function(p){return p.t>per.ini&&p.t<=per.fim;}).map(function(p){
         var l=byT[p.t],meta=null;
         if(l){
           var d=new Date(l.data.split("/").reverse().join("-")+"T00:00:00"),y=d.getFullYear(),mo=d.getMonth()+1;
@@ -17849,20 +17909,20 @@ function pdfTextRuns(buf){
         }
         return{t:p.t,v:p.v,dot:!!l,meta:meta};
       });
-      // O gráfico mostra a acumulação DENTRO do período exibido (desde 01/01), não o total
-      // absoluto de vida do motor. A âncora de 01/jan representa o acumulado na virada do ano
-      // (o motor já vinha de histórico) e liga em linha reta até o 1º lançamento do ano.
-      var prevH=(horasHist[r.id]||[]).filter(function(p){return p.t<cutoff;}).sort(function(a,b){return a.t-b.t;});
-      var base;
-      if(prevH.length)base=prevH[prevH.length-1].v;
+      // O gráfico mostra a acumulação DENTRO do período exibido, não o total absoluto de vida do
+      // motor: parte da leitura que valia no início dele e liga em linha reta até o 1º lançamento.
+      // O total com que o motor entrou no ano (partida) vai na legenda.
+      var base,b0=ate(per.ini),p0=ate(per.virada);
+      if(b0)base=b0.v;
       else if(pts.length){var fl0=byT[pts[0].t];base=pts[0].v-((fl0&&+fl0.qtd)||0);}
       else base=0;
       pts=pts.map(function(p){return{t:p.t,v:Math.max(0,p.v-base),dot:p.dot,meta:p.meta};});
-      pts.unshift({t:cutoff,v:0,dot:false});
-      if(pts.length===1)pts.push({t:Date.now(),v:0,dot:false}); // motor sem lançamento no ano: linha plana
-      return{name:(r.tipoMotor||"Motor")+(r.bordo?" "+r.bordo:""),points:pts};
+      pts.unshift({t:per.ini,v:0,dot:false});
+      if(pts.length===1)pts.push({t:Math.min(Date.now(),per.fim),v:0,dot:false}); // motor sem lançamento no período: linha plana
+      return{name:(r.tipoMotor||"Motor")+(r.bordo?" "+r.bordo:""),points:pts,
+        nota:p0?"partida "+per.ano+": "+horasFmtNum(p0.v)+" h"+(p0.t<per.virada-31*864e5?" (leitura de "+new Date(p0.t).toLocaleDateString("pt-BR")+")":""):""};
     }).filter(function(x){return x.points.length;});
-    svgLineChart(box,series,{height:300,markedDotsOnly:true,yMin0:true,zoomable:true,fmtY:function(v){return(v>0?"+":"")+horasFmtNum(v)+"h";},fmtVal:function(v){return(v>0?"+":"")+horasFmtNum(v)+" h no período";}});
+    svgLineChart(box,series,{iniT:per.ini,fimT:per.fim,height:300,markedDotsOnly:true,yMin0:true,zoomable:true,fmtY:function(v){return(v>0?"+":"")+horasFmtNum(v)+"h";},fmtVal:function(v){return(v>0?"+":"")+horasFmtNum(v)+" h no período";}});
   }
   /* ── Lançamento mensal de horas em operação (mesmo padrão dos botões de CLG):
      navio → motor → formulário (mês de referência + horas no mês + observação).
