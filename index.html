@@ -179,6 +179,27 @@ tr.row-info{background:color-mix(in srgb,var(--c-blue) 8%,transparent)}
 .ps-desc{font-size:var(--fs-ui);font-weight:600;color:var(--text);margin:2px 0}
 .ps-meta{font-size:var(--fs-label);color:var(--text3)}
 .ps-chips{display:flex;gap:5px;flex-wrap:wrap}
+/* CONDEF: vincular restrição a PPSS */
+.vp-h{display:flex;gap:14px;align-items:flex-start;margin-bottom:14px}
+.vp-n{flex:none;font-size:30px;line-height:1;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums}
+.vp-e{font-size:var(--fs-body);font-weight:600;line-height:1.3;color:var(--text)}
+.vp-h p{margin:7px 0 0;font-size:var(--fs-sm);line-height:1.45;color:var(--text2);max-width:72ch}
+.vp-l{margin-left:8px;padding:0;border:0;background:none;color:var(--ink-blue);font:inherit;font-size:var(--fs-data);font-weight:600;cursor:pointer}
+.vp-l:hover{text-decoration:underline}
+.vp-at{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-bottom:14px;padding:11px 14px;border-radius:16px;background:color-mix(in srgb,var(--c-blue) 11%,transparent);font-size:var(--fs-ui)}
+.vp-at>div{flex:1;min-width:200px}
+.vp-qf{margin:0 0 4px}.vp-q{width:100%}
+.vp-s h4{margin:14px 0 8px;font-size:var(--fs-ui);font-weight:600;color:var(--text)}
+.vp-s h4 b{margin-left:4px;font-weight:600;color:var(--text3)}
+.vp-vz{margin:0 0 6px;font-size:var(--fs-sm);color:var(--text2)}
+.vp-msg{margin:3px 0 8px;font-size:var(--fs-sm);font-weight:600;line-height:1.4;color:var(--ink-amber)}
+.vp-i .vp-msg{margin:4px 0 0}
+.vp-pq{margin-top:2px}
+.vp-tag{flex:none;font-size:var(--fs-data);font-weight:600;color:var(--ink-blue)}
+.ps-item.vp-tr{cursor:not-allowed}
+.ps-item.vp-tr:is(:hover,:active){box-shadow:none;scale:none}
+.vp-tr .ps-num,.vp-tr .ps-meta{opacity:.5}
+.ps-item.vp-eu{box-shadow:0 0 0 2px var(--c-blue) inset}
 .chip-btn{font-size:var(--fs-label);padding:4px 9px;border-radius:99px;border:1.5px solid var(--border);background:var(--c-100);color:var(--text2);cursor:pointer;font-weight:700}
 .chip-btn.active{color:#fff}
 /* ── FINANÇAS (licitações): KPIs clicáveis, contadores e tabelas roláveis ── */
@@ -5524,7 +5545,7 @@ async function regVolta(qual,a,rot){
 function regRot(p){return p&&p.i?regFrase(p.i)+(p.n>1?" (+"+(p.n-1)+")":""):"";}
 /* ── Em português: de que se trata cada item ── */
 var REG_CHAVE={ag_base:"Tarefa",ag_user:"Tarefa",ag_spots:"Faina do mural",ag_edits:"Tarefa",ag_instedit:"Ocorrência",ag_status:"Situação",ag_done:"Conclusão",ag_subtasks:"Etapas",ag_subsids:"Subsídios",ag_tships:"Navios da tarefa",ag_ships:"Andamento por navio",ag_hist:"Histórico",ag_nup:"Mensagem",ag_order:"Ordem das tarefas",ag_years:"Anos da Agenda",ag_obs:"Observações do relatório",ag_func:"Função do relatório",ag_op:"Operador",ag_feriados:"Feriados",aa_mq_cfg_v1:"Maquete 3D para todos",
-  aa_navios_ships_v1:"CONDEF",aa_navios_comissoes_v1:"Comissão",aa_navios_micondef_v1:"Mensagem do CONDEF",aa_clg_estoque_hist_v1:"Curva de estoque",aa_horas_readings_v1:"Leituras de horas",aa_ppss_v1:"Pedido de serviço",aa_vtr_v1:"Viatura",aa_vtr_uso_v1:"Uso de viatura",aa_vtr_sit_v1:"Situação de viatura",aa_vtr_km_v1:"Odômetro",aa_vtr_manut_v1:"Manutenção de viatura",aa_vtr_abast_v1:"Abastecimento",aa_vtr_cond_v1:"Condutor",aa_pessoal_v1:"Militar",aa_pessoal_licencas:"Pedido de licença",aa_obras_faxina_v1:"Ambiente da faxina",aa_obras_lixo_v1:"Rotina de lixo",aa_obras_entulho_v1:"Entulho",aa_obras_pintrot_v1:"Rotina de pintura",aa_obras_licpag_v1:"Licpag",aa_lic_emp_v1:"Empenho",aa_lic_extra_v1:"Atas",app_roles:"Conta",perfis:"Perfil",aa_audit_v1:"Lançamento"};
+  aa_navios_ships_v1:"CONDEF",aa_navios_comissoes_v1:"Comissão",aa_navios_micondef_v1:"Mensagem do CONDEF",aa_navios_codigos_v1:"Nome de equipamento do CONDEF",aa_clg_estoque_hist_v1:"Curva de estoque",aa_horas_readings_v1:"Leituras de horas",aa_ppss_v1:"Pedido de serviço",aa_vtr_v1:"Viatura",aa_vtr_uso_v1:"Uso de viatura",aa_vtr_sit_v1:"Situação de viatura",aa_vtr_km_v1:"Odômetro",aa_vtr_manut_v1:"Manutenção de viatura",aa_vtr_abast_v1:"Abastecimento",aa_vtr_cond_v1:"Condutor",aa_pessoal_v1:"Militar",aa_pessoal_licencas:"Pedido de licença",aa_obras_faxina_v1:"Ambiente da faxina",aa_obras_lixo_v1:"Rotina de lixo",aa_obras_entulho_v1:"Entulho",aa_obras_pintrot_v1:"Rotina de pintura",aa_obras_licpag_v1:"Licpag",aa_lic_emp_v1:"Empenho",aa_lic_extra_v1:"Atas",app_roles:"Conta",perfis:"Perfil",aa_audit_v1:"Lançamento"};
 var REG_AREA=[["agenda","Agenda"],["mural","Mural de fainas"],["pessoal","Pessoal"],["navios","CONDEF e Comissões"],["clg","CLG"],["horas","Horas de motores"],["ppss","PPSS"],["garagem","Garagem"],["obras","Obras OM"],["licitacoes","Finanças"],["contas","Contas e perfis"],["config","Configurações"]];
 var REG_CAMPO={tarefa:"Tarefa",desc:"Descrição",due:"Prazo",deadline:"Prazo desta ocorrência",dates:"Datas",date:"Data",dayrule:"Regra do dia",month:"Mês",day:"Dia",weekday:"Dia da semana",resp:"Responsável",respcat:"Categoria",cat:"Categoria",kind:"Recorrência",divisao:"Divisão",assunto:"Assunto",destino:"Destino",atraves:"Através",ref:"Referência",msg:"Mensagem",fimSerie:"Fim da série",from:"Demandante",steps:"Etapas",done:"Concluída",para:"Militar",paraN:"Quem realiza",porN:"Quem propôs",sit:"Situação",msgs:"Conversa",ag:"Na agenda",nome:"Nome",posto:"Posto",funcao:"Função",navio:"Navio",placa:"Placa",modelo:"Modelo",title:"Título",obs:"Observação",role:"Papel",permissoes:"Permissões",perfil:"Perfil",ajustes:"Ajustes",militar:"Militar da conta",om:"Maquete: OM inteira",status:"Situação",situacao:"Situação",prazo:"Prazo",km:"Quilometragem",data:"Data",estornado:"Estornado",action:"Lançamento",subsidioUnits:"Subunidades",repeteAnual:"Repete todo ano",exec:"Execuções",st:"Situação",feito:"Feito em",etapa:"Etapa",local:"Local",vol:"Volume (m³)",retirado:"Retirado em",gerado:"Gerado em",per:"Intervalo em dias",dias:"Dias da semana",turno:"Turno",checklist:"O que fazer",tinta:"Tinta",log:"Histórico",div:"Divisão",ano:"Ano",renov:"Renovação",renovaDe:"Renova o pedido",bnvcSit:"Situação na BNVC",bnvcEm:"Verificado em",bnvcPor:"Verificado por",bnvcPrev:"Previsão de conclusão",bnvcObs:"Observação da verificação",bnvcHist:"Verificações na BNVC"};
 var REG_FEZ={criou:"criou",editou:"mudou",excluiu:"excluiu",reordenou:"mudou a ordem",reset_password:"trocou a senha de",disable_user:"desativou",enable_user:"reativou",set_role_blocked:"tentou mudar o papel de",pediu:"pediu",autorizou:"autorizou",negou:"não autorizou",cancelou:"cancelou",reabriu:"desfez a decisão sobre"};
@@ -9565,6 +9586,7 @@ var MQ_CSS="*{box-sizing:border-box;margin:0}:host{display:block}button{font:inh
   ".sg{flex:none;padding:0 7px;border-radius:99px;font-style:normal;font-size:var(--fs-data);font-weight:700;background:color-mix(in srgb,var(--s,var(--c-blue)) 24%,transparent)}.sg.IM{--s:var(--c-red)}.sg.IO{--s:#d8b23a}.sg.PO{--s:var(--c-teal)}.sg.P{--s:var(--c-blue)}"+
   ".br{display:flex;height:7px;border-radius:99px;overflow:hidden;background:var(--border)}.br i{display:block;min-width:3px}.md{position:relative;height:9px;border-radius:99px;background:var(--border)}.md i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--f)}.md i.fa{background:repeating-linear-gradient(90deg,var(--text2) 0 2px,transparent 2px 5px);opacity:.7}.md u{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--text)}"+
   ".f{padding:12px 14px;border-left:1px solid var(--border);overflow-wrap:anywhere}.f h4{font-size:var(--fs-body);display:flex;gap:8px;align-items:center}.f .x{margin-left:auto}.f p{padding:5px 0;border-top:1px solid var(--border)}.f p.s{border:0;color:var(--text2)}.f h5{margin-top:10px;font-size:var(--fs-data);color:var(--text2)}.f .li{display:block;width:100%;padding:5px 0;border:0;border-top:1px solid var(--border);background:none;text-align:left;color:var(--ink-blue)}.f .li:hover{text-decoration:underline}.f .ac{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}"+
+  ".rm{display:grid;gap:2px;padding:4px 0 8px}.rm b{font-weight:600}.rm span{font-size:var(--fs-data);color:var(--text2)}.f .rs{display:flex;gap:11px;align-items:flex-start;width:100%;margin-top:7px;padding:10px 12px 9px;border:0;border-radius:14px;background:color-mix(in srgb,var(--text) 5%,transparent);color:var(--text);font:inherit;text-align:left}.f button.rs{cursor:pointer;transition:background-color .15s ease}.f button.rs:hover{background:color-mix(in srgb,var(--c-blue) 14%,transparent)}.rn{flex:none;min-width:34px;font-size:17px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}.rt{display:grid;gap:2px;min-width:0;flex:1;font-size:var(--fs-data);line-height:1.35;color:var(--text2)}.rt>b{font-size:var(--fs-ui);font-weight:600;line-height:1.25;color:var(--text)}.rt .k{font-weight:600}.rt .rl{font-weight:600;color:var(--ink-blue)}"+
   ".lg{display:flex;flex-wrap:wrap;gap:4px 14px;padding:0 14px 10px;color:var(--text2);font-size:var(--fs-data)}.lg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}"+
   ".pl{position:relative;height:clamp(360px,58vh,680px);border-top:1px solid var(--border);background:#141b20;overflow:hidden}.pl[hidden]{display:none}.pn,.ce,.et{position:absolute;inset:0}.ce{isolation:isolate}.et{overflow:hidden;pointer-events:none}"+
   ".tg{position:absolute;left:0;top:0;display:flex;gap:6px;align-items:center;padding:3px 9px;border-radius:99px;background:rgba(14,20,26,.82);color:#fff;font-size:var(--fs-data);font-weight:600;white-space:nowrap;will-change:transform}.tg[hidden]{display:none}.tg.vz{border:1px dashed rgba(255,255,255,.65);border-radius:var(--r-md);max-width:170px;white-space:normal;text-align:center;line-height:1.3}.tg .sg,.tg .n{color:#fff}"+
@@ -9694,6 +9716,13 @@ function mqFicha(aba,p){
   function lin(l){
     if(l==null||l==="")return"";
     if(typeof l==="string")return"<p>"+esc(l)+"</p>";
+    if(l.resumo)return'<div class="rm"><b>'+esc(l.resumo)+'</b><span>'+esc(l.texto)+'</span></div>';
+    if(l.secao)return"<h5>"+esc(l.secao)+"</h5>";
+    if(l.cod){ // restrição da CONDEF: número, equipamento, prazo e o pedido ligado
+      var d='<b class="rn">'+esc(l.cod)+'</b><span class="rt"><b>'+esc(l.texto)+'</b>'+(l.onde?'<span>'+esc(l.onde)+'</span>':'')+'<span class="'+(l.cor?"k "+l.cor:"")+'">'+esc(l.prazo)+'</span><span class="'+(l.ligado?"rl":"")+'">'+esc(l.ppss)+'</span></span>';
+      if(!l.fn||l.lanca&&!pode)return'<div class="rs">'+d+'</div>';
+      fns.push(l.fn);return'<button type="button" class="rs" data-fn="'+(fns.length-1)+'"'+(l.lanca?' data-lanca="1"':'')+' title="Vincular a um PPSS">'+d+'</button>';
+    }
     var tx=(l.icone?l.icone+" ":"")+l.texto;
     if(!l.fn||l.lanca&&!pode)return"<p>"+esc(tx)+"</p>";
     fns.push(l.fn);return'<button type="button" class="li" data-fn="'+(fns.length-1)+'"'+(l.lanca?' data-lanca="1"':'')+'>'+esc(tx)+'</button>';
@@ -10452,6 +10481,7 @@ var SPLASH_MIN_MS=450; // piso só para a animação de entrada não piscar; o r
     try{p=await gtj("aa_ppss_v1");}catch(e){}
     if(p==null){try{p=JSON.parse(localStorage.getItem("aa_ppss_v1"));}catch(e){}}
     navPpssCache=(p&&p.length)?p:[];
+    navCods=navCodMapa(await gtj(NAV_COD_KEY));
     var l=[];
     for(var y=CUR_YEAR-1;y>=2026;y--){var a=null;try{a=await gtj(arqKey("aa_ppss_v1",y));}catch(e){}if(a&&a.length)l=l.concat(a);}
     navPpssArq=l;
@@ -10532,69 +10562,175 @@ var SPLASH_MIN_MS=450; // piso só para a animação de entrada não piscar; o r
       }
     });
   }
-  // Abre a lista de PPSS pra vincular a UMA restrição específica (lineIdx = posição da linha
-  // dentro da célula Restrição, pareada com a mesma posição na célula Prazo).
-  function navOpenPpssPicker(ship,lineIdx){
+  /* ── Restrição × PPSS: nome do equipamento e pedidos parecidos ──
+     O nome de cada código da CONDEF mora só no banco (NAV_COD_KEY, {v,cod:{código:nome}}): a tabela oficial tem grau de
+     sigilo e este arquivo é público. Aqui ficam só palavras comuns de máquinas e convés, sem o código de nenhuma. */
+  var NAV_COD_KEY="aa_navios_codigos_v1",navCods={};
+  function navCodDe(txt){var m=/(?:^|\D)(\d{3})(?!\d)/.exec(String(txt||""));return m?m[1]:"";}
+  function navEquip(txt,cods){var c=navCodDe(txt);return c&&(cods||navCods)[c]||"";}
+  function navCodMapa(v){return v&&v.cod&&typeof v.cod==="object"?v.cod:{};}
+  // [chave, nome na tela, como aparece no texto, parentes]. O texto chega sem acento, sem pontuação e em minúsculas.
+  var NAV_EQ=[
+    ["mcp","MCP",/\bmcps?\b|combustao principal|motor(es)? principa/],
+    ["mca","MCA",/\bmcas?\b|combustao auxiliar|motor(es)? auxiliar/,"gerador"],
+    ["gerador","gerador",/\bgerador(es)?\b|\balternador(es)?\b|\bdiesel gerador/,"mca"],
+    ["hpc","hélice de passo controlável",/\bhpc\b|passo controlavel/,"helice"],
+    ["helice","hélice",/\bhelices?\b/,"hpc"],
+    ["eixo","linha de eixo",/linhas? de eixo|\beixos? propulsor|\bmanca(l|is)\b/],
+    ["redutora","engrenagem redutora ou reversora",/\bredutoras?\b|\breversoras?\b/],
+    ["governo","governo e leme",/\bgoverno\b|\blemes?\b/],
+    ["popa40","motor de popa",/motor(es)? de popa/],
+    ["quadro","quadro elétrico",/quadros? eletricos?|\bqdp\b|pain(el|eis) (de|eletric)/],
+    ["bateria","baterias e retificador",/\bbaterias?\b|\bretificador(es)?\b/],
+    ["separador","separador de água e óleo",/\bseparador(es)?\b/],
+    ["purificador","purificador de óleo",/\bpurificador(es)?\b|\bclarificador/],
+    ["tqcomb","tanque de combustível",/\btanques?\b.*\b(combustivel|odm|o c)\b/],
+    ["tqagua","aguada",/\baguada\b/],
+    ["sanitario","sistema sanitário",/\bsanitari[oa]s?\b|aguas servidas/],
+    ["esgoto","bomba de esgoto",/\besgoto\b|\bbei\b/],
+    ["incendio","combate a incêndio",/\bincendio\b|\bbei\b|\bp ?100\b/],
+    ["co2","CO2",/\bco2\b/],
+    ["ar","ar comprimido",/\bcompressor(es)?\b(?!.*refrigera)|ar comprimido/],
+    ["frio","refrigeração",/ar condicionado|refrigeracao|frigorific/],
+    ["agulha","agulha",/\bagulhas?\b|\bgiroscopic/],
+    ["radar","radar",/\bradar(es)?\b/],
+    ["hidro","levantamento hidrográfico",/hidrografic|oceanografic|perfilador|ecobatimetro|multifeixe|\bheave\b|velocidade do som/],
+    ["radio","comunicações",/\btranscep|\btransmissor|\b(vhf|uhf|hf|gmdss|epirb)\b/],
+    ["ais","AIS",/\bais\b|identificacao automatica|automatico de identificacao/],
+    ["turco","turco",/\bturcos?\b/],
+    ["bote","bote",/\bbotes?\b|embarcacao organica|semi ?rrigid/],
+    ["balsa","balsa salva-vidas",/\bbalsas?\b/],
+    ["suspender","máquina de suspender",/maquinas? de suspender|\bcabrestante/],
+    ["amarra","amarra e ferro",/\bamarras?\b|\bferros?\b/],
+    ["pau","pau de carga",/pau de carga|\bamantilho\b|\bguardim\b/],
+    ["guindaste","guindaste",/\bguindastes?\b/],
+    ["arco","arco de popa",/arco de (popa|proa)/],
+    ["casco","casco e obras vivas",/obras vivas|\bcasco\b(?! semi)|protecao catodica|\banodos?\b/],
+    ["super","superestrutura e costado",/superestrutura|\bcostado\b|obras mortas|\banteparas?\b/],
+    ["estanque","acessórios estanques",/\bestanques?\b|\bescotilh/],
+    ["docagem","docagem",/\bdocagem\b|manutencao geral/]
+  ];
+  // Sistema dentro do equipamento: aproxima quando é o mesmo e afasta quando é outro.
+  var NAV_SIS=[["partida",/\bpartida\b/],["resfr",/resfriamento|arrefecimento|agua (doce|salgada)|trocador|expansao/],["comb",/combustivel|injetor/],["oleo",/lubrificante/],["desc",/descarga/],["regul",/regulador|automacao/],["bat",/hidraulic/]];
+  var NAV_COMUM=/^(sistema|equipamento|componente|discriminado|abaixo|revisao|geral|manutencao|servico|motor|motore|navio|aquisicao|principal|substituicao|reparo|material|intermediaria|instalacao|inspecao|para|dos|das|com|nao|bomba|valvula|rede|auxiliar|eletrico|limpeza|tratamento|emissao|relatorio|tecnico|outro)$/;
+  function navEqTxt(t){return" "+buscaNorm(t).replace(/[^a-z0-9]+/g," ").trim()+" ";}
+  function navEqLer(t){
+    var s=navEqTxt(t),r={eq:{},sis:{},n:{},pal:{},bb:/ bb | bombordo /.test(s),be:/ be | boreste /.test(s)},m,re=/ (?:mcas?|mcps?|geradore?s?|motore?s?)((?: (?:\d|e))+)(?= )/g;
+    NAV_EQ.forEach(function(e){if(e[2].test(s))r.eq[e[0]]=1;});
+    NAV_SIS.forEach(function(e){if(e[1].test(s))r.sis[e[0]]=1;});
+    while((m=re.exec(s)))(m[1].match(/\d/g)||[]).forEach(function(d){r.n[d]=1;});
+    s.split(" ").forEach(function(w){w=w.replace(/s$/,"");if(w.length>4&&!/\d/.test(w)&&!NAV_COMUM.test(w))r.pal[w]=1;});
+    return r;
+  }
+  function navComuns(a,b){return Object.keys(a).filter(function(k){return b[k];});}
+  /* Quanto o pedido se parece com a restrição. forte: nome do equipamento e onde fica; fraco: o que a mensagem conta.
+     Sem o nome, a mensagem faz as vezes dele. 40 pontos ou mais viram sugestão. */
+  function navParecido(forte,fraco,p){
+    var F=navEqLer(forte),W=navEqLer(fraco),P=navEqLer(p.descricao),eq=navComuns(F.eq,P.eq),n=0,por=[];
+    if(eq.length)n=60+10*(eq.length-1);
+    else{
+      var w=navComuns(W.eq,P.eq),par=NAV_EQ.filter(function(e){return e[3]&&F.eq[e[0]]&&P.eq[e[3]];}).map(function(e){return e[3];}),pl=navComuns(F.pal,P.pal);
+      if(par.length){n=35;eq=par;}
+      if(w.length){n+=25;eq=eq.concat(w.filter(function(k){return eq.indexOf(k)<0;}));}
+      if(pl.length)n+=Math.min(60,22*pl.length);
+      if(!eq.length)por=pl;
+    }
+    if(!n)return{n:0,por:""};
+    var sf=Object.keys(F.sis),sp=Object.keys(P.sis);
+    if(navComuns(F.sis,P.sis).length)n+=20;else if(sf.length&&sp.length)n-=35;else if(sp.length)n-=5;
+    var lado=F.bb!==F.be?(F.bb?"bb":"be"):W.bb!==W.be?(W.bb?"bb":"be"):"";
+    if(lado&&(P.bb||P.be)){if(P[lado]){n+=12;por.push(lado.toUpperCase());}else n-=20;}
+    var nf=Object.keys(F.n).length?F.n:W.n;
+    if(Object.keys(nf).length&&Object.keys(P.n).length){var q=navComuns(nf,P.n);if(q.length){n+=12;por.push("nº "+q.join(" e "));}else n-=20;}
+    if(p.situacao==="Concluído")n-=15;
+    return{n:n,por:NAV_EQ.filter(function(e){return eq.indexOf(e[0])>=0;}).map(function(e){return e[1];}).concat(por).join(" · ")};
+  }
+  /* Os pedidos do meio, na ordem da janela. A = ano vigente. Pedido de ano anterior só pode ser escolhido se segue em
+     execução (regra de 31/12/2026); os outros aparecem apagados. O que já foi renovado dá lugar ao novo. */
+  function navPpssAnoDe(p){return window.aaPpss?aaPpss.ano(p):CUR_YEAR;}
+  function navPpssTrava(p){return navPpssAnoDe(p)<CUR_YEAR&&!(window.aaPpss&&aaPpss.segue(p));}
+  function navPpssMsg(){return"Solicite ao Navio a atualização do PPSS no ano de "+CUR_YEAR+".";}
+  function navPpssDoMeio(ship){
+    var sn=normNm(ship.nome),m={},ren={};
+    navPpssArq.concat(navPpssCache).forEach(function(p){if(p&&p.id&&sn&&normNm(p.navio).indexOf(sn)>=0)m[p.id]=p;});
+    var l=Object.keys(m).map(function(k){return m[k];});
+    l.forEach(function(p){if(p.renovaDe)ren[p.renovaDe]=1;});
+    return l.filter(function(p){return!ren[p.id];});
+  }
+  // Mensagem do SIGAD só descreve a restrição se for a mesma que está na tabela.
+  function navMicDe(ship,txt,v){
+    var mic=mqCondef.micRestricoes(v===undefined?mqLe("aa_navios_micondef_v1"):v,ship.id),r=mic.restr[txt]||mic.restr[navCodDe(txt)];
+    return r&&mic.ultima&&String(mic.ultima).trim().toUpperCase()===String(ship.msg||"").trim().toUpperCase()?r:null;
+  }
+  function navSugere(ship,txt,mic,lista,cods){
+    var eq=navEquip(txt,cods),fc=mic?[mic.d,mic.just,mic.itens].filter(Boolean).join(" "):"",fo=[eq,mic&&mic.onde,!eq&&fc,!navCodDe(txt)&&txt].filter(Boolean).join(" ");
+    return lista.filter(function(p){return p.situacao!=="Cancelado";}).map(function(p){var s=navParecido(fo,fc,p);return{p:p,n:s.n,por:s.por};})
+      .filter(function(x){return x.n>=40;})
+      .sort(function(a,b){return navPpssTrava(a.p)-navPpssTrava(b.p)||b.n-a.n||navPpssAnoDe(b.p)-navPpssAnoDe(a.p);}).slice(0,4);
+  }
+  // Abre a janela que liga UMA restrição (lineIdx = posição da linha na célula Restrição) a um PPSS do mesmo meio.
+  async function navOpenPpssPicker(ship,lineIdx){
     lineIdx=lineIdx||0;
-    var lines=navSplitLines(ship.restricao);
-    var restrTxt=lines[lineIdx]!==undefined?lines[lineIdx]:(ship.restricao||"—");
-    var bg=ensureModal("nvppssBg","Vincular restrição a um PPSS");
-    var body=bg.querySelector(".mbody");
-    var shipN=normNm(ship.nome);
-    var list=navPpssCache.slice().sort(function(a,b){
-      var am=shipN&&normNm(a.navio).indexOf(shipN)>=0?0:1;
-      var bm=shipN&&normNm(b.navio).indexOf(shipN)>=0?0:1;
-      return am-bm;
-    });
-    var lk=navLinksByLine(ship)[lineIdx];
-    var cur=lk?lk.pid:"";
-    var head='<div style="font-size:var(--fs-sm);color:var(--text2);margin-bottom:10px"><b>'+esc(ship.nome||"—")+'</b> — restrição'+(lines.length>1?(" ["+(lineIdx+1)+"/"+lines.length+"]"):"")+': <i>'+esc(restrTxt)+'</i></div>'+
-      '<input type="text" id="nvppss_search" placeholder="Buscar por navio, número, descrição, tipo, situação, OMPS…" style="width:100%;margin-bottom:10px;padding:6px 8px;border:1px solid var(--border);border-radius:6px;font-size:var(--fs-sm)">';
-    function itemHtml(p){
-      var match=shipN&&normNm(p.navio).indexOf(shipN)>=0;
-      return '<div class="ps-item" data-pid="'+p.id+'" style="'+(p.id===cur?"box-shadow:0 0 0 2px var(--c-blue) inset;":"")+'">'+
-        '<div class="ps-main"><div class="ps-num">'+esc(p.navio||"—")+(match?' <span style="color:var(--ink-teal)">• mesmo meio</span>':'')+'</div>'+
-        '<div class="ps-desc">Nº '+esc(p.numero||"—")+' — '+esc(p.descricao||"—")+'</div>'+
-        '<div class="ps-meta">'+esc(p.tipo||"")+(p.situacao?" · "+esc(p.situacao):"")+(p.omps?" · OMPS: "+esc(p.omps):"")+'</div></div>'+
-        (p.id===cur?'<span class="sit-badge" style="background:var(--c-blue)">VINCULADO</span>':'')+
-      '</div>';
+    await navLoadPpss();
+    ship=navFindShip(ship.id)||ship;
+    var txt=navSplitLines(ship.restricao)[lineIdx]||ship.restricao||"—",prazo=navSplitLines(ship.previsao)[lineIdx]||"";
+    var cod=navCodDe(txt),eq=navEquip(txt),mic=navMicDe(ship,txt),A=CUR_YEAR;
+    var bg=ensureModal("nvppssBg","Vincular a um PPSS"),body=bg.querySelector(".mbody");
+    var lista=navPpssDoMeio(ship),lk=navLinksByLine(ship)[lineIdx],cur=lk?lk.pid:"",atual=cur?navPpssById(cur):null;
+    var sug=navSugere(ship,txt,mic,lista),porId={};sug.forEach(function(s){porId[s.p.id]=s;});
+    var resto=lista.filter(function(p){return!porId[p.id];}).sort(function(a,b){return String(a.numero||"").localeCompare(String(b.numero||""),"pt-BR",{numeric:true});});
+    var fecha=function(p){return p.situacao==="Concluído"||p.situacao==="Cancelado"?1:0;};
+    var doAno=resto.filter(function(p){return navPpssAnoDe(p)>=A;}).sort(function(a,b){return fecha(a)-fecha(b);});
+    var segue=resto.filter(function(p){return navPpssAnoDe(p)<A&&!navPpssTrava(p);}),velho=resto.filter(function(p){return navPpssAnoDe(p)===A-1&&navPpssTrava(p);});
+    function item(p,s){
+      var tr=navPpssTrava(p),eu=atual&&p.id===atual.id,a=navPpssAnoDe(p);
+      return'<div class="ps-item vp-i'+(tr?" vp-tr":"")+(eu?" vp-eu":"")+'" data-pid="'+esc(p.id)+'"'+(tr?' aria-disabled="true"':'')+'><div class="ps-main">'+
+        '<div class="ps-num">'+esc(p.descricao||"—")+'</div>'+
+        '<div class="ps-meta">'+esc([p.tipo,"Nº "+(p.numero||"—"),p.situacao||"Sem situação",p.omps].filter(Boolean).join(" · "))+'</div>'+
+        (s?'<div class="ps-meta vp-pq">Parecido em: '+esc(s.por||"descrição")+(a<A&&!tr?" · em execução, veio de "+a:"")+'</div>':'')+
+        (tr&&s?'<div class="vp-msg">'+esc(navPpssMsg())+'</div>':'')+'</div>'+
+        (eu?'<span class="vp-tag">Vinculado</span>':'')+'</div>';
     }
-    function matchFilter(p,q){
-      if(!q)return true;
-      var hay=normNm([p.navio,p.numero,p.descricao,p.tipo,p.situacao,p.omps].join(" "));
-      return hay.indexOf(normNm(q))>=0;
+    function secao(t,l,vazio,aviso,q){
+      var v=l.filter(function(x){return!q||buscaTermos(q).every(function(k){return buscaNorm([x.p.descricao,x.p.numero,x.p.tipo,x.p.situacao,x.p.omps].join(" ")).indexOf(k)>=0;});});
+      if(!v.length&&(q||!vazio))return"";
+      return'<section class="vp-s"><h4>'+esc(t)+(v.length?' <b>'+v.length+'</b>':'')+'</h4>'+(aviso?'<p class="vp-msg">'+esc(aviso)+'</p>':'')+(v.length?v.map(function(x){return item(x.p,x.por===undefined?null:x);}).join(""):'<p class="vp-vz">'+esc(vazio)+'</p>')+'</section>';
     }
-    var itemsWrap=document.createElement("div");
-    itemsWrap.style.maxHeight="46vh";itemsWrap.style.overflowY="auto";
-    function renderList(filterText){
-      var filtered=list.filter(function(p){return matchFilter(p,filterText);});
-      itemsWrap.innerHTML=filtered.length?filtered.map(itemHtml).join(""):'<div class="spot-empty">'+(list.length?"Nenhum PPSS encontrado para essa busca.":"Nenhum PPSS cadastrado na aba PPSS ainda.")+'</div>';
-      itemsWrap.querySelectorAll(".ps-item").forEach(function(el){
-        el.onclick=function(){navSetPpssLink(ship,lineIdx,el.dataset.pid);bg.classList.remove("open");};
-      });
+    var so=function(l){return l.map(function(p){return{p:p};});};
+    body.innerHTML='<div class="vp-h"><b class="vp-n">'+esc(cod||"•")+'</b><div><div class="vp-e">'+esc(eq||(cod?"Equipamento sem nome cadastrado":txt))+(cod?' <button type="button" class="vp-l" data-nome>'+(eq?"Corrigir nome":"Informar nome")+'</button>':'')+'</div>'+
+      '<div class="ps-meta">'+esc([ship.nome,mic&&mic.onde,prazo&&prazo!=="—"?"prazo "+prazo:"sem prazo"].filter(Boolean).join(" · "))+'</div>'+
+      (mic&&(mic.d||mic.just)?'<p>'+esc([mic.d,mic.just].filter(Boolean).join(" "))+'</p>':'')+'</div></div>'+
+      (cur?'<div class="vp-at"><div><b>'+esc(atual?"Vinculado ao PPSS Nº "+(atual.numero||"—"):"Vinculado a um PPSS que não está mais na lista")+'</b>'+(atual?'<div class="ps-meta">'+esc([atual.descricao,atual.situacao].filter(Boolean).join(" · "))+'</div>'+(navPpssTrava(atual)?'<div class="vp-msg">'+esc(navPpssMsg())+'</div>':''):'')+'</div>'+
+        (atual?'<button type="button" class="nv-editbtn" data-ver>Ver pedido</button>':'')+'<button type="button" class="nv-cancelbtn" data-tira>Remover vínculo</button></div>':'')+
+      (lista.length>8?'<div class="fld vp-qf"><input type="text" class="vp-q" placeholder="Buscar nos pedidos deste meio" aria-label="Buscar nos pedidos deste meio"></div>':'')+'<div data-l></div>';
+    function lst(q){
+      var h=secao("Sugestões",sug,lista.length?"Nenhum pedido deste meio parece ser deste equipamento.":"",'',q)+
+        secao("PPSS de "+A,so(doAno),"Nenhum "+(sug.some(function(s){return navPpssAnoDe(s.p)>=A;})?"outro ":"")+"pedido de "+A+" deste meio.","",q)+
+        secao("Em execução, vindos de anos anteriores",so(segue),"","",q)+
+        secao("PPSS de "+(A-1),so(velho),"",navPpssMsg(),q);
+      body.querySelector("[data-l]").innerHTML=h||'<p class="vp-vz">Nenhum pedido encontrado nesta busca.</p>';
     }
-    var foot='<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">'+
-      (cur?'<button class="nv-editbtn" id="nvppss_detail">Ver detalhes do PPSS</button>':'')+
-      (cur?'<button class="nv-cancelbtn" id="nvppss_unlink">✕ Remover vínculo</button>':'')+
-      '</div>';
-    body.innerHTML="";
-    var headEl=document.createElement("div");headEl.innerHTML=head;
-    body.appendChild(headEl);
-    body.appendChild(itemsWrap);
-    var footEl=document.createElement("div");footEl.innerHTML=foot;
-    body.appendChild(footEl);
-    renderList("");
-    var searchInput=document.getElementById("nvppss_search");
-    if(searchInput)searchInput.oninput=function(){renderList(searchInput.value);};
-    var un=document.getElementById("nvppss_unlink");
-    if(un)un.onclick=function(){navSetPpssLink(ship,lineIdx,"");bg.classList.remove("open");};
-    var det=document.getElementById("nvppss_detail");
-    if(det)det.onclick=function(){
-      var p=navPpssById(cur);
-      bg.classList.remove("open");
-      if(p)openDetailDrawer("ppss",p,[{key:"navio",title:"Navio"},{key:"tipo",title:"Tipo"},{key:"numero",title:"Nº"},{key:"descricao",title:"Descrição"},{key:"omps",title:"OMPS"},{key:"ds",title:"DS"},{key:"orcamento",title:"Orçamento FR-170"},{key:"situacao",title:"Situação"}]);
+    lst("");
+    var q=body.querySelector(".vp-q");if(q)q.oninput=function(){lst(q.value);};
+    body.onclick=function(e){
+      var b=e.target.closest("button"),it=e.target.closest(".vp-i");
+      if(b&&b.dataset.nome!==undefined)navNomeiaCod(cod,eq).then(function(ok){if(ok)navOpenPpssPicker(ship,lineIdx);});
+      else if(b&&b.dataset.tira!==undefined){bg.classList.remove("open");navSetPpssLink(ship,lineIdx,"",txt);}
+      else if(b&&b.dataset.ver!==undefined){bg.classList.remove("open");openDetailDrawer("ppss",atual,[{key:"navio",title:"Navio"},{key:"tipo",title:"Tipo"},{key:"numero",title:"Nº"},{key:"descricao",title:"Descrição"},{key:"omps",title:"OMPS"},{key:"ds",title:"DS"},{key:"orcamento",title:"Orçamento FR-170"},{key:"situacao",title:"Situação"}]);}
+      else if(it&&it.classList.contains("vp-tr"))toast(navPpssMsg(),"info");
+      else if(it){bg.classList.remove("open");navSetPpssLink(ship,lineIdx,it.dataset.pid,txt);}
     };
-    bg.classList.add("open");
+    bg.classList.add("open");body.scrollTop=0;
+  }
+  async function navNomeiaCod(cod,era){
+    var n=await aaTexto("Equipamento do código "+cod,era||"",{ok:"Salvar"});
+    n=n==null?"":String(n).trim();
+    if(!n||n===era)return false;
+    var m=Object.assign({},navCods,navCodMapa(await gtj(NAV_COD_KEY)));m[cod]=n;navCods=m;
+    await pushKV("navPush",NAV_COD_KEY,{v:1,cod:m});
+    toast("✓ Nome do código "+cod+" salvo","ok");
+    if(typeof mqAtualiza==="function")mqAtualiza();
+    return true;
   }
   // Quando a célula Restrição tem mais de uma linha, mostra primeiro este seletor pra escolher
   // qual das restrições receberá o vínculo, antes de abrir a lista de PPSS.
@@ -10607,7 +10743,7 @@ var SPLASH_MIN_MS=450; // piso só para a animação de entrada não piscar; o r
     body.innerHTML=lines.map(function(ln,i){
       var pid=links[i]&&links[i].pid,p=pid?navPpssById(pid):null;
       return '<div class="ps-item" data-i="'+i+'">'+
-        '<div class="ps-main"><div class="ps-num">Restrição '+(i+1)+': '+esc(ln)+'</div>'+
+        '<div class="ps-main"><div class="ps-num">'+esc(ln)+(navEquip(ln)?' · '+esc(navEquip(ln)):'')+'</div>'+
         '<div class="ps-meta">Prazo: '+esc(prazos[i]||"—")+(p?(" · vinculado a PPSS Nº "+esc(p.numero||"—")):"")+'</div></div>'+
       '</div>';
     }).join("");
@@ -10616,10 +10752,13 @@ var SPLASH_MIN_MS=450; // piso só para a animação de entrada não piscar; o r
     });
     bg.classList.add("open");
   }
-  async function navSetPpssLink(ship,lineIdx,pid){
+  async function navSetPpssLink(ship,lineIdx,pid,txt){
     ship=navFindShip(ship.id);
     if(!ship){toast("Navio não encontrado — a tabela foi atualizada.","err");return;}
-    var lines=navSplitLines(ship.restricao);
+    var lines=navSplitLines(ship.restricao),alvo=pid&&navPpssById(pid);
+    if(navEmEdicao("vincular PPSS"))return;
+    if(txt!==undefined&&lines[lineIdx]!==txt){toast("A tabela mudou enquanto a janela estava aberta. Abra de novo.","err");return;}
+    if(pid&&(!alvo||navPpssTrava(alvo))){toast(alvo?navPpssMsg():"Este pedido não está mais na lista.","err");return;}
     navNormLinks(ship,lines);
     var by=navLinksByLine(ship);
     by.forEach(function(o,i){if(o)ship.ppssLinks[o.key].i=i;});
@@ -10952,7 +11091,7 @@ var SPLASH_MIN_MS=450; // piso só para a animação de entrada não piscar; o r
     });
     if(!rows.length){tbody.innerHTML='<tr><td colspan="6" style="text-align:center;color:var(--text3);font-style:italic">Nenhuma restrição vinculada a PPSS ainda.</td></tr>';return;}
     tbody.innerHTML=rows.map(function(r){
-      return '<tr><td>'+esc(r.navio||"—")+'</td><td>'+esc(r.restricao||"—")+'</td><td>'+esc(r.prazo||"—")+'</td>'+
+      return '<tr><td>'+esc(r.navio||"—")+'</td><td>'+esc(r.restricao||"—")+(navEquip(r.restricao)?' · '+esc(navEquip(r.restricao)):'')+'</td><td>'+esc(r.prazo||"—")+'</td>'+
         '<td>'+esc(r.p?(r.p.numero||"—"):"(não encontrado)")+'</td>'+
         '<td>'+esc(r.p?(r.p.situacao||"—"):"—")+'</td>'+
         '<td>'+(r.p?fmtBRL(moneyVal(r.p.orcamento)):"—")+'</td></tr>';
@@ -11367,17 +11506,13 @@ var SPLASH_MIN_MS=450; // piso só para a animação de entrada não piscar; o r
       return mqPisca(td&&td.closest("tr"));
     }};
   function navMqLinha(d,cod){return(d.aa_navios_ships_v1||[]).find(function(n){return n&&mqMeio(n.nome)===cod;});}
-  function navMqDescr(r,m){ // descrição da restrição pela mensagem do SIGAD; o campo com nomes não é lido
-    if(!m)return"";
-    return[m.d||m.just,m.onde,m.ini?"desde "+mqBr(m.ini):m.antiga?"mais antiga que a leitura":"",m.adiada?"prazo adiado "+mqPlural(m.adiada,"vez","vezes"):""].filter(Boolean).join(" · ");
-  }
   function navMqFicha(cod,d,t){
     var n=navMqLinha(d,cod);
     if(!n)return{linhas:["Este navio não tem linha na tabela do CONDEF."]};
     var a=mqCondef.avaliar(n,t.hoje),v=mqCondef.vigente(n,t.hoje),ls=[],msgs=mqCondef.mensagens(d.aa_navios_micondef_v1),mic=mqCondef.micRestricoes(msgs,n.id),lk=navLinksByLine(n),nt=navSplitLines(n.restricao).length;
-    var falta=a.lvad?null:mqCondef.naoAplicada(n,msgs),igual=mic.ultima&&String(mic.ultima).trim().toUpperCase()===String(v.msg||"").trim().toUpperCase();
-    ls.push((a.lvad?"LVAD · ":"")+(a.sigla?NAV_ST_LABELS[a.sigla]+(a.diasNaCondicao===null?"":" · há "+mqPlural(a.diasNaCondicao,"dia","dias")):a.bruta?"Sigla desconhecida: "+a.bruta:"CONDEF não lançado"));
-    ls.push(a.msg?"Msg "+a.msg+(a.msgIdade===null?"":" · há "+mqPlural(a.msgIdade,"dia","dias")):"Sem mensagem na tabela");
+    var falta=a.lvad?null:mqCondef.naoAplicada(n,msgs),cods=navCodMapa(d[NAV_COD_KEY]);
+    ls.push({resumo:(a.lvad?"LVAD · ":"")+(a.sigla?NAV_ST_LABELS[a.sigla].replace(/^\S+ — /,"")+(a.diasNaCondicao===null?"":" há "+mqPlural(a.diasNaCondicao,"dia","dias")):a.bruta?"Sigla desconhecida: "+a.bruta:"CONDEF não lançado"),
+      texto:a.msg?"MSG "+a.msg:"Sem mensagem na tabela"});
     var pre=null,acoes=[];
     if(falta){
       var ult=msgs.find(function(m){return m.navId===n.id&&m.dtg===falta.dtg;})||{},ops=ult.ops||[],ini=ops.filter(function(o){return o.o==="I"&&o.c;}),tira=ops.filter(function(o){return o.o==="R";}),muda=ops.filter(function(o){return o.o==="A"&&o.prev;});
@@ -11388,12 +11523,15 @@ var SPLASH_MIN_MS=450; // piso só para a animação de entrada não piscar; o r
       if(ini.length&&navSplitLines(n.restricao).indexOf(String(ini[0].c))<0){pre.restricao=String(ini[0].c);pre.prazo=ini[0].prev||"";}
     }
     if(!a.restr.length&&!a.lvad)ls.push(a.sigla==="P"?"Sem restrição":"Nenhuma restrição lançada");
-    a.restr.forEach(function(r){
-      var pid=r.i<nt&&lk[r.i]&&lk[r.i].pid,p=pid?(d.aa_ppss_v1||[]).find(function(x){return x.id===pid;}):null,dsc=igual?navMqDescr(r,mic.restr[r.txt]):"";
-      var tx=r.txt+" · "+(r.prazo?mqBr(r.prazo)+(r.dias<0||r.dias<=mqCondef.PRAZO_PERTO?" · "+mqCondef.prazoTxt(r):""):"sem prazo")+(p?" · 🔗 PPSS Nº "+(p.numero||"—"):"")+(dsc?" · "+dsc:"");
-      ls.push({icone:a.lvad||r.dias===null?"":r.dias<0?"!":r.dias<=mqCondef.PRAZO_PERTO?"◷":"",texto:tx,lanca:true,fn:r.i<nt?function(){aaNav.abrirVinculo(n.id,r.i);}:null});
+    if(a.restr.length)ls.push({secao:mqPlural(a.restr.length,"restrição","restrições")});
+    var doMeio=navPpssDoMeio(n);
+    a.restr.slice().sort(function(x,y){return(x.dias===null?1e9:x.dias)-(y.dias===null?1e9:y.dias);}).forEach(function(r){
+      var pid=r.i<nt&&lk[r.i]&&lk[r.i].pid,p=pid?navPpssById(pid):null,m=navMicDe(v,r.txt,msgs),eq=navEquip(r.txt,cods),c=navCodDe(r.txt),sg=pid||a.lvad?[]:navSugere(n,r.txt,m,doMeio,cods);
+      ls.push({cod:c||"•",texto:eq||(c?"Equipamento sem nome cadastrado":r.txt),onde:m&&m.onde||"",prazo:r.prazo?"Prazo "+mqBr(r.prazo)+(r.dias<=mqCondef.PRAZO_PERTO?" · "+mqCondef.prazoTxt(r):""):"Sem prazo",
+        cor:a.lvad||r.dias===null?"":r.dias<0?"alerta":r.dias<=mqCondef.PRAZO_PERTO?"atencao":"",
+        ppss:pid?p?"PPSS Nº "+(p.numero||"—")+(navPpssTrava(p)?" · falta atualizar para "+CUR_YEAR:p.situacao?" · "+p.situacao:""):"PPSS vinculado não está mais na lista":"Sem PPSS vinculado"+(sg.length?" · "+mqPlural(sg.length,"sugestão","sugestões"):""),
+        ligado:!!pid,lanca:true,fn:r.i<nt?function(){aaNav.abrirVinculo(n.id,r.i);}:null});
     });
-    if(a.restr.length&&!igual&&!a.lvad)ls.push(mic.ultima?"Descrição indisponível: a última leitura do SIGAD deste navio é "+mic.ultima+", diferente da Msg da tabela.":"Descrição indisponível: nenhuma mensagem deste navio na leitura do SIGAD.");
     a.agendadas.forEach(function(g){ls.push("⏳ "+(g.sigla?NAV_ST_LABELS[g.sigla]||g.sigla:"Alteração")+" vale a partir de "+mqBr(g.vigencia));});
     if(a.aplicadas)ls.push("Alteração agendada já vale: abra o CONDEF para gravar.");
     acoes.push({rotulo:falta?"Inserir alteração desta MSG":"Inserir alteração",fn:function(){aaNav.abrirAlteracao(n.id,pre);}});
@@ -11402,7 +11540,7 @@ var SPLASH_MIN_MS=450; // piso só para a animação de entrada não piscar; o r
     return{titulo:n.nome,sub:n.indicativo||"",sigla:a.sigla,linhas:ls,acoes:acoes};
   }
   mqRegistrar({aba:"condef",view:"navios",rotulo:"Condição",dono:["me-"],areas:["cais","lanchas"],tempo:true,vazio:"Sem linha no CONDEF",
-    chaves:["aa_navios_ships_v1","aa_navios_micondef_v1","aa_ppss_v1"],
+    chaves:["aa_navios_ships_v1","aa_navios_micondef_v1","aa_ppss_v1",NAV_COD_KEY],
     camada:function(d,t){return mqCondef.camada(d,t.hoje,mqMeio);},
     aoTocar:navMqFicha,
     aoChegar:function(cod){var n=navShips.find(function(s){return mqMeio(s.nome)===cod;});if(n)aaNav.irParaLinha(n.id);},
@@ -14649,6 +14787,7 @@ function openPpssKpiDrawer(navio,metric,tipo,rows){
   var PPSS_BNVC=[["Não iniciado","#8a97a8"],["Em andamento","#3b82c4"],["Aguardando material","#d99a2b"],["Paralisado","#e63946"],[PPSS_PRONTO,"#2fbf5f"]];
   var ppssAcF="",ppssAb={},ppssTudo={},ppssPrt=false; // indicador escolhido; grupos abertos; grupos com a lista inteira; imprimindo
   // no papel, todos os grupos abertos e inteiros
+  window.aaPpss={ano:function(r){return ppssAno(r);},segue:ppssAcompanha}; // o vínculo do CONDEF usa a mesma regra de ano e de "em execução"
   window.addEventListener("beforeprint",function(){if(ppssLoaded&&ppssJan!=="ped"&&document.getElementById("ppss_ano").offsetWidth){ppssPrt=true;renderPpss();}});
   window.addEventListener("afterprint",function(){if(ppssPrt){ppssPrt=false;renderPpss();}});
   function ppssEu(){return aaEu();}
