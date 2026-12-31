@@ -210,6 +210,35 @@ tr.row-info{background:color-mix(in srgb,var(--c-blue) 8%,transparent)}
 .ps-item.vp-tr:is(:hover,:active){box-shadow:none;scale:none}
 .vp-tr .ps-num,.vp-tr .ps-meta{opacity:.5}
 .ps-item.vp-eu{box-shadow:0 0 0 2px var(--c-blue) inset}
+.vp-mi{margin:0 0 14px}
+.vp-mi h4{margin:0 0 8px;font-size:var(--fs-ui);font-weight:600;color:var(--text)}
+.vp-mi figure{margin:0 0 8px;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--text) 6%,transparent)}
+.vp-mi blockquote{margin:0;font-size:var(--fs-body);line-height:1.5;color:var(--text);max-width:72ch;overflow-wrap:anywhere}
+.vp-mi blockquote+blockquote{margin-top:6px}
+.vp-mi figcaption{margin-top:6px;font-size:var(--fs-data);color:var(--text2)}
+.vp-mi summary{padding:4px 0 8px;font-size:var(--fs-sm);font-weight:600;color:var(--ink-blue);cursor:pointer}
+.cx-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr));gap:10px}
+.cx-l .ps-item{margin:0}
+.ps-item.cx{position:relative;align-items:flex-start;flex-wrap:nowrap;gap:12px;padding:12px 14px 12px 20px;text-align:left}
+.cx::before{content:"";position:absolute;left:8px;top:12px;bottom:12px;width:4px;border-radius:4px;background:var(--st,var(--border2))}
+.cx-m{flex:1;min-width:0}
+.cx-m>b{display:block;font-size:var(--fs-body);font-weight:600;line-height:1.3;color:var(--text);overflow-wrap:anywhere}
+.cx-m>span{display:block;margin-top:2px;font-size:var(--fs-data);line-height:1.45;color:var(--text2)}
+.cx-m>.al{font-weight:600;color:var(--ink-red)}.cx-m>.at{font-weight:600;color:var(--ink-amber)}.cx-m>.li{font-weight:600;color:var(--ink-blue)}
+.cx>.vp-n{min-width:46px;font-size:24px}
+.cx-s{flex:none;display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:99px;background:color-mix(in srgb,var(--st,var(--text3)) 17%,transparent);font-size:var(--fs-data);font-weight:700;color:var(--text)}
+.cx-s::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--st,var(--text3))}
+.cx-m>.cx-q{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin-top:5px;color:var(--text)}
+.cx-i{flex:none;width:26px;height:26px;color:var(--ink-blue)}
+.cx-t{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:14px;font-size:var(--fs-sm);color:var(--text2)}
+.cx-t>b{margin-right:4px;font-size:var(--fs-body);color:var(--text)}
+.cx-c{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px}
+.cx-c button{display:block;padding:9px 12px;border:1.5px solid var(--border);border-radius:14px;background:color-mix(in srgb,var(--st,transparent) 9%,transparent);font:inherit;text-align:left;color:var(--text);cursor:pointer}
+.cx-c button b{display:block;font-size:18px;line-height:1.2}
+.cx-c button span{display:block;font-size:var(--fs-data);line-height:1.3;color:var(--text2)}
+.cx-c button[aria-pressed="true"]{border-color:var(--st,var(--c-blue));background:color-mix(in srgb,var(--st,var(--c-blue)) 24%,transparent);box-shadow:0 0 0 1px var(--st,var(--c-blue)) inset}
+.cx-eq{margin-top:5px;font-size:var(--fs-data);font-weight:600;color:var(--text2)}
+.cx-eq:empty{display:none}
 .chip-btn{font-size:var(--fs-label);padding:4px 9px;border-radius:99px;border:1.5px solid var(--border);background:var(--c-100);color:var(--text2);cursor:pointer;font-weight:700}
 .chip-btn.active{color:#fff}
 /* ── FINANÇAS (licitações): KPIs clicáveis, contadores e tabelas roláveis ── */
@@ -10760,6 +10789,54 @@ var SPLASH_MIN_MS=450; // piso só para a animação de entrada não piscar; o r
     var mic=mqCondef.micRestricoes(v===undefined?mqLe("aa_navios_micondef_v1"):v,ship.id),r=mic.restr[txt]||mic.restr[navCodDe(txt)];
     return r&&mic.ultima&&String(mic.ultima).trim().toUpperCase()===String(ship.msg||"").trim().toUpperCase()?r:null;
   }
+  // O que o navio escreveu sobre a restrição, da mensagem mais nova para a que a incluiu. O campo "quem" (empresa e pessoa) não sai daqui.
+  function navMicTextos(ship,txt){
+    var c=navCodDe(txt)||txt,l=[];
+    mqCondef.mensagens(mqLe("aa_navios_micondef_v1")).filter(function(m){return m&&m.navId===ship.id&&m.efetiva!==false;}).sort(function(a,b){return new Date(a.ts)-new Date(b.ts);}).forEach(function(m){
+      (m.ops||[]).forEach(function(o){
+        if(o.c!==c)return;
+        if(o.o==="R"){l=[];return;}
+        if(o.o==="I")l=[];
+        var t=[o.d,o.restr&&String(o.d||"").indexOf(o.restr)<0?o.restr:"",o.just,o.itens?"Itens: "+o.itens:""].filter(Boolean);
+        if(t.length)l.unshift({dtg:m.dtg,dia:dstr(new Date(m.ts)),t:t,prev:o.prev||"",inclui:o.o==="I"});
+      });
+    });
+    return l;
+  }
+  function navMicHtml(ship,txt){
+    var l=navMicTextos(ship,txt),um=function(x){return'<figure>'+x.t.map(function(t){return'<blockquote>'+esc(t)+'</blockquote>';}).join("")+'<figcaption>'+esc(["MSG "+x.dtg,navFmtBR(x.dia),x.inclui?"incluiu a restrição":"",x.prev?"prazo "+navFmtBR(x.prev):""].filter(Boolean).join(" · "))+'</figcaption></figure>';};
+    return'<section class="vp-mi"><h4>Texto da MICONDEF</h4>'+(l.length?um(l[0])+(l.length>1?'<details><summary>'+(l.length===2?"Mensagem anterior":"Mensagens anteriores ("+(l.length-1)+")")+'</summary>'+l.slice(1).map(um).join("")+'</details>':''):
+      '<p class="vp-vz">O texto desta restrição ainda não está no app.'+(ship.msg&&ship.msg!=="—"?" A tabela cita a MSG "+esc(ship.msg)+".":"")+'</p>')+'</section>';
+  }
+  /* ── Peças das janelas da CONDEF: cartão do meio, selo da condição e escolha da condição ── */
+  function navStNome(k){return String(NAV_ST_LABELS[k]||k||"").replace(/^\S+ — /,"");}
+  function navStCor(k){return NAV_ST_COLORS[k]?"--st:"+NAV_ST_COLORS[k]:"";}
+  function navSelo(k){return'<span class="cx-s" style="'+navStCor(k)+'"'+(NAV_ST_LABELS[k]?' title="'+esc(NAV_ST_LABELS[k])+'"':'')+'>'+esc(k||"Sem CONDEF")+'</span>';}
+  function navCartoes(list,linha,vazio){
+    var hoje=dstr(TODAY);
+    return list.length?'<div class="cx-l">'+list.map(function(s){
+      var a=mqCondef.avaliar(s,hoje),x=linha(s,a);
+      return'<div class="ps-item cx" data-id="'+esc(s.id)+'" style="'+navStCor(a.sigla)+'"><div class="cx-m"><b>'+esc(s.nome||"—")+'</b>'+
+        '<span>'+esc([s.indicativo,a.lvad?"LVAD":"",a.sigla&&a.diasNaCondicao!==null?"há "+mqPlural(a.diasNaCondicao,"dia","dias"):""].filter(Boolean).join(" · "))+'</span>'+
+        (x?'<span'+(x.cor?' class="'+x.cor+'"':'')+'>'+esc(x.t)+'</span>':'')+'</div>'+navSelo(a.sigla)+'</div>';
+    }).join("")+'</div>':'<div class="spot-empty">'+esc(vazio)+'</div>';
+  }
+  function navLinhaRestr(s,a){
+    if(!a.restr.length)return{t:"Sem restrição lançada"};
+    var n=mqPlural(a.restr.length,"restrição","restrições");
+    return a.lvad?{t:n}:a.vencidas?{t:n+" · "+mqPlural(a.vencidas,"prazo vencido","prazos vencidos"),cor:"al"}:a.perto?{t:n+" · "+a.perto+" "+(a.perto===1?"vence":"vencem")+" em até 7 dias",cor:"at"}:{t:n};
+  }
+  // A lista (select) continua sendo o campo; os botões só a movem.
+  function navEscolhe(id,val,vazio){
+    return'<select id="'+id+'" hidden style="display:none">'+[""].concat(["P","PO","IO","IM"]).map(function(k){return'<option value="'+k+'"'+((val||"")===k?" selected":"")+'>'+esc(k||vazio)+'</option>';}).join("")+'</select>'+
+      '<div class="cx-c" role="group" data-de="'+id+'">'+[""].concat(["P","PO","IO","IM"]).map(function(k){return'<button type="button" data-v="'+k+'" style="'+navStCor(k)+'"><b>'+esc(k||"—")+'</b><span>'+esc(k?navStNome(k):vazio)+'</span></button>';}).join("")+'</div>';
+  }
+  function navEscolheLiga(body,muda){
+    var g=body.querySelector(".cx-c"),sel=document.getElementById(g.dataset.de);
+    var pinta=function(){g.querySelectorAll("button").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.v===sel.value));});muda(sel.value);};
+    g.onclick=function(e){var b=e.target.closest("button");if(b){sel.value=b.dataset.v;sel.dispatchEvent(new Event("change",{bubbles:true}));}};
+    sel.addEventListener("change",pinta);pinta();
+  }
   function navSugere(ship,txt,mic,lista,cods){
     var eq=navEquip(txt,cods),fc=mic?[mic.d,mic.just,mic.itens].filter(Boolean).join(" "):"",fo=[eq,mic&&mic.onde,!eq&&fc,!navCodDe(txt)&&txt].filter(Boolean).join(" ");
     return lista.filter(function(p){return p.situacao!=="Cancelado";}).map(function(p){var s=navParecido(fo,fc,p);return{p:p,n:s.n,por:s.por};})
@@ -10797,7 +10874,7 @@ var SPLASH_MIN_MS=450; // piso só para a animação de entrada não piscar; o r
     var so=function(l){return l.map(function(p){return{p:p};});};
     body.innerHTML='<div class="vp-h"><b class="vp-n">'+esc(cod||"•")+'</b><div><div class="vp-e">'+esc(eq||(cod?"Equipamento sem nome cadastrado":txt))+(cod?' <button type="button" class="vp-l" data-nome>'+(eq?"Corrigir nome":"Informar nome")+'</button>':'')+'</div>'+
       '<div class="ps-meta">'+esc([ship.nome,mic&&mic.onde,prazo&&prazo!=="—"?"prazo "+prazo:"sem prazo"].filter(Boolean).join(" · "))+'</div>'+
-      (mic&&(mic.d||mic.just)?'<p>'+esc([mic.d,mic.just].filter(Boolean).join(" "))+'</p>':'')+'</div></div>'+
+      '</div></div>'+navMicHtml(ship,txt)+
       (cur?'<div class="vp-at"><div><b>'+esc(atual?"Vinculado ao PPSS Nº "+(atual.numero||"—"):"Vinculado a um PPSS que não está mais na lista")+'</b>'+(atual?'<div class="ps-meta">'+esc([atual.descricao,atual.situacao].filter(Boolean).join(" · "))+'</div>'+(navPpssTrava(atual)?'<div class="vp-msg">'+esc(navPpssMsg())+'</div>':''):'')+'</div>'+
         (atual?'<button type="button" class="nv-editbtn" data-ver>Ver pedido</button>':'')+'<button type="button" class="nv-cancelbtn" data-tira>Remover vínculo</button></div>':'')+
       (lista.length>8?'<div class="fld vp-qf"><input type="text" class="vp-q" placeholder="Buscar nos pedidos deste meio" aria-label="Buscar nos pedidos deste meio"></div>':'')+'<div data-l></div>';
@@ -10838,13 +10915,14 @@ var SPLASH_MIN_MS=450; // piso só para a animação de entrada não piscar; o r
     var lines=navSplitLines(ship.restricao);
     var prazos=navSplitLines(ship.previsao);
     var links=navLinksByLine(ship);
-    body.innerHTML=lines.map(function(ln,i){
-      var pid=links[i]&&links[i].pid,p=pid?navPpssById(pid):null;
-      return '<div class="ps-item" data-i="'+i+'">'+
-        '<div class="ps-main"><div class="ps-num">'+esc(ln)+(navEquip(ln)?' · '+esc(navEquip(ln)):'')+'</div>'+
-        '<div class="ps-meta">Prazo: '+esc(prazos[i]||"—")+(p?(" · vinculado a PPSS Nº "+esc(p.numero||"—")):"")+'</div></div>'+
-      '</div>';
-    }).join("");
+    var dias={},doMeio=navPpssDoMeio(ship);
+    mqCondef.avaliar(ship,dstr(TODAY)).restr.forEach(function(r){dias[r.i]=r;});
+    body.innerHTML='<div class="cx-l">'+lines.map(function(ln,i){
+      var pid=links[i]&&links[i].pid,p=pid?navPpssById(pid):null,c=navCodDe(ln),r=dias[i],n=pid?0:navSugere(ship,ln,navMicDe(ship,ln),doMeio).length,mt=navMicTextos(ship,ln)[0];
+      return'<div class="ps-item cx" data-i="'+i+'"><b class="vp-n">'+esc(c||"•")+'</b><div class="cx-m"><b>'+esc(navEquip(ln)||(c?"Equipamento sem nome cadastrado":ln))+'</b>'+
+        '<span'+(r&&r.dias!==null?r.dias<0?' class="al"':r.dias<=mqCondef.PRAZO_PERTO?' class="at"':'':'')+'>'+esc(prazos[i]&&prazos[i]!=="—"?"Prazo "+prazos[i]+(r&&r.dias!==null&&r.dias<=mqCondef.PRAZO_PERTO?" · "+mqCondef.prazoTxt(r):""):"Sem prazo")+'</span>'+
+        '<span'+(p?' class="li"':'')+'>'+esc(p?"PPSS Nº "+(p.numero||"—")+(p.situacao?" · "+p.situacao:""):pid?"PPSS vinculado não está mais na lista":"Sem PPSS vinculado"+(n?" · "+mqPlural(n,"sugestão","sugestões"):""))+'</span>'+(mt?'<span class="cx-q">'+esc(mt.t[0])+'</span>':'')+'</div></div>';
+    }).join("")+'</div>';
     body.querySelectorAll(".ps-item").forEach(function(el){
       el.onclick=function(){bg.classList.remove("open");navOpenPpssPicker(ship,+el.dataset.i);};
     });
@@ -10905,12 +10983,7 @@ var SPLASH_MIN_MS=450; // piso só para a animação de entrada não piscar; o r
     var bg=ensureModal("nvAltShipBg","Inserir alteração — selecione o navio");
     var body=bg.querySelector(".mbody");
     var list=navShips;
-    body.innerHTML=list.length?list.map(function(s){
-      return '<div class="ps-item" data-id="'+s.id+'">'+
-        '<div class="ps-main"><div class="ps-num">'+esc(s.nome||"—")+'</div>'+
-        '<div class="ps-meta">'+[s.tipo,s.condef&&"CONDEF atual: "+s.condef].filter(Boolean).map(esc).join(" · ")+'</div></div>'+
-      '</div>';
-    }).join(""):'<div class="spot-empty">Nenhuma embarcação cadastrada.</div>';
+    body.innerHTML=navCartoes(list,navLinhaRestr,"Nenhuma embarcação cadastrada.");
     body.querySelectorAll(".ps-item").forEach(function(el){
       el.onclick=function(){bg.classList.remove("open");var ship=navFindShip(el.dataset.id);if(ship)navOpenAltTipoPicker(ship);};
     });
@@ -10924,12 +10997,11 @@ var SPLASH_MIN_MS=450; // piso só para a animação de entrada não piscar; o r
     var bg=ensureModal("nvPpssLinkShipBg","Vincular PPSS — selecione o navio");
     var body=bg.querySelector(".mbody");
     var list=navShips;
-    body.innerHTML=list.length?list.map(function(s){
-      return '<div class="ps-item" data-id="'+s.id+'">'+
-        '<div class="ps-main"><div class="ps-num">'+esc(s.nome||"—")+'</div>'+
-        '<div class="ps-meta">'+[s.tipo,s.restricao&&"Restrição: "+(navSplitLines(s.restricao)[0]||"")].filter(Boolean).map(esc).join(" · ")+'</div></div>'+
-      '</div>';
-    }).join(""):'<div class="spot-empty">Nenhuma embarcação cadastrada.</div>';
+    body.innerHTML=navCartoes(list,function(s,a){
+      if(!a.restr.length)return navLinhaRestr(s,a);
+      var n=navLinksByLine(s).filter(Boolean).length;
+      return{t:mqPlural(a.restr.length,"restrição","restrições")+" · "+(n?mqPlural(n,"vinculada","vinculadas"):"nenhuma vinculada"),cor:n?"li":""};
+    },"Nenhuma embarcação cadastrada.");
     body.querySelectorAll(".ps-item").forEach(function(el){
       el.onclick=function(){
         bg.classList.remove("open");
@@ -10949,13 +11021,9 @@ var SPLASH_MIN_MS=450; // piso só para a animação de entrada não piscar; o r
     var bg=ensureModal("nvAltShipBg","Editar períodos lançados — selecione o navio");
     var body=bg.querySelector(".mbody");
     var list=navShips.filter(function(s){return(s.condefHist||[]).some(function(h){return h.retroativo||h.pendente;});});
-    body.innerHTML=list.length?list.map(function(s){
-      var n=(s.condefHist||[]).filter(function(h){return h.retroativo||h.pendente;}).length;
-      return '<div class="ps-item" data-id="'+s.id+'">'+
-        '<div class="ps-main"><div class="ps-num">'+esc(s.nome||"—")+'</div>'+
-        '<div class="ps-meta">'+n+' período(s) lançado(s)</div></div>'+
-      '</div>';
-    }).join(""):'<div class="spot-empty">Nenhum período retroativo ou pendente lançado ainda.</div>';
+    body.innerHTML=navCartoes(list,function(s){
+      return{t:mqPlural((s.condefHist||[]).filter(function(h){return h.retroativo||h.pendente;}).length,"período lançado","períodos lançados")};
+    },"Nenhum período retroativo ou pendente lançado ainda.");
     body.querySelectorAll(".ps-item").forEach(function(el){
       el.onclick=function(){bg.classList.remove("open");var ship=navFindShip(el.dataset.id);if(ship)navOpenPeriodsList(ship);};
     });
@@ -10966,12 +11034,11 @@ var SPLASH_MIN_MS=450; // piso só para a animação de entrada não piscar; o r
     var body=bg.querySelector(".mbody");
     var entries=(ship.condefHist||[]).filter(function(h){return h.retroativo||h.pendente;}).sort(function(a,b){return a.vigencia<b.vigencia?1:-1;});
     body.innerHTML=(entries.length?entries.map(function(h){
-      return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--border);border-radius:var(--r-md);padding:9px 12px;margin-bottom:8px">'+
-        (h.pendente?'<div><b>'+esc(NAV_ST_LABELS[h.condefDepois]||h.condefDepois||"—")+'</b><br><span style="font-size:var(--fs-data);color:var(--text3)">pendente — vale a partir de '+navFmtBR(h.vigencia)+(h.obs?(" · "+esc(h.obs)):"")+'</span></div>':
-        '<div><b>'+esc(NAV_ST_LABELS[h.condicaoAnterior]||h.condicaoAnterior||"—")+'</b><br>'+
-        '<span style="font-size:var(--fs-data);color:var(--text3)">'+navFmtBR(h.vigencia)+(h.fim?(" a "+navFmtBR(h.fim)):" (sem data de retorno)")+(h.condicaoFinal?(" · retorno: "+(NAV_ST_LABELS[h.condicaoFinal]||h.condicaoFinal)):"")+(h.obs?(" · "+esc(h.obs)):"")+'</span></div>')+
-        '<button type="button" class="brestore" data-id="'+h.id+'">Editar</button>'+
-      '</div>';
+      var k=h.pendente?h.condefDepois:h.condicaoAnterior,n=h.fim?Math.round((new Date(h.fim+"T12:00:00")-new Date(h.vigencia+"T12:00:00"))/864e5):0;
+      return'<div class="ps-item cx" style="cursor:default;'+navStCor(k)+'"><div class="cx-m"><b>'+esc(navStNome(k)||"Condição não informada")+'</b>'+
+        '<span>'+(h.pendente?"Vale a partir de "+navFmtBR(h.vigencia):navFmtBR(h.vigencia)+(h.fim?" a "+navFmtBR(h.fim)+(n>0?" · "+mqPlural(n,"dia","dias"):""):" · sem data de retorno"))+'</span>'+
+        '<span>'+esc([h.msgDepois&&h.msgDepois!=="Ajuste"?"MSG "+h.msgDepois:h.msgDepois,h.restricaoAdicionada&&h.restricaoAdicionada!=="—"&&h.restricaoAdicionada!=="Ajuste"?"restrição "+h.restricaoAdicionada:"",h.condicaoFinal?"retorno em "+h.condicaoFinal:"",h.obs].filter(Boolean).join(" · "))+'</span></div>'+
+        navSelo(k)+'<button type="button" class="brestore" data-id="'+esc(h.id)+'">Editar</button></div>';
     }).join(""):'<div class="spot-empty">Nenhum período retroativo ou pendente lançado para este navio.</div>')+regFicha(["aa_navios_ships_v1"],ship.id,ship.nome);
     body.querySelectorAll("button[data-id]").forEach(function(b){
       b.onclick=function(){
@@ -10988,17 +11055,10 @@ var SPLASH_MIN_MS=450; // piso só para a animação de entrada não piscar; o r
   function navOpenAltTipoPicker(ship){
     var bg=ensureModal("nvAltTipoBg","Inserir alteração — "+(ship.nome||"—"));
     var body=bg.querySelector(".mbody");
-    body.innerHTML=
-      '<div style="display:flex;flex-direction:column;gap:10px">'+
-        '<button type="button" class="ps-item" id="nva_tipo_nova" style="text-align:left;cursor:pointer">'+
-          '<div class="ps-main"><div class="ps-num">Nova alteração</div>'+
-          '<div class="ps-meta">A CONDEF muda a partir de hoje (ou de uma data futura) — atualiza a tabela.</div></div>'+
-        '</button>'+
-        '<button type="button" class="ps-item" id="nva_tipo_retro" style="text-align:left;cursor:pointer">'+
-          '<div class="ps-main"><div class="ps-num">Alteração retroativa</div>'+
-          '<div class="ps-meta">Uma condição com data de início no passado — entra na Timeline e no Relatório, sem alterar o estado atual da tabela.</div></div>'+
-        '</button>'+
-      '</div>';
+    var ic=function(d){return'<svg class="cx-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';};
+    body.innerHTML='<div class="cx-t"><b>'+esc(ship.nome||"—")+'</b>Hoje: '+navSelo(ship.condef)+'</div><div class="cx-l">'+
+      '<button type="button" class="ps-item cx" id="nva_tipo_nova" style="--st:var(--c-blue)">'+ic('<path d="M5 12h14M13 6l6 6-6 6"/>')+'<div class="cx-m"><b>Nova alteração</b><span>Vale de hoje ou de uma data futura. Muda a tabela.</span></div></button>'+
+      '<button type="button" class="ps-item cx" id="nva_tipo_retro" style="--st:var(--c-500)">'+ic('<path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4h4M12 8v4l3 2"/>')+'<div class="cx-m"><b>Alteração retroativa</b><span>Começou no passado. Entra na Timeline e no Relatório, sem mudar a tabela.</span></div></button></div>';
     document.getElementById("nva_tipo_nova").onclick=function(){bg.classList.remove("open");navOpenAltForm(ship,null,"nova");};
     document.getElementById("nva_tipo_retro").onclick=function(){bg.classList.remove("open");navOpenAltForm(ship,null,"retroativo");};
     bg.classList.add("open");
@@ -11011,22 +11071,18 @@ var SPLASH_MIN_MS=450; // piso só para a animação de entrada não piscar; o r
     var body=bg.querySelector(".mbody");
     var todayStr=dstr(TODAY);
     var fields=isRetro?(
+        '<div class="fld full"><label>Condição CONDEF</label>'+navEscolhe("nva_condicaoAnterior",editEntry&&editEntry.condicaoAnterior,"Não informada")+'</div>'+
         '<div class="fld"><label>Data de início</label><input type="date" id="nva_vigencia" value="'+(editEntry?editEntry.vigencia:"")+'"></div>'+
-        '<div class="fld"><label>Condição CONDEF</label><select id="nva_condicaoAnterior"><option value="">—</option>'+
-          ["P","PO","IO","IM"].map(function(k){return '<option value="'+k+'"'+(editEntry&&editEntry.condicaoAnterior===k?" selected":"")+'>'+esc(NAV_ST_LABELS[k])+'</option>';}).join("")+
-        '</select></div>'+
         '<div class="fld full" style="font-size:var(--fs-data);color:var(--text3)">A condição vale a partir da data de início e permanece até uma alteração mais recente (sem data de retorno).</div>'
       ):(
-        '<div class="fld"><label>Nova condição CONDEF</label><select id="nva_condef"><option value="">Manter atual</option>'+
-          ["P","PO","IO","IM"].map(function(k){return '<option value="'+k+'"'+(editEntry&&editEntry.condefDepois===k?" selected":"")+'>'+esc(NAV_ST_LABELS[k])+'</option>';}).join("")+
-        '</select></div>'+
+        '<div class="fld full"><label>Nova condição CONDEF</label>'+navEscolhe("nva_condef",editEntry&&editEntry.condefDepois,"Manter a atual")+'</div>'+
         '<div class="fld"><label>Data de início</label><input type="date" id="nva_vigencia" value="'+(editEntry?editEntry.vigencia:todayStr)+'"></div>'+
         '<div class="fld full" style="font-size:var(--fs-data);color:var(--text3)">A nova condição já vale a partir da própria data de início informada.</div>'
       );
     body.innerHTML=
-      '<div style="font-size:var(--fs-sm);color:var(--text2);margin-bottom:10px">Embarcação: <b>'+esc(ship.nome||"—")+'</b> · CONDEF atual: <b>'+esc(ship.condef||"—")+'</b></div>'+
+      '<div class="cx-t"><b>'+esc(ship.nome||"—")+'</b>Hoje: '+navSelo(ship.condef)+'<span data-vira style="display:contents"></span></div>'+
       '<div class="mgrid">'+fields+
-        '<div class="fld full"><label>Nova restrição (opcional)</label><input id="nva_restricao" placeholder="Ex.: 200/931" value="'+esc(editEntry&&editEntry.restricaoAdicionada!=="—"?editEntry.restricaoAdicionada:"")+'"></div>'+
+        '<div class="fld full"><label>Nova restrição (opcional)</label><input id="nva_restricao" placeholder="Ex.: 200/931" value="'+esc(editEntry&&editEntry.restricaoAdicionada!=="—"?editEntry.restricaoAdicionada:"")+'"><div class="cx-eq" id="nva_eq"></div></div>'+
         '<div class="fld"><label>MSG *</label><input id="nva_msg" placeholder="Ex.: P031423Z/JUL/2026" value="'+esc(editEntry?editEntry.msgDepois:"")+'"></div>'+
         '<div class="fld"><label>Prazo da restrição</label><input type="date" id="nva_prazo" value="'+(editEntry?editEntry.prazo:"")+'"></div>'+
         '<div class="fld full"><label>Observação (histórico)</label><input id="nva_obs" placeholder="Opcional" value="'+esc(editEntry?editEntry.obs:"")+'"></div>'+
@@ -11036,6 +11092,9 @@ var SPLASH_MIN_MS=450; // piso só para a animação de entrada não piscar; o r
         (isEdit?'<button class="brestore danger" id="nva_del">Excluir período</button>':'')+
         '<span style="display:flex;gap:8px"><button class="bcancel" id="nva_cancel">Cancelar</button><button class="bsave" id="nva_save">Salvar</button></span>'+
       '</div>';
+    navEscolheLiga(body,function(v){body.querySelector("[data-vira]").innerHTML=!isRetro&&v&&v!==ship.condef?"→ "+navSelo(v):"";});
+    var rs=document.getElementById("nva_restricao"),eqs=function(){document.getElementById("nva_eq").textContent=(rs.value.match(/\d{3}/g)||[]).map(function(c){return c+" "+(navEquip(c)||"sem nome cadastrado");}).join(" · ");};
+    rs.addEventListener("input",eqs);rs.addEventListener("change",eqs);eqs();
     document.getElementById("nva_cancel").onclick=function(){bg.classList.remove("open");};
     document.getElementById("nva_save").onclick=function(){navSaveAlteracao(ship,bg,editEntry,tipo);};
     if(isEdit)document.getElementById("nva_del").onclick=function(){navDeleteAlteracao(ship,editEntry,bg);};
@@ -11588,7 +11647,7 @@ var SPLASH_MIN_MS=450; // piso só para a animação de entrada não piscar; o r
       var s=navFindShip(id);if(!s||navEmEdicao("inserir uma alteração"))return;
       if(!pre){navOpenAltTipoPicker(s);return;}
       navOpenAltForm(s,null,"nova");
-      Object.keys(pre).forEach(function(k){var e=document.getElementById("nva_"+k);if(e&&pre[k])e.value=pre[k];});
+      Object.keys(pre).forEach(function(k){var e=document.getElementById("nva_"+k);if(e&&pre[k]){e.value=pre[k];e.dispatchEvent(new Event("change",{bubbles:true}));}});
     },
     abrirPeriodos:function(id){var s=navFindShip(id);if(s&&!navEmEdicao("editar os períodos lançados"))navOpenPeriodsList(s);},
     abrirVinculo:function(id,i){var s=navFindShip(id);if(s&&!navEmEdicao("vincular PPSS"))navOpenPpssPicker(s,i);},
