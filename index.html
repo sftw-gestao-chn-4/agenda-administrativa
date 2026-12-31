@@ -4325,7 +4325,7 @@ function aaPintaPermissoes(){
   Object.keys(V).forEach(function(a){
     var w=document.getElementById(V[a]),so=aaVe(a)&&!aaEdita(a),h=w&&w.querySelector("header"),f=w&&w.querySelector(".aa-sover");if(!w)return;
     w.classList.toggle("so-ver",so);
-    if(so&&!f&&h){f=document.createElement("div");f.className="aa-sover";f.textContent="Você só visualiza esta aba."+(a==="agenda"&&aaMilitar()?" Nas fainas delegadas a você, marque o andamento.":"");h.insertAdjacentElement("afterend",f);}else if(!so&&f)f.remove();
+    if(so&&!f&&h){f=document.createElement("div");f.className="aa-sover";f.textContent="Você só visualiza esta aba."+(a==="agenda"&&aaMilitar()?" Nas fainas delegadas a você, marque o andamento.":a==="pessoal"&&["meios","adm","fin"].some(function(d){return aaEdita("pessoal_"+d);})?" Os pedidos da sua divisão, você decide no quadro abaixo.":"");h.insertAdjacentElement("afterend",f);}else if(!so&&f)f.remove();
   });
 }
 // Gravação sem permissão não sai, e a tela volta ao que está no servidor. Rotina automática (sem clique) é barrada calada.
@@ -19371,7 +19371,7 @@ function pessoalAnosGravados(){
     }
     return cmpAntiguidade(a,b); // sem filtro ativo: ordem natural = antiguidade
   }
-  function pessoalSortedRows(){return pessoalViewRows().slice().sort(pessoalCompare);}
+  function pessoalSortedRows(){var h=dstr(new Date());return pessoalViewRows().filter(function(r){var e=embarqueDs(r.nome||"");return!e||e<=h;}) /* quem ainda não embarcou só aparece em Editar tabela */.sort(pessoalCompare);}
   var feriasFormState={categoria:"ferias",subtipo:"previsao",editId:null},feriasEditTipo=null,feriasEditSub=null;
 
   async function pessoalLoad(keepCycle){
@@ -19650,7 +19650,7 @@ function pessoalAnosGravados(){
   // Disponibilidade/Período consideram só afastamentos REAIS em curso hoje (gozo de férias, destaques,
   // LTS, dispensa, licença). Previsão de férias não conta — é planejamento futuro, não afastamento
   // efetivo. Assim que o período lançado no Calendário termina, volta sozinho pra A bordo / "-".
-  // Status: A bordo, Licença, Férias ou LTS (o tipo exato fica no calendário). Mesma regra de aa_lic_status() no banco.
+  // Status: A bordo, Licença, Férias, LTS ou Destaque (o tipo exato fica no calendário). Mesma regra de aa_lic_status() no banco.
   function pessoalDivFora(r){var n=aaNome(r&&r.divisao);return n==="LTS"?"LTS":n==="LSAM"?"Licença":"";}
   function pessoalStatusOf(nome){
     var todayStr=dstr(new Date());
@@ -19661,7 +19661,7 @@ function pessoalAnosGravados(){
       return f.categoria==="ferias"?f.tipo==="gozo":true;
     });
     if(!entry){var mr=pessoalRows.find(function(x){return x.nome===nome;}),mt=mr?pdlStatus(mr.id):"";return{label:pessoalDivFora(mr)||(/tempo/.test(mt)?mt:"A bordo"),periodo:"-"};}
-    var label=entry.categoria==="ferias"?"Férias":entry.categoria==="lts"||entry.categoria==="dispensa"?"LTS":"Licença";
+    var label=entry.categoria==="ferias"?"Férias":entry.categoria==="lts"||entry.categoria==="dispensa"?"LTS":entry.categoria==="curso"||entry.categoria==="comissao"?"Destaque":"Licença";
     var periodo=entry.inicio.split("-").reverse().join("/")+" a "+entry.fim.split("-").reverse().join("/");
     return{label:label,periodo:periodo};
   }
@@ -19845,12 +19845,12 @@ function pessoalAnosGravados(){
     var days=[];
     for(var d=1;d<=lastDay;d++){
       var dt=new Date(y,m,d),ds=dstr(dt);
-      var indispo=pessoalRows.filter(function(r){return !!pessoalDivFora(r)||!!dayInfo(r.nome||"",ds).st;}).length;
-      days.push({d:d,disp:total-indispo,total:total,isToday:dt.getTime()===TODAY.getTime()});
+      var tot=0,disp=0;pessoalRows.forEach(function(r){var st=dayInfo(r.nome||"",ds).st;if(st==="fpreembarque")return;tot++;if(!st&&!pessoalDivFora(r))disp++;}); // antes do embarque não conta
+      days.push({d:d,disp:disp,total:tot,isToday:dt.getTime()===TODAY.getTime()});
     }
     var max=total;
     box.innerHTML='<div style="display:flex;gap:3px;align-items:flex-end;height:90px">'+days.map(function(x){
-      var pct=Math.round(x.disp/max*100);
+      var pct=x.total?Math.round(x.disp/x.total*100):0;
       var color=pct>=70?"var(--c-teal)":(pct>=40?"var(--c-amber)":"var(--c-red)");
       /* O número vai DENTRO da barra e acompanha o topo do preenchimento — fora dali ele
          encostava no dia do mês e os dois se confundiam. Fica logo ACIMA do topo enquanto
