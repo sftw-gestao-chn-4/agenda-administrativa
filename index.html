@@ -15472,6 +15472,7 @@ function openPpssKpiDrawer(navio,metric,tipo,rows){
     ppssFiltra(nome);ppssLeva(ppssRows.filter(ppssBate));renderPpss();mqRefiltrar("ppss");
     var w=document.getElementById({ac:"ppss_p_ac",rn:"ppss_p_rn"}[ppssJan]||"ppss_worklist");if(w)w.scrollIntoView({block:ppssJan==="ped"?"center":"start"});
   }
+  var ppssMqTudo=""; // meio com a lista inteira aberta na janela da maquete
   function ppssMqFicha(id,d,t){
     var a=ppssCamada(d,t,null).alvos[id],nome=ppssMqNome(id),p=t.hoje.split("-"),hoje=new Date(+p[0],+p[1]-1,+p[2]);
     if(!a||!nome)return{linhas:["Nenhum pedido"]};
@@ -15485,12 +15486,12 @@ function openPpssKpiDrawer(navio,metric,tipo,rows){
       ls.push({html:'<div class="cg"><div class="cg-n"><div><small>Em aberto</small><b>'+ab.length+' <u>'+(ab.length===1?"pedido":"pedidos")+'</u></b></div><div><small>Orçado em aberto</small><b style="font-size:17px;padding-top:4px">'+fmtBRLFull(tot)+'</b></div></div>'+
         '<div class="cg-fu" role="img" aria-label="'+esc(a.resumo)+'">'+a.barra.filter(function(x){return x[1];}).map(function(x){return'<i style="flex:'+x[1]+';background:'+PPSS_LEGENDA.find(function(y){return y[0]===x[0];})[2]+'"></i>';}).join("")+'</div>'+
         '<div class="cg-lg">'+a.barra.map(function(x){return'<span'+(x[1]?'':' class="z"')+'><i style="background:'+PPSS_LEGENDA.find(function(y){return y[0]===x[0];})[2]+'"></i><b>'+x[1]+'</b>'+PPSS_ROT[x[0]]+'</span>';}).join("")+'</div></div>'},{html:mqAvisos(av)});
-      // do mais parado para o menos; os sem data por último
-      var ord=ab.map(function(r){return{r:r,d:ppssDias(r,hoje)};}).sort(function(x,y){return(y.d===null?-1:y.d)-(x.d===null?-1:x.d);}),sd=ord.filter(function(x){return x.d===null;}).length;
-      ls.push({secao:"Parados há mais tempo"},{classe:"cg cg-al",grupo:ord.slice(0,5).map(function(x){var r=x.r;return{dica:"Abrir o pedido "+ppssRef(r)+": "+(r.descricao||"sem descrição"),
-        html:'<div class="cg-pd" style="--pt:'+ppssSituColor(r)+'"><div class="nm"><b>'+esc(r.descricao||"Sem descrição")+'</b><small>'+esc(ppssRef(r))+' · '+PPSS_ROT[ppssStatusKey(r)]+'</small>'+(links[r.id]||[]).map(function(l){return'<small class="li">restrição '+esc(l.cod)+', '+esc(l.prazoTxt)+'</small>';}).join("")+'</div><div class="q"><b>'+(x.d===null?"—":x.d)+'</b><small>'+(x.d===null?"sem data":x.d===1?"dia":"dias")+'</small></div></div>',
-        fn:function(){mqNaAba("ppss",function(){ppssFicha(ppssAcha(r.id));});}};})});
-      if(ord.length>5||sd)ls.push({texto:[ord.length>5?"Mais "+(ord.length-5)+" na lista":"",sd?sd+" sem data de mensagem":""].filter(Boolean).join(" · "),fn:abre(function(){ppssFocar(nome);})});
+      // os com recurso indicado: primeiro o que só falta o satisfeito, depois do maior valor para o menor
+      var ri=ab.filter(function(r){return ppssStatusKey(r)==="rec";}).sort(function(x,y){return ppssPronto(y)-ppssPronto(x)||ppssRecIndVal(y)-ppssRecIndVal(x);}),vis=ri.length>8&&ppssMqTudo!==id?ri.slice(0,5):ri;
+      ls.push({secao:"Com recurso indicado"},ri.length?{classe:"cg cg-al",grupo:vis.map(function(r){var dd=ppssDias(r,hoje),v=ppssRecIndVal(r);return{dica:"Abrir o pedido "+ppssRef(r)+": "+(r.descricao||"sem descrição"),
+        html:'<div class="cg-pd" style="--pt:'+ppssSituColor(r)+'"><div class="nm"><b>'+esc(r.descricao||"Sem descrição")+'</b><small>'+esc(ppssRef(r))+'</small><small>'+(ppssPronto(r)?"Terminado, falta o satisfeito":dd===null?"Sem data de mensagem":"Última mensagem "+(dd?"há "+mqPlural(dd,"dia","dias"):"hoje"))+'</small>'+(links[r.id]||[]).map(function(l){return'<small class="li">restrição '+esc(l.cod)+', '+esc(l.prazoTxt)+'</small>';}).join("")+'</div><div class="q"><b style="font-size:15px">'+(v?fmtBRLFull(v):"—")+'</b><small>'+(v?"indicados":"sem valor")+'</small></div></div>',
+        fn:function(){mqNaAba("ppss",function(){ppssFicha(ppssAcha(r.id));});}};})}:{texto:"Nenhum pedido em aberto tem recurso indicado."});
+      if(vis.length<ri.length)ls.push({texto:"Mostrar os outros "+(ri.length-vis.length),fn:function(){ppssMqTudo=id;mqPintaPainel("ppss");}});
     }else ls.push({html:cgEstado(a.nivel==="bom"?"certo":"dia",a.nivel==="bom"?CG_COR.bom:["var(--border2)","var(--text2)"],a.nivel==="sem-dado"?"Nenhum pedido":a.nivel==="bom"?"Tudo concluído":"Nenhum em aberto",a.nivel==="sem-dado"?"":a.texto)});
     return{titulo:(mqCurto(id)||nome)+" · pedidos de serviço",nivel:a.nivel,linhas:ls,acoes:a.nivel==="sem-dado"?[]:[{rotulo:"Ver na lista",ver:true,fn:abre(function(){ppssFocar(nome);})},
       {rotulo:"Memória de cálculo",ver:true,fn:abre(function(){openPpssKpiDrawer(nome,"orcado",ppssFlt.tipo||(ab.some(function(r){return r.tipo==="Programada";})?"Programada":"Corrente"),ppssValem(ppssRows).rows);})}]};
