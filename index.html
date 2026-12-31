@@ -4258,7 +4258,7 @@ function aaIsAdmin(){return!!(aaSession&&aaSession.role==="admin");}
    (project-files permissoes/permissoes.sql); aqui a tela só acompanha. Aba nova ou chave de prefixo novo precisa entrar
    em aa_aba() no banco E em aaAbaDe aqui: até lá, conta restrita não a vê. */
 var AA_DIV={"Divisão de Meios":"agenda_meios","Divisão de Administração":"agenda_adm","Divisão de Finanças":"agenda_fin"}; // a Agenda tem um nível por divisão; divisão nova entra aqui e em aa_div() no banco
-var AA_ABAS=[["agenda_meios","Agenda: Meios"],["agenda_adm","Agenda: Administração"],["agenda_fin","Agenda: Finanças"],["pessoal","Pessoal: Departamento inteiro"],["pessoal_meios","Pessoal: Meios e AvB"],["pessoal_adm","Pessoal: Administração"],["pessoal_fin","Pessoal: Finanças"],["pessoal_chefe","Pessoal: pedidos ao Chefe de Departamento"],["navios","CONDEF e Comissões"],["clg","CLG"],["horas","Horas de motores"],["ppss","PPSS"],["garagem","Garagem"],["obras","Obras OM"],["licitacoes","Finanças"]];
+var AA_ABAS=[["agenda_meios","Agenda: Meios"],["agenda_adm","Agenda: Administração"],["agenda_fin","Agenda: Finanças"],["pessoal","Pessoal: Departamento inteiro"],["pessoal_meios","Pessoal: Meios e AvB"],["pessoal_adm","Pessoal: Administração"],["pessoal_fin","Pessoal: Finanças"],["pessoal_chefe","Pessoal: pedidos ao Chefe de Departamento"],["pessoal_02","Pessoal: 02, assume na ausência do Chefe"],["navios","CONDEF e Comissões"],["clg","CLG"],["horas","Horas de motores"],["ppss","PPSS"],["garagem","Garagem"],["obras","Obras OM"],["licitacoes","Finanças"]];
 var AA_PREFIXO={ag_:"agenda",aa_pessoal_:"pessoal",aa_navios_:"navios",aa_clg_:"clg",aa_horas_:"horas",aa_ppss_:"ppss",aa_vtr_:"garagem",aa_obras_:"obras",aa_lic_:"licitacoes"};
 function aaPerm(){return aaSession&&aaSession.role!=="admin"&&aaSession.permissoes||null;} // null = acesso total
 function aaNivel(aba){
@@ -4294,7 +4294,7 @@ function aaVe(aba){return!!aaNivel(aba);}
 function aaEdita(aba){return aaNivel(aba)==="editar";}
 // Encarregado edita em Pessoal só a própria divisão (Meios leva AvB); null = sem esse limite. Mesma regra de aa_pes_limite() e aa_lic_div() no banco.
 function aaPesDivs(){if(!aaPerm()||!aaEdita("pessoal")||aaEdita("pessoal_chefe"))return null;var l=["meios","adm","fin"].filter(function(d){return aaEdita("pessoal_"+d);});return l.length?l:null;}
-function aaPesMeu(r){var l=aaPesDivs(),n=aaNome(r&&r.divisao);return!l||l.indexOf(n==="AVB"||/MEIOS/.test(n)?"meios":/FINANCAS|INTENDENCIA/.test(n)?"fin":/ADMINISTRACAO/.test(n)?"adm":"")>=0;}
+function aaPesMeu(r){var l=aaPesDivs(),n=aaNome(r&&r.divisao);return!l||aaNome(r&&r.funcao).indexOf("CHEFE DE DEPARTAMENTO")!==0&&!(pdl.d&&pdl.d.fixos||[]).some(function(i){return r&&i===r.id;})&&l.indexOf(n==="AVB"||/MEIOS/.test(n)?"meios":/FINANCAS|INTENDENCIA/.test(n)?"fin":/ADMINISTRACAO/.test(n)?"adm":"")>=0;}
 function aaAbaDe(k){for(var p in AA_PREFIXO)if(k.indexOf(p)===0)return AA_PREFIXO[p];return"";}
 function aaAbaTrilha(sc){
   sc=String(sc||"");
@@ -4332,7 +4332,7 @@ function aaPintaPermissoes(){
   Object.keys(V).forEach(function(a){
     var w=document.getElementById(V[a]),so=aaVe(a)&&!aaEdita(a),lim=a==="pessoal"&&!!aaPesDivs(),h=w&&w.querySelector("header"),f=w&&w.querySelector(".aa-sover");if(!w)return;
     w.classList.toggle("so-ver",so);
-    if((so||lim)&&!f&&h){f=document.createElement("div");f.className="aa-sover";f.textContent=lim?"Você vê o Departamento inteiro e edita só os militares da sua divisão.":"Você só visualiza esta aba."+(a==="agenda"&&aaMilitar()?" Nas fainas delegadas a você, marque o andamento.":a==="pessoal"&&["meios","adm","fin"].some(function(d){return aaEdita("pessoal_"+d);})?" Os pedidos da sua divisão, você decide no quadro abaixo.":"");h.insertAdjacentElement("afterend",f);}else if(!so&&!lim&&f)f.remove();
+    if((so||lim)&&!f&&h){f=document.createElement("div");f.className="aa-sover";f.textContent=lim?"Você vê o Departamento inteiro e edita só os militares "+(aaPesDivs().length>1?"das divisões por que responde hoje.":"da sua divisão."):"Você só visualiza esta aba."+(a==="agenda"&&aaMilitar()?" Nas fainas delegadas a você, marque o andamento.":a==="pessoal"&&["meios","adm","fin"].some(function(d){return aaEdita("pessoal_"+d);})?" Os pedidos da sua divisão, você decide no quadro abaixo.":"");h.insertAdjacentElement("afterend",f);}else if(!so&&!lim&&f)f.remove();
   });
 }
 // Gravação sem permissão não sai, e a tela volta ao que está no servidor. Rotina automática (sem clique) é barrada calada.
@@ -4371,7 +4371,7 @@ function aaSessionFromAuth(j){
     user_id:(j.user&&j.user.id)||prevId||"",
     role:prevRole||"",
     permissoes:aaSession&&aaSession.permissoes||null,
-    militar:aaMilitar()
+    militar:aaMilitar(),acumula:aaSession&&aaSession.acumula||[]
   };
 }
 
@@ -4433,6 +4433,14 @@ async function aaLoadRole(){
     if(r.status===400)r=await fetch(url,sbTimed({headers:sbHeaders()})); // banco ainda sem a coluna de permissões
     if(!r.ok)return; // tabela ainda não existe (404) → segue como operador
     var rows=await r.json();
+    // Substituição por ausência (aa_responde no banco): o que vale hoje é o acesso da conta mais o de quem ela substitui.
+    var ac={};
+    if(rows[0]){
+      var ra=await fetch(SB_URL+"/rest/v1/rpc/acesso_hoje",sbTimed({method:"POST",headers:sbHeaders({"Content-Type":"application/json"}),body:"{}"}));
+      if(ra.ok)ac=await ra.json()||{};else if(ra.status!==404&&ra.status!==400)return; // 404: banco ainda sem a substituição. Outra falha: fica como estava
+      if(rows[0].role!=="admin"&&rows[0].permissoes&&ac.permissoes)rows[0].permissoes=ac.permissoes;
+    }
+    aaSession.acumula=ac.acumula||[];
     aaSession.role=(rows[0]&&rows[0].role)||"operador";aaSession.permissoes=(rows[0]&&rows[0].permissoes)||null;aaSession.militar=(rows[0]&&rows[0].militar)||"";aaSession.om=!!(rows[0]&&rows[0].om);if(!aaVeOm())await mqTiraOm();
     var mudou=JSON.stringify([aaPerm(),aaMilitar(),aaSession.om])!==antes;
     try{localStorage.setItem(AA_SESS_KEY,JSON.stringify(aaSession));}catch(e){}
@@ -4443,6 +4451,9 @@ async function aaLoadRole(){
 }
 var aaPapelT=Date.now();
 document.addEventListener("visibilitychange",function(){if(document.hidden||!aaLoggedIn()||uiBusy()||bk!=="supabase"||Date.now()-aaPapelT<300000)return;aaPapelT=Date.now();aaLoadRole();});
+setInterval(function(){if(document.hidden||!aaLoggedIn()||uiBusy()||bk!=="supabase"||Date.now()-aaPapelT<1200000)return;aaPapelT=Date.now();aaLoadRole();},60000); // a substituição começa e termina com o dia, mesmo com a tela aberta
+var AA_PAPEL={chefe:"Chefe de Departamento",meios:"Encarregado de Meios",fin:"Encarregado de Finanças",adm:"Encarregado de Administração"};
+function aaAcumula(){return(aaSession&&aaSession.acumula||[]).map(function(x){return[AA_PAPEL[x.papel]||x.papel,(x.de?"No lugar de "+x.de:"Titular ausente")+(x.ate?", até "+x.ate.split("-").reverse().join("/"):"")];});}
 
 async function aaLogout(){
   await aaDrain();
@@ -4643,7 +4654,7 @@ async function aaPermAbre(id,email){
     '<div class="fld"><label for="pm_perfil">Perfil</label><select id="pm_perfil">'+aaPerfilOpcoes("Sem perfil",u.perfil)+'</select></div>'+
     '<p class="aa-pm-a" id="pm_aj" aria-live="polite"></p>'+aaPmTabela(u.permissoes)+
     '<label style="display:flex;gap:10px;align-items:flex-start;margin:14px 0 10px"><input type="checkbox" id="pm_om"'+(om?" checked":"")+(om===null?" disabled":"")+'><span><b>Maquete: ver a OM inteira</b><br>Mostra todos os prédios na aba Obras OM, que também precisa estar liberada. Acesso total não inclui: sem marcar aqui, só o administrador vê.'+(om===null?" <b>Falta rodar o arquivo maquete-om.sql no Supabase.</b>":"")+'</span></label>'+
-    '<p class="aa-pm-n">Pessoal: todo militar com a conta ligada faz pedidos e vê o status da própria divisão sem liberar nada aqui. Nas linhas por divisão, "Só ver" mostra o status dela e "Editar" faz a conta decidir os pedidos, com o motivo. Na linha do Chefe de Departamento, "Editar" decide só os pedidos endereçados a ele. "Departamento inteiro" abre a tabela, as férias e os afastamentos de todos.<br>Faina delegada a um militar de outra divisão aparece para ele sem mexer aqui, se a conta estiver ligada a ele no botão Militar.<br>Acumula função? Libere também a Agenda da outra divisão: a conta passa a ver ou editar as fainas dela.<br>Cada faina do Mural fica com a divisão de quem propôs; quem deve realizar vê a faina mesmo sendo de outra divisão. As lançadas por quem tem acesso total só aparecem para quem vê as três divisões.<br>Hoje, busca e passagem de função mostram só o que vem das abas liberadas. Importar aparece para quem edita Horas, CLG, PPSS ou CONDEF.<br>CLG e Horas usam as comissões do CONDEF: sem ver o CONDEF, a pessoa não importa planilhas dessas duas abas.<br>Quem vê Agenda ou Obras recebe posto, nome e divisão dos militares, para escolher o responsável.<br>Finanças: tirar o acesso esconde a aba, mas as atas ficam no arquivo público do app.</p>'+
+    '<p class="aa-pm-n">Pessoal: todo militar com a conta ligada faz pedidos e vê o status da própria divisão sem liberar nada aqui. Nas linhas por divisão, "Só ver" mostra o status dela e "Editar" faz a conta decidir os pedidos, com o motivo. Na linha do Chefe de Departamento, "Editar" decide só os pedidos endereçados a ele. A linha 02 marca quem assume o lugar do Chefe na ausência dele; Encarregado ausente é substituído sozinho pelo Encarregado presente mais antigo, e na falta de todos, pelo Chefe. Vale para o app todo, enquanto durar o afastamento lançado em Pessoal. "Departamento inteiro" abre a tabela, as férias e os afastamentos de todos.<br>Faina delegada a um militar de outra divisão aparece para ele sem mexer aqui, se a conta estiver ligada a ele no botão Militar.<br>Acumula função? Libere também a Agenda da outra divisão: a conta passa a ver ou editar as fainas dela.<br>Cada faina do Mural fica com a divisão de quem propôs; quem deve realizar vê a faina mesmo sendo de outra divisão. As lançadas por quem tem acesso total só aparecem para quem vê as três divisões.<br>Hoje, busca e passagem de função mostram só o que vem das abas liberadas. Importar aparece para quem edita Horas, CLG, PPSS ou CONDEF.<br>CLG e Horas usam as comissões do CONDEF: sem ver o CONDEF, a pessoa não importa planilhas dessas duas abas.<br>Quem vê Agenda ou Obras recebe posto, nome e divisão dos militares, para escolher o responsável.<br>Finanças: tirar o acesso esconde a aba, mas as atas ficam no arquivo público do app.</p>'+
     '<div class="aa-admin-row" style="justify-content:flex-end;margin-top:14px"><button type="button" class="btn" id="pm_nao">Cancelar</button><button type="button" class="btn primary" id="pm_ok">Salvar permissões</button></div>';
   var sel=b.querySelector("#pm_perfil"),aj=b.querySelector("#pm_aj");
   function marca(){
@@ -20433,6 +20444,7 @@ function pdlPinta(){
     var at=ch.find(function(c){return pdl.flt?c[0]===pdl.flt:c[2].length&&c[0]!=="hist"&&c[0]!=="ant";})||ch[0],n=seus.length;
     h='<div class="spot-section"><div class="spot-head"><h2>Pedidos de licença</h2><span class="sh-count">'+(d.decide?n+" para decidir":vivos.length+(vivos.length===1?" pedido":" pedidos"))+"</span>"+(d.mil?'<button type="button" class="spot-add" data-pdl="novo">+ Novo pedido</button>':"")+"</div>"+
       (d.sem&&d.sem.length?'<p class="pdl-av"><b>Sem encarregado com conta:</b> '+esc(d.sem.join(", "))+". Os pedidos destas divisões vão para "+(d.temchefe?"o Chefe de Departamento":"quem tem acesso total")+".</p>":"")+
+      aaAcumula().map(function(x){return'<p class="pdl-av"><b>Hoje você também responde como '+esc(x[0])+".</b> "+esc(x[1])+".</p>";}).join("")+
       (d.mil?"":'<p class="pdl-av">Para fazer pedidos, esta conta precisa estar ligada a um militar em Configurações.</p>')+(pdl.erro?'<p class="pdl-av">'+esc(pdl.erro)+"</p>":"")+
       (ch.length>1?'<div class="mu-filtros">'+ch.map(function(c){return'<button type="button" class="chip-btn'+(c===at?" active":"")+'" data-pdlf="'+c[0]+'" aria-pressed="'+(c===at)+'">'+c[1]+" ("+c[2].length+")</button>";}).join("")+"</div>":"")+
       '<div class="spot-body">'+(at&&at[2].length?at[2].map(function(x){return at[0]==="av"?pdlCartaoAv(x):pdlCartao(x,at[0]==="meus"||at[0]==="ant");}).join(""):'<div class="spot-empty">'+(at&&at[0]==="dec"?"Nenhum pedido esperando decisão.":d.mil?"Nenhum pedido em aberto. O motivo que você escrever só aparece para você e para quem decide.":"Nenhum pedido.")+"</div>")+"</div></div>";
@@ -20461,13 +20473,17 @@ function pdlSinal(){
 }
 function pdlHoje(){
   var l=pdlFila().filter(function(x){return x.seu;}).map(function(x){return[x.nome,pdlQuando(x),"Decidir"];}).concat(pdlAvNovos().map(function(x){return[x.nome,pdlQuando(x)+(x.sit==="autorizado"?", autorizado por "+x.decisor:", pedido direto ao Chefe"),"Ver"];}),pdlNovos().map(function(x){return[x.sit==="negado"?"Pedido não autorizado":"Pedido autorizado",pdlQuando(x),"Ver"];}));
-  return l.length?'<section class="mu-hj"><h3><span>Pedidos de licença</span></h3>'+l.map(function(x){return'<button type="button" class="mu-hl" data-v="pessoal"><span class="mu-avt"><b>'+esc(x[0])+'</b><span class="mu-avf">'+esc(x[1])+'</span></span><span class="mu-ir">'+x[2]+"</span></button>";}).join("")+"</section>":"";
+  return aaAcumulaHoje()+(l.length?'<section class="mu-hj"><h3><span>Pedidos de licença</span></h3>'+l.map(function(x){return'<button type="button" class="mu-hl" data-v="pessoal"><span class="mu-avt"><b>'+esc(x[0])+'</b><span class="mu-avf">'+esc(x[1])+'</span></span><span class="mu-ir">'+x[2]+"</span></button>";}).join("")+"</section>":"");
+}
+function aaAcumulaHoje(){
+  var l=aaAcumula();
+  return l.length?'<section class="mu-hj"><h3><span>Funções que você acumula hoje</span></h3>'+l.map(function(x){return'<button type="button" class="mu-hl" data-v="pessoal"><span class="mu-avt"><b>'+esc(x[0])+'</b><span class="mu-avf">'+esc(x[1])+'</span></span><span class="mu-ir">Ver</span></button>';}).join("")+"</section>":"";
 }
 function pdlNovo(){
   var bg=ensureModal("pdlBg","Novo pedido"),b=bg.querySelector(".mbody"),hoje=dstr(new Date()),am=new Date();am.setDate(am.getDate()+1);am=dstr(am);
   b.innerHTML='<div class="mgrid"><div class="fld full"><label for="pdl_tipo">O que você precisa</label><select id="pdl_tipo"><option value="saida">Sair mais cedo (fora no 2° tempo)</option><option value="chegada">Chegar no 2° tempo</option><option value="dias">Licença de um ou mais dias</option></select></div>'+
     '<div class="fld"><label for="pdl_ini" id="pdl_ini_l">Dia</label><input type="date" id="pdl_ini" min="'+hoje+'"></div><div class="fld" id="pdl_fim_w"><label for="pdl_fim">Último dia</label><input type="date" id="pdl_fim" min="'+hoje+'"></div>'+
-    ''+(pdl.d&&pdl.d.enc!==undefined?'<div class="fld full"><label for="pdl_para">Quem decide</label><select id="pdl_para">'+(pdl.d.enc?'<option value="enc">Encarregado da Divisão</option>':"")+(pdl.d.chefe?'<option value="chefe">'+(pdl.d.enc?"Direto ao Chefe de Departamento":"Chefe de Departamento")+'</option>':"")+(pdl.d.enc||pdl.d.chefe?"":'<option value="enc">Administrador</option>')+'</select></div>':"")+
+    ''+(pdl.d&&pdl.d.enc!==undefined?'<div class="fld full"><label for="pdl_para">Quem decide</label><select id="pdl_para">'+(pdl.d.enc?'<option value="enc">Encarregado da Divisão'+(pdl.d.encN?" ("+esc(pdl.d.encN)+")":"")+'</option>':"")+(pdl.d.chefe?'<option value="chefe">'+(pdl.d.enc?"Direto ao Chefe de Departamento":"Chefe de Departamento")+(pdl.d.chefeN?" ("+esc(pdl.d.chefeN)+")":"")+'</option>':"")+(pdl.d.enc||pdl.d.chefe?"":'<option value="enc">Administrador</option>')+'</select></div>':"")+
     '<div class="fld full"><label for="pdl_mot">Motivo</label><select id="pdl_mot"><option value="">Escolha</option>'+PDL_MOT.map(function(m){return"<option>"+m+"</option>";}).join("")+'</select></div>'+
     '<div class="fld full"><label for="pdl_det">Detalhe (opcional)</label><textarea id="pdl_det" rows="2" maxlength="500" placeholder="Só você e quem decide leem. Não precisa citar doença."></textarea></div><p class="pdl-pv" id="pdl_pv" aria-live="polite"></p></div>'+
     '<div class="mfoot"><button type="button" class="bcancel" data-close="1">Cancelar</button><button type="button" class="bsave" id="pdl_ok">Enviar pedido</button></div>';
