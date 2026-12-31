@@ -586,7 +586,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 .pp-i .ps-meta{font-size:var(--fs-data);line-height:1.45}
 .pp-pe{margin-top:5px;font-size:var(--fs-sm);line-height:1.45;color:var(--text2);overflow-wrap:anywhere}
 .pp-pe b{color:var(--text)}
-.pp-pe .pp-al{color:var(--ink-amber);font-weight:600}
+.pp-pe .pp-al,.ps-meta .pp-al{color:var(--ink-amber);font-weight:600}
 .pp-pt{display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;background:var(--pt,var(--text3))}
 .pp-et{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:0;padding:0;list-style:none}
 .pp-et li{padding-top:9px;border:0;font-size:var(--fs-label);line-height:1.3;color:var(--text3);background:linear-gradient(color-mix(in srgb,var(--text) 15%,transparent) 0 0) 0 0/100% 4px no-repeat}
@@ -14461,7 +14461,8 @@ function openPpssKpiDrawer(navio,metric,tipo,rows){
   function ppssEu(){return aaSession?aaMilitar()?aaMilNome(aaMilitar()):(aaSession.email||"").split("@")[0]:"";}
   function ppssVerHa(r){var d=parseBRDate(r.bnvcEm);return d?Math.max(0,Math.round((TODAY-d)/864e5)):Infinity;} // dias desde a última verificação
   function ppssPronto(r){return ppssDtgs(r.msgOmpsTermino).length>0||r.bnvcSit===PPSS_PRONTO;}
-  function ppssSemAlt(r){return !String(r.altcredBnvc||"").trim();}
+  // Número seguido de "(CAN)" na planilha foi cancelado: sem outro, o pedido está sem ALTCRED.
+  function ppssSemAlt(r){var t=String(r.altcredBnvc||"").trim(),v=t.replace(/\S+\s*\(CAN[^)]*\)/gi,"");return v===t?!t:!/\d{5}/.test(v);}
   var PPSS_ACF={ant:function(r){return ppssAno(r)<CUR_YEAR;},ver:function(r){return ppssVerHa(r)>=PPSS_VER_DIAS;},alt:ppssSemAlt,sat:ppssPronto};
   function ppssSoma(l){return l.reduce(function(a,r){return a+ppssRecIndVal(r);},0);}
   function ppssBtn(attr,txt,azul){return '<button type="button" class="nv-editbtn'+(azul?" blue":"")+'" '+attr+'>'+txt+'</button>';}
@@ -14490,7 +14491,7 @@ function openPpssKpiDrawer(navio,metric,tipo,rows){
       ?'<span class="pp-pt" style="--pt:var(--c-amber)"></span><b>Ainda não verificado</b>'+(dias===null?'':', última mensagem há '+mqPlural(dias,"dia","dias"))
       :'<span class="pp-pt" style="--pt:'+(s?s[1]:"var(--text3)")+'"></span><b>'+esc(r.bnvcSit)+'</b>'+(r.bnvcPrev?', previsão '+mqBr(r.bnvcPrev):'')+' · <span'+(ha>=PPSS_VER_DIAS?' class="pp-al"':'')+'>verificado '+(ha?'há '+mqPlural(ha,"dia","dias"):'hoje')+'</span>'+(r.bnvcPor?' por '+esc(r.bnvcPor):'')+(r.bnvcObs?'<br>'+esc(r.bnvcObs):'');
     return '<div class="ps-item pp-i" data-rid="'+r.id+'"><div>'+ppssCabeca(r)+
-        (ppssSemAlt(r)?'':'<div class="ps-meta">ALTCRED: '+esc(String(r.altcredBnvc).replace(/\s+/g," "))+'</div>')+
+        (/\S/.test(r.altcredBnvc||"")?'<div class="ps-meta">ALTCRED: '+esc(String(r.altcredBnvc).replace(/\s+/g," "))+(ppssSemAlt(r)?' · <span class="pp-al">cancelado, falta o número novo</span>':'')+'</div>':'')+
         '<div class="pp-pe">'+pe+'</div></div>'+
       '<div><ol class="pp-et">'+et.map(function(x){return '<li'+(x[1]?' class="'+x[1]+'"':'')+' aria-label="'+x[0]+': '+(x[1]==="ok"?"feito":x[1]?"em parte":"falta")+'">'+x[0]+'</li>';}).join("")+'</ol>'+
         '<div class="pp-vl">'+(ind?fmtBRLFull(ind):"Sem valor indicado")+(ind&&orc-ind>0.005?'<span>de '+fmtBRLFull(orc)+' orçados</span>':'')+'</div></div>'+
@@ -14503,7 +14504,7 @@ function openPpssKpiDrawer(navio,metric,tipo,rows){
     // dos que atravessaram a virada: o que o arquivo do último ano fechado guardou em aberto, e o que já fechou depois
     var vieram=ppssArqUlt.filter(ppssAcompanha).map(function(r){return ppssAcha(r.id);}).filter(function(r){return ppssRows.indexOf(r)>=0&&ppssBate(r);}),fech=vieram.filter(function(r){return !ppssAberto(r);});
     kp.innerHTML=ppssKpi("","k-green",base.length,"Em acompanhamento",!ppssAcF)+(vieram.length?ppssKpi("ant","k-violet",n("ant"),"De anos anteriores",ppssAcF==="ant"):"")+
-      ppssKpi("ver","k-beige",n("ver"),"Sem verificar há "+PPSS_VER_DIAS+" dias ou mais",ppssAcF==="ver")+ppssKpi("alt","k-navy",n("alt"),"Sem ALTCRED",ppssAcF==="alt")+ppssKpi("sat","k-teal",n("sat"),"Prontos, falta o satisfeito",ppssAcF==="sat");
+      ppssKpi("ver","k-beige",n("ver"),"Sem verificar há "+PPSS_VER_DIAS+" dias ou mais",ppssAcF==="ver")+ppssKpi("alt","k-navy",n("alt"),"Sem ALTCRED válido",ppssAcF==="alt")+ppssKpi("sat","k-teal",n("sat"),"Prontos, falta o satisfeito",ppssAcF==="sat");
     kp.querySelectorAll(".kpi").forEach(function(b){b.onclick=function(){ppssAcF=ppssAcF===b.dataset.status?"":b.dataset.status;ppssRenderFiltered();};});
     var l=ppssAcF?base.filter(PPSS_ACF[ppssAcF]):base;
     // primeiro o que está mais perto de fechar, depois o que está há mais tempo sem verificar
@@ -15104,8 +15105,8 @@ function openPpssKpiDrawer(navio,metric,tipo,rows){
     if(!add.length)return oldS;
     return(oldS?oldS+"\n":"")+add.join("\n");
   }
-  // O que a planilha põe no campo. O ALTCRED também é lançado no acompanhamento: célula vazia não o apaga.
-  function ppssImpCampo(row,p,k){return p[k]||k==="altcredBnvc"&&row[k]||"";}
+  // O que a planilha põe no campo. O ALTCRED também é lançado no acompanhamento: célula vazia, ou só com número cancelado, não o apaga.
+  function ppssImpCampo(row,p,k){return k==="altcredBnvc"?ppssSemAlt(p)&&!ppssSemAlt(row)?row[k]:p[k]||row[k]||"":p[k]||"";}
   function impPpssMontar(extraidos,covered){
     impPpssItens=[];
     // chave navio+tipo+OMPS+Nº: a numeração recomeça em cada OMPS (BNVC, BNA, AMRJ…) e em cada ano
