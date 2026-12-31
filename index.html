@@ -642,6 +642,16 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 .pp-vr .fld{min-width:0}
 .pp-vr p{margin:0;font-size:var(--fs-sm);line-height:1.4;color:var(--text2)}
 .pp-vr p b{display:block;color:var(--text)}
+.pp-nr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center;padding:9px 0;border-top:1px solid var(--border)}
+.mgrid+.pp-nr{margin-top:16px}
+.pp-ck{display:flex;align-items:center;gap:11px;cursor:pointer;font-size:var(--fs-sm);line-height:1.4;color:var(--text2)}
+.pp-ck input{flex:none;width:18px;height:18px;accent-color:var(--c-blue)}
+.pp-ck b{display:block;color:var(--text);overflow-wrap:anywhere}
+.pp-nu{display:flex;align-items:center;gap:7px;font-variant-numeric:tabular-nums}
+.pp-nu input{flex:1;min-width:0;text-align:right}
+.pp-nr .pp-nu input{flex:none;width:86px}
+.pp-nu b{font-size:var(--fs-body);color:var(--text)}
+.pp-nr.off :is(b,.pp-nu){opacity:.5}
 .pp-hs{margin:12px 0 0;white-space:pre-line;font-size:var(--fs-sm);line-height:1.6;color:var(--text2)}
 .drawer-fld{white-space:pre-line}
 @media(max-width:900px){#viewPpss .pp-i{grid-template-columns:minmax(0,1fr)}.pp-bt{flex-direction:row;flex-wrap:wrap}.pp-bt .nv-editbtn{flex:1 1 auto}.pp-vr{grid-template-columns:1fr 1fr}.pp-vr p,.pp-vr .fld:last-child{grid-column:1/-1}}
@@ -5558,7 +5568,7 @@ function regRot(p){return p&&p.i?regFrase(p.i)+(p.n>1?" (+"+(p.n-1)+")":""):"";}
 var REG_CHAVE={ag_base:"Tarefa",ag_user:"Tarefa",ag_spots:"Faina do mural",ag_edits:"Tarefa",ag_instedit:"Ocorrência",ag_status:"Situação",ag_done:"Conclusão",ag_subtasks:"Etapas",ag_subsids:"Subsídios",ag_tships:"Navios da tarefa",ag_ships:"Andamento por navio",ag_hist:"Histórico",ag_nup:"Mensagem",ag_order:"Ordem das tarefas",ag_years:"Anos da Agenda",ag_obs:"Observações do relatório",ag_func:"Função do relatório",ag_op:"Operador",ag_feriados:"Feriados",aa_mq_cfg_v1:"Maquete 3D para todos",
   aa_navios_ships_v1:"CONDEF",aa_navios_comissoes_v1:"Comissão",aa_navios_micondef_v1:"Mensagem do CONDEF",aa_navios_codigos_v1:"Nome de equipamento do CONDEF",aa_clg_estoque_hist_v1:"Curva de estoque",aa_horas_readings_v1:"Leituras de horas",aa_ppss_v1:"Pedido de serviço",aa_vtr_v1:"Viatura",aa_vtr_uso_v1:"Uso de viatura",aa_vtr_sit_v1:"Situação de viatura",aa_vtr_km_v1:"Odômetro",aa_vtr_manut_v1:"Manutenção de viatura",aa_vtr_abast_v1:"Abastecimento",aa_vtr_cond_v1:"Condutor",aa_pessoal_v1:"Militar",aa_pessoal_licencas:"Pedido de licença",aa_obras_faxina_v1:"Ambiente da faxina",aa_obras_lixo_v1:"Rotina de lixo",aa_obras_entulho_v1:"Entulho",aa_obras_pintrot_v1:"Rotina de pintura",aa_obras_licpag_v1:"Licpag",aa_lic_emp_v1:"Empenho",aa_lic_extra_v1:"Atas",app_roles:"Conta",perfis:"Perfil",aa_audit_v1:"Lançamento"};
 var REG_AREA=[["agenda","Agenda"],["mural","Mural de fainas"],["pessoal","Pessoal"],["navios","CONDEF e Comissões"],["clg","CLG"],["horas","Horas de motores"],["ppss","PPSS"],["garagem","Garagem"],["obras","Obras OM"],["licitacoes","Finanças"],["contas","Contas e perfis"],["config","Configurações"]];
-var REG_CAMPO={tarefa:"Tarefa",desc:"Descrição",due:"Prazo",deadline:"Prazo desta ocorrência",dates:"Datas",date:"Data",dayrule:"Regra do dia",month:"Mês",day:"Dia",weekday:"Dia da semana",resp:"Responsável",respcat:"Categoria",cat:"Categoria",kind:"Recorrência",divisao:"Divisão",assunto:"Assunto",destino:"Destino",atraves:"Através",ref:"Referência",msg:"Mensagem",fimSerie:"Fim da série",from:"Demandante",steps:"Etapas",done:"Concluída",para:"Militar",paraN:"Quem realiza",porN:"Quem propôs",sit:"Situação",msgs:"Conversa",ag:"Na agenda",nome:"Nome",posto:"Posto",funcao:"Função",navio:"Navio",placa:"Placa",modelo:"Modelo",title:"Título",obs:"Observação",role:"Papel",permissoes:"Permissões",perfil:"Perfil",ajustes:"Ajustes",militar:"Militar da conta",om:"Maquete: OM inteira",status:"Situação",situacao:"Situação",prazo:"Prazo",km:"Quilometragem",data:"Data",estornado:"Estornado",action:"Lançamento",subsidioUnits:"Subunidades",repeteAnual:"Repete todo ano",exec:"Execuções",st:"Situação",feito:"Feito em",etapa:"Etapa",local:"Local",vol:"Volume (m³)",retirado:"Retirado em",gerado:"Gerado em",per:"Intervalo em dias",dias:"Dias da semana",turno:"Turno",checklist:"O que fazer",tinta:"Tinta",log:"Histórico",div:"Divisão",ano:"Ano",renov:"Renovação",renovaDe:"Renova o pedido",bnvcSit:"Situação na BNVC",bnvcEm:"Verificado em",bnvcPor:"Verificado por",bnvcPrev:"Previsão de conclusão",bnvcObs:"Observação da verificação",bnvcHist:"Verificações na BNVC"};
+var REG_CAMPO={tarefa:"Tarefa",desc:"Descrição",due:"Prazo",deadline:"Prazo desta ocorrência",dates:"Datas",date:"Data",dayrule:"Regra do dia",month:"Mês",day:"Dia",weekday:"Dia da semana",resp:"Responsável",respcat:"Categoria",cat:"Categoria",kind:"Recorrência",divisao:"Divisão",assunto:"Assunto",destino:"Destino",atraves:"Através",ref:"Referência",msg:"Mensagem",fimSerie:"Fim da série",from:"Demandante",steps:"Etapas",done:"Concluída",para:"Militar",paraN:"Quem realiza",porN:"Quem propôs",sit:"Situação",msgs:"Conversa",ag:"Na agenda",nome:"Nome",posto:"Posto",funcao:"Função",navio:"Navio",placa:"Placa",modelo:"Modelo",title:"Título",obs:"Observação",role:"Papel",permissoes:"Permissões",perfil:"Perfil",ajustes:"Ajustes",militar:"Militar da conta",om:"Maquete: OM inteira",status:"Situação",situacao:"Situação",prazo:"Prazo",km:"Quilometragem",data:"Data",estornado:"Estornado",action:"Lançamento",subsidioUnits:"Subunidades",repeteAnual:"Repete todo ano",exec:"Execuções",st:"Situação",feito:"Feito em",etapa:"Etapa",local:"Local",vol:"Volume (m³)",retirado:"Retirado em",gerado:"Gerado em",per:"Intervalo em dias",dias:"Dias da semana",turno:"Turno",checklist:"O que fazer",tinta:"Tinta",log:"Histórico",div:"Divisão",ano:"Ano",renov:"Renovação",renovaDe:"Renova o pedido",renovNav:"MSG ou CP do Navio ao CHN-4",renovCp:"CP do CHN-4 à BNVC",bnvcSit:"Situação na BNVC",bnvcEm:"Verificado em",bnvcPor:"Verificado por",bnvcPrev:"Previsão de conclusão",bnvcObs:"Observação da verificação",bnvcHist:"Verificações na BNVC"};
 var REG_FEZ={criou:"criou",editou:"mudou",excluiu:"excluiu",reordenou:"mudou a ordem",reset_password:"trocou a senha de",disable_user:"desativou",enable_user:"reativou",set_role_blocked:"tentou mudar o papel de",pediu:"pediu",autorizou:"autorizou",negou:"não autorizou",cancelou:"cancelou",reabriu:"desfez a decisão sobre"};
 function regChave(k){
   if(REG_CHAVE[k])return REG_CHAVE[k];
@@ -14408,7 +14418,7 @@ function openPpssKpiDrawer(navio,metric,tipo,rows){
     if(!ppssNavOk(r.navio,ppssFlt.navio))return false;
     if(ppssFlt.tipo&&r.tipo!==ppssFlt.tipo)return false;
     if(ppssFlt.q){
-      var hay=buscaNorm(ppssCols.map(function(c){return r[c.key]||"";}).concat([r.omps,r.bnvcSit,r.bnvcObs]).join(" "));
+      var hay=buscaNorm(ppssCols.map(function(c){return r[c.key]||"";}).concat([r.omps,r.bnvcSit,r.bnvcObs,r.renovNav,r.renovCp]).join(" "));
       if(!buscaTermos(ppssFlt.q).every(function(t){return hay.indexOf(t)>=0;}))return false;
     }
     return true;
@@ -14526,7 +14536,7 @@ function openPpssKpiDrawer(navio,metric,tipo,rows){
     return"#1e3a6e";
   }
   // Ficha do pedido: as colunas da tabela mais o que só existe nas janelas Em execução e Renovar PPSS.
-  var PPSS_EXTRA=[["omps","OMPS"],["renovaDe","Renova o pedido"],["renov","Renovação"],["bnvcSit","Situação na BNVC"],["bnvcEm","Verificado em"],["bnvcPor","Verificado por"],["bnvcPrev","Previsão de conclusão"],["bnvcHist","Verificações na BNVC"]];
+  var PPSS_EXTRA=[["omps","OMPS"],["renovaDe","Renova o pedido"],["renovNav","MSG ou CP do Navio ao CHN-4"],["renovCp","CP do CHN-4 à BNVC"],["renov","Renovação"],["bnvcSit","Situação na BNVC"],["bnvcEm","Verificado em"],["bnvcPor","Verificado por"],["bnvcPrev","Previsão de conclusão"],["bnvcHist","Verificações na BNVC"]];
   function ppssFicha(r){
     if(!r)return;
     var v=r.renovaDe&&ppssAcha(r.renovaDe);
@@ -14929,13 +14939,13 @@ function openPpssKpiDrawer(navio,metric,tipo,rows){
     el.querySelectorAll("[data-vert]").forEach(function(b){b.onclick=function(){ppssVerifica(l.filter(function(r){return r.navio===b.dataset.vert;}).map(function(r){return r.id;}));};});
     el.querySelectorAll("[data-conc]").forEach(function(b){b.onclick=function(){ppssQuickStatus(b.dataset.conc,"Concluído");};});
   }
+  function fld(rot,c,cheio){return '<label class="fld'+(cheio?" full":"")+'"><span>'+rot+'</span>'+c+'</label>';}
   // Registrar a verificação de um pedido, ou dos pedidos de um meio de uma vez (só entram os que receberem situação).
   function ppssVerifica(ids){
     if(GLOBAL_EDIT_LOCK){toast("Finalize a edição em andamento antes de registrar a verificação.","info");return;}
     var l=ids.map(ppssAcha).filter(Boolean),r=l[0],um=l.length===1,hoje=dstr(TODAY);if(!r)return;
     var bg=ensureModal("ppssVerBg","Verificação na "+(um&&r.omps||"BNVC")+" · "+r.navio+(um?" "+ppssNum(r):"")),b=bg.querySelector(".mbody");
     function opc(v0,vazio){return (vazio?'<option value="">'+vazio+'</option>':'')+PPSS_BNVC.map(function(x){return '<option'+(x[0]===v0?" selected":"")+'>'+x[0]+'</option>';}).join("");}
-    function fld(rot,c,cheio){return '<label class="fld'+(cheio?" full":"")+'"><span>'+rot+'</span>'+c+'</label>';}
     function data(c,v,max){return '<input type="date" data-c="'+c+'" value="'+esc(v||"")+'"'+(max?' max="'+hoje+'"':'')+'>';}
     var em=fld("Verificado em",data("em",hoje,1));
     b.innerHTML=um?
@@ -14976,7 +14986,9 @@ function openPpssKpiDrawer(navio,metric,tipo,rows){
   /* ═══ JANELA "RENOVAR PPSS" ═══
      Pedidos sem recurso indicado do ano anterior ao escolhido, do CHN-4, dos AvBs e das LHAIs (e os mais velhos que
      ainda não tiveram destino). Renovar cria o pedido do ano escolhido (renovaDe aponta para o antigo, que fica
-     guardado); Excluir grava renov:"não" no antigo, que sai desta lista e continua nos pedidos do ano dele. */
+     guardado) e exige número novo, a MSG ou CP do Navio ao CHN-4 (renovNav) e a CP do CHN-4 à BNVC (renovCp). Sem os
+     três, mesmo que o pedido novo tenha vindo da planilha, o antigo continua em A renovar. Excluir grava renov:"não" no
+     antigo, que sai desta lista e continua nos pedidos do ano dele. */
   var ppssRnF="pend";
   function ppssRenovAno(){return TODAY.getMonth()===11?CUR_YEAR+1:CUR_YEAR;} // em dezembro já se renova para o ano que vem
   function ppssTxt(s){return buscaNorm(s).replace(/[^a-z0-9]+/g,"");}
@@ -14991,75 +15003,116 @@ function openPpssKpiDrawer(navio,metric,tipo,rows){
     });
     return m;
   }
+  function ppssFaltaRen(n,v){ // o que falta para a renovação do pedido `v` pelo `n` valer
+    return [["numero","o número novo"],["renovNav","a MSG ou CP do Navio ao CHN-4"],["renovCp","a CP do CHN-4 à BNVC"]].filter(function(x,i){return !/\d/.test(n[x[0]]||"")||!i&&ppssAno(n)<=ppssAno(v);}).map(function(x){return x[1];});
+  }
   function ppssRenovLs(alvo){
     var o={alvo:alvo,pend:[],sim:[],nao:[]},viva={};ppssRows.forEach(function(r){viva[r.id]=1;});
     var l=ppssTodos().filter(function(r){return ppssAno(r)<o.alvo&&ppssRenova(r);});o.novo=ppssNovos(l);
     l.forEach(function(r){ // os já decididos só aparecem no ano da renovação
-      var dec=r.renov==="não"?o.nao:o.novo[r.id]?o.sim:null;
+      var n=o.novo[r.id],dec=r.renov==="não"?o.nao:n?ppssFaltaRen(n,r).length?o.pend:o.sim:null;
       if(dec){if(ppssAno(r)===o.alvo-1)dec.push(r);}else if(viva[r.id])o.pend.push(r);
     });
     return o;
   }
   function renderPpssRenov(){
     var el=document.getElementById("ppss_p_rn"),kp=document.getElementById("ppss_kpis_rn");if(!el)return;
-    var o=ppssRenovLs(ppssAnoVis),de=o.alvo-1,edita=aaEdita("ppss"),ls={};["pend","sim","nao"].forEach(function(k){ls[k]=o[k].filter(ppssBate);});
+    var o=ppssRenovLs(ppssAnoVis),de=o.alvo-1,edita=aaEdita("ppss"),ls={};
+    ["pend","sim","nao"].forEach(function(k){ls[k]=o[k].filter(function(r){return ppssBate(r)||o.novo[r.id]&&ppssBate(o.novo[r.id]);});}); // acha também pelo número e pelos documentos do novo
     kp.innerHTML=ppssKpi("pend","k-beige",ls.pend.length,"A renovar para "+o.alvo,ppssRnF==="pend")+ppssKpi("sim","k-green",ls.sim.length,"Renovados",ppssRnF==="sim")+ppssKpi("nao","k-navy",ls.nao.length,"Excluídos",ppssRnF==="nao");
     kp.querySelectorAll(".kpi").forEach(function(b){b.onclick=function(){ppssRnF=b.dataset.status;ppssRenderFiltered();};});
     var l=ls[ppssRnF].slice().sort(function(a,b){return String(a.numero).localeCompare(String(b.numero));}),pend=ppssRnF==="pend";
     var fora=ppssTodos().filter(function(r){return ppssAno(r)===de&&ppssAberto(r)&&!ppssAcompanha(r)&&!ppssRenova(r);}).length;
-    el.innerHTML='<p class="pp-tx">'+{pend:"Pedidos de "+de+" que ficaram sem recurso indicado, com ou sem orçamento, do CHN-4, dos AvBs e das LHAIs. Renove os que ainda são necessários e exclua os outros: o pedido de "+de+" fica guardado nos dois casos.",sim:"O pedido antigo e o de "+o.alvo+" que o renovou. O número entra aqui ou pela planilha do ano, na aba Importar.",nao:"Excluídos da renovação. Continuam na lista de "+de+" e podem voltar."}[ppssRnF]+'</p>'+
+    el.innerHTML='<p class="pp-tx">'+{pend:"Pedidos de "+de+" que ficaram sem recurso indicado, com ou sem orçamento, do CHN-4, dos AvBs e das LHAIs. Renovar exige a MSG ou CP do Navio ao CHN-4, a CP do CHN-4 à BNVC e um número novo, de "+o.alvo+". Exclua os que não são mais necessários: o pedido de "+de+" fica guardado nos dois casos.",sim:"Os pedidos de "+o.alvo+" que renovaram os de "+de+", com os documentos da renovação.",nao:"Excluídos da renovação. Continuam na lista de "+de+" e podem voltar."}[ppssRnF]+'</p>'+
       (l.length?ppssGrupos("rn"+ppssRnF,l,function(g,nav){
         var orc=g.filter(function(r){return moneyVal(r.orcamento)>0;}).length;
         return '<span>'+mqPlural(g.length,"pedido","pedidos")+(orc?' · '+mqPlural(orc,"orçado","orçados"):'')+'</span>'+(mqLvad(null,mqMeio(nav))===true?'<span class="pp-lv">LVAD: confirme se ainda vale renovar</span>':'');
       },function(g,nav){
-        return (edita&&pend&&g.length>1?'<div class="pp-ga">'+ppssBtn('data-rnt="'+esc(nav)+'"',"Renovar os "+g.length,1)+ppssBtn('data-nrt="'+esc(nav)+'"',"Excluir os "+g.length,"pp-ex")+'</div>':'')+g.map(function(r){
+        var ex=g.filter(function(r){return !o.novo[r.id];}).length; // o que já existe no ano novo só falta completar
+        return (edita&&pend&&g.length>1?'<div class="pp-ga">'+ppssBtn('data-rnt="'+esc(nav)+'"',(ex?"Renovar":"Completar")+" os "+g.length,1)+(ex>1?ppssBtn('data-nrt="'+esc(nav)+'"',"Excluir os "+ex,"pp-ex"):'')+'</div>':'')+g.map(function(r){
           var v=o.novo[r.id],orc=moneyVal(r.orcamento);
-          return '<div class="ps-item pp-i" data-rid="'+(v&&ppssRnF==="sim"?v.id:r.id)+'"><div>'+(ppssRnF==="sim"?ppssCabeca(Object.assign({},v,{numero:v.numero||"sem número ainda"}))+'<div class="ps-meta">Renova o '+esc(ppssNum(r))+'</div>':ppssCabeca(r))+'</div>'+
+          return '<div class="ps-item pp-i" data-rid="'+(v&&ppssRnF==="sim"?v.id:r.id)+'"><div>'+(ppssRnF==="sim"?ppssCabeca(v)+'<div class="ps-meta">Renova o '+esc(ppssNum(r))+'</div><div class="pp-pe">Navio ao CHN-4: <b>'+esc(v.renovNav)+'</b><br>CHN-4 à BNVC: <b>'+esc(v.renovCp)+'</b></div>':
+            ppssCabeca(r)+(pend&&v?'<div class="pp-pe"><span class="pp-al">Já está em '+ppssAno(v)+(v.numero?" como "+esc(v.numero):"")+'. Falta informar: '+ppssFaltaRen(v,r).join(", ")+'.</span></div>':''))+'</div>'+
             '<div class="ps-meta"><span class="sit-badge" style="background:'+ppssSituColor(ppssRnF==="sim"?v:r)+'">'+esc((ppssRnF==="sim"?v:r).situacao||"Sem situação")+'</span>'+(orc?'<br>Orçado em '+ppssAno(r)+': '+fmtBRLFull(orc):'')+'</div>'+
-            (edita?'<div class="pp-bt">'+(pend?ppssBtn('data-rn="'+r.id+'"',"Renovar",1)+ppssBtn('data-nr="'+r.id+'"',"Excluir","pp-ex"):ppssRnF==="sim"?(v.numero?'':ppssBtn('data-nu="'+r.id+'"',"Informar número",1)):ppssBtn('data-vo="'+r.id+'"',"Voltar para a lista"))+'</div>':'')+
+            (edita?'<div class="pp-bt">'+(ppssRnF==="nao"?ppssBtn('data-vo="'+r.id+'"',"Voltar para a lista"):ppssBtn('data-rn="'+r.id+'"',!pend?"Corrigir":v?"Completar":"Renovar",pend)+(pend&&!v?ppssBtn('data-nr="'+r.id+'"',"Excluir","pp-ex"):''))+'</div>':'')+
           '</div>';
         }).join("");
       }):ppssVazio({pend:"Nada a renovar.",sim:"Nenhum pedido renovado.",nao:"Nenhum pedido excluído."}[ppssRnF]))+
       (fora?'<p class="pp-tx">Os navios têm mais '+mqPlural(fora,"pedido","pedidos")+' sem recurso em '+de+'. Cada navio renova os dele, e eles ficam na lista de '+de+'. '+ppssBtn('data-ir="'+de+'" data-ij="ped" data-nv="@navios"',"Ver pedidos de "+de)+'</p>':'');
     ppssLigaGrupos(el);
     function liga(at,fn){el.querySelectorAll("["+at+"]").forEach(function(b){b.onclick=function(){if(GLOBAL_EDIT_LOCK){toast("Finalize a edição em andamento antes de renovar.","info");return;}fn(b.getAttribute(at));};});}
-    function doNav(n){return l.filter(function(r){return r.navio===n;}).map(function(r){return r.id;});}
-    liga("data-rn",function(id){ppssRenovar(id,o.alvo);});
-    liga("data-nu",function(id){ppssRenovar(id,o.alvo,o.novo[id].id);});
+    function doNav(n,so){return l.filter(function(r){return r.navio===n&&!(so&&o.novo[r.id]);}).map(function(r){return r.id;});}
+    liga("data-rn",function(id){ppssRenovar([id],o.alvo);});
+    liga("data-rnt",function(n){ppssRenovar(doNav(n),o.alvo);});
     liga("data-nr",function(id){ppssMarcaRenov([id],"não");});
     liga("data-vo",function(id){ppssMarcaRenov([id],"");});
-    liga("data-rnt",async function(n){var ids=doNav(n);
-      if(await aaPergunta("Renovar "+ids.length+" pedidos do "+n+" para "+o.alvo+"?",{txt:"Cria "+ids.length+" pedidos novos, com a mesma descrição, sem número e sem orçamento. Os antigos ficam guardados.",sim:"Renovar"}))ppssCriaRenov(ids,o.alvo);});
-    liga("data-nrt",async function(n){var ids=doNav(n);
+    liga("data-nrt",async function(n){var ids=doNav(n,1);
       if(await aaPergunta("Excluir da renovação os "+ids.length+" pedidos do "+n+"?",{txt:"Eles saem desta lista e continuam na de "+de+". Dá para trazer de volta em Excluídos.",sim:"Excluir",exc:true}))ppssMarcaRenov(ids,"não");});
   }
   function ppssMarcaRenov(ids,v){
     var r=ppssAcha(ids[0]),q=ids.length===1?"o pedido "+ppssNum(r)+" do "+r.navio:ids.length+" pedidos do "+r.navio;
     ppssGrava((v?"Excluir da renovação ":"Voltar para a renovação ")+q,v?"✓ "+(ids.length>1?ids.length+" pedidos excluídos":"Pedido excluído")+" da renovação":"✓ De volta à renovação",function(){ids.forEach(function(id){var x=ppssViva(id);if(x)x.renov=v;});});
   }
-  function ppssCriaRenov(ids,ano,campos){
-    ppssGrava("Renovar "+mqPlural(ids.length,"pedido","pedidos")+" para "+ano,"✓ "+mqPlural(ids.length,"pedido criado","pedidos criados")+" em "+ano,function(){
-      ids.forEach(function(id){var v=ppssAcha(id);if(v)ppssRows.push(Object.assign(ppssLinhaNova(ano),{navio:v.navio,tipo:v.tipo,descricao:v.descricao||"",omps:v.omps||"",situacao:"Não orçado",renovaDe:v.id},campos));});
+  /* Renovar, completar ou corrigir a renovação de um pedido, ou dos pedidos do meio de uma vez, com os mesmos documentos.
+     O número vem sugerido (o próximo do meio no ano) e pode ser trocado; sem ele e os dois documentos, não grava. */
+  function ppssRenovar(ids,ano){
+    var nv=ppssRenovLs(ano).novo,vs=ids.map(ppssAcha).filter(Boolean),v=vs[0],um=vs.length===1;if(!v)return;
+    var n=um&&nv[v.id]||{},q=n.id?n:v,orc=um&&!n.id?moneyVal(v.orcamento):0;
+    var bg=ensureModal("ppssRenBg",(n.id?"Renovação para ":"Renovar para ")+ano+" · "+v.navio+(um?" "+ppssNum(v):"")),b=bg.querySelector(".mbody");
+    function num(x){return '<span class="pp-nu"><input data-n="'+x.id+'" inputmode="numeric" maxlength="9" autocomplete="off" aria-label="Número novo do '+esc(ppssNum(x))+', em '+ano+'"><b>/'+ano+'</b></span>';}
+    b.innerHTML=(um?'':'<p class="pp-tx" style="margin-top:0">Os dois documentos valem para todos os marcados. Desmarque os que não estão neles: esses continuam em A renovar. Confira os números com o PPSS que o Navio mandou.</p>')+
+      '<div class="mgrid">'+fld("MSG ou CP do Navio ao CHN-4",'<input data-c="renovNav" autocomplete="off" placeholder="Ex: R291858Z/JAN/'+ano+' ou CP 12/'+ano+'" value="'+esc(n.renovNav||"")+'">')+
+      fld("CP do CHN-4 à BNVC",'<input data-c="renovCp" autocomplete="off" placeholder="Ex: CP 45/'+ano+'" value="'+esc(n.renovCp||"")+'">')+
+      (um?fld("Número novo",num(v))+fld("OMPS",'<input data-c="omps" value="'+esc(q.omps||"")+'">')+fld("Descrição",'<textarea rows="3" data-c="descricao">'+esc(q.descricao||"")+'</textarea>',1):'')+'</div>'+
+      (um?(n.numero?'':'<p class="pp-tx" style="margin:12px 0 0">O número é o próximo do meio em '+ano+': confira com o PPSS que o Navio mandou.'+(orc?' O orçamento de '+ppssAno(v)+', '+fmtBRLFull(orc)+', fica no pedido antigo; o novo nasce como Não orçado.':'')+'</p>')
+        :vs.map(function(x){return '<div class="pp-nr"><label class="pp-ck"><input type="checkbox" data-k="'+x.id+'" checked><span><b>'+esc(x.descricao||"—")+'</b>'+esc(ppssRef(x))+'</span></label><span class="fld">'+num(x)+'</span></div>';}).join(""))+
+      '<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px"><button class="btn" data-close="1">Cancelar</button><button class="btn primary" data-ok="1">'+(n.id?"Salvar":"Renovar")+'</button></div>';
+    var ls=vs.map(function(x){
+      var o={v:x,nu:b.querySelector('[data-n="'+x.id+'"]'),ck:b.querySelector('[data-k="'+x.id+'"]')},m=/^\d+/.exec((nv[x.id]||{}).numero||"");
+      if(m){o.nu.value=m[0];o.meu=1;}
+      o.nu.oninput=function(){o.meu=1;};if(o.ck)o.ck.onchange=sugere;
+      return o;
     });
-  }
-  // Renovar um pedido, ou dar número ao já renovado (novoId).
-  function ppssRenovar(id,ano,novoId){
-    var v=ppssAcha(id),n=novoId&&ppssAcha(novoId),q=n||v;if(!v)return;
-    var bg=ensureModal("ppssRenBg",(n?"Número do pedido renovado · ":"Renovar para "+ano+" · ")+v.navio+" "+ppssNum(v)),b=bg.querySelector(".mbody"),orc=moneyVal(v.orcamento);
-    b.innerHTML='<div class="mgrid"><label class="fld"><span>Nº em '+ano+(n?'':' (pode ficar para depois)')+'</span><input data-c="numero" inputmode="numeric" placeholder="Ex: 0001/'+ano+'" value="'+esc(n&&n.numero||"")+'"></label>'+
-      '<label class="fld"><span>OMPS</span><input data-c="omps" value="'+esc(q.omps||"")+'"></label>'+
-      '<label class="fld full"><span>Descrição</span><textarea rows="3" data-c="descricao">'+esc(q.descricao||"")+'</textarea></label></div>'+
-      (orc&&!n?'<p class="pp-tx" style="margin:12px 0 0">Orçado em '+ppssAno(v)+' por '+fmtBRLFull(orc)+'. O valor fica no pedido antigo; o novo nasce como Não orçado.</p>':'')+
-      '<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px"><button class="btn" data-close="1">Cancelar</button><button class="btn primary" data-ok="1">'+(n?"Salvar":"Renovar")+'</button></div>';
+    function sai(o){return !!o.ck&&!o.ck.checked;}
+    function sugere(){ // continua a sequência do meio no ano e pula o que já foi digitado aqui
+      var ult={},dig={},k=0;
+      ppssRows.forEach(function(r){if(r.navio===v.navio&&ppssAno(r)===ano)ult[r.tipo]=Math.max(ult[r.tipo]||0,parseInt(r.numero,10)||0);});
+      ls.forEach(function(o){if(o.meu&&!sai(o))dig[o.v.tipo+parseInt(o.nu.value,10)]=1;});
+      ls.forEach(function(o){
+        var t=o.v.tipo,s=sai(o);if(!s)k++;
+        o.nu.disabled=s;if(o.ck)o.ck.closest(".pp-nr").classList.toggle("off",s);
+        if(o.meu)return;
+        if(s){o.nu.value="";return;}
+        do{ult[t]=(ult[t]||0)+1;}while(dig[t+ult[t]]);
+        o.nu.value=String(ult[t]).padStart(4,"0");
+      });
+      if(!um)b.querySelector("[data-ok]").textContent="Renovar "+mqPlural(k,"pedido","pedidos");
+    }
+    sugere();
     b.querySelector("[data-ok]").onclick=function(){
-      var c={};b.querySelectorAll("[data-c]").forEach(function(x){c[x.dataset.c]=x.value.trim();});c.numero=ppssNumNorm(c.numero,ano);
-      if(!c.descricao){toast("A descrição não pode ficar em branco.","info");return;}
-      if(n&&!c.numero){toast("Informe o número do pedido.","info");return;}
-      if(c.numero&&ppssAno(c,ano)!==ano){toast("O número precisa ser de "+ano+".","info");return;}
-      if(c.numero&&ppssRows.some(function(r){return r!==n&&r.id!==novoId&&r.navio===v.navio&&r.tipo===v.tipo&&r.numero===c.numero&&ppssTxt(r.omps)===ppssTxt(c.omps);})){toast("Já existe o pedido "+c.numero+" deste meio, com esta OMPS.","info");return;}
+      function falta(t,e){toast(t,"info");if(e)e.focus();}
+      var c={},m=[],vistos={},i;
+      b.querySelectorAll("[data-c]").forEach(function(x){c[x.dataset.c]=x.value.trim();});
+      if(!/\d/.test(c.renovNav))return falta("Informe a MSG ou o número da CP que o Navio enviou ao CHN-4.",b.querySelector('[data-c="renovNav"]'));
+      if(!/\d/.test(c.renovCp))return falta("Informe o número da CP que o CHN-4 enviou à BNVC.",b.querySelector('[data-c="renovCp"]'));
+      if(um&&!c.descricao)return falta("A descrição não pode ficar em branco.",b.querySelector('[data-c="descricao"]'));
+      for(i=0;i<ls.length;i++){
+        if(sai(ls[i]))continue;
+        var x=ls[i].v,e=ls[i].nu,a=nv[x.id]||{},l=Object.assign({},c,{numero:ppssNumNorm(e.value,ano),renovaDe:x.id}),s=ppssTxt(um?c.omps:(a.id?a:x).omps),k=x.tipo+"|"+l.numero+"|"+s;
+        if(!/^\d{4}\/\d{4}$/.test(l.numero)||!parseInt(l.numero,10))return falta("Informe o número novo do "+ppssNum(x)+", só com algarismos.",e);
+        if(ppssAno(l)!==ano)return falta("O número novo precisa terminar em /"+ano+".",e);
+        if(vistos[k]||ppssRows.some(function(r){return r.id!==a.id&&r.navio===x.navio&&r.tipo===x.tipo&&r.numero===l.numero&&ppssTxt(r.omps)===s;}))return falta("O número "+l.numero+" já é de outro pedido deste meio.",e);
+        vistos[k]=1;m.push({v:x,id:a.id,c:l});
+      }
+      if(!m.length)return falta("Marque ao menos um pedido.");
       bg.classList.remove("open");
-      if(n)ppssGrava("Número do PPSS renovado "+v.navio+" "+c.numero,"✓ Número salvo",function(){Object.assign(ppssViva(novoId),c);});
-      else ppssCriaRenov([id],ano,c);
+      ppssGrava("Renovar para "+ano+" "+(um?"o pedido "+ppssNum(v)+" do ":mqPlural(m.length,"pedido","pedidos")+" do ")+v.navio,um?"✓ "+(n.id?"Renovação salva":"Renovado como "+m[0].c.numero):"✓ "+mqPlural(m.length,"pedido renovado","pedidos renovados")+" para "+ano,function(){
+        m.forEach(function(o){
+          var r=o.id&&ppssViva(o.id);
+          if(!r)ppssRows.push(r=Object.assign(ppssLinhaNova(ano),{navio:o.v.navio,tipo:o.v.tipo,descricao:o.v.descricao||"",omps:o.v.omps||"",situacao:"Não orçado"}));
+          Object.assign(r,o.c);
+        });
+      },function(r){return "Renovação do "+ppssNum(ppssAcha(r.renovaDe))+": nº "+r.numero+" · Navio ao CHN-4: "+r.renovNav+" · CHN-4 à BNVC: "+r.renovCp;});
     };
     bg.classList.add("open");
   }
@@ -15541,9 +15594,15 @@ function openPpssKpiDrawer(navio,metric,tipo,rows){
     // chave navio+tipo+OMPS+Nº: a numeração recomeça em cada OMPS (BNVC, BNA, AMRJ…) e em cada ano
     function U(x){return String(x||"").trim().toUpperCase();}
     // compara com a versão mais nova de cada pedido, também com os que ficaram no arquivo de um ano fechado
-    var byKey={},usados={},outra=0,base=ppssTodos();
+    var byKey={},usados={},outra=0,trocado=0,base=ppssTodos(),par=new Map();
     extraidos.forEach(function(p){byKey[p.navio+"|"+p.tipo+"|"+U(p.omps)+"|"+p.numero]=true;});
+    // pedido renovado aqui: o número foi dado na renovação, então quem casa é a descrição, e a planilha corrige o número
+    [true,false].forEach(function(igual){extraidos.forEach(function(p){
+      var t=ppssTxt(p.descricao),r=t&&!par.has(p)&&base.find(function(x){return x.renovaDe&&!usados[x.id]&&x.navio===p.navio&&x.tipo===p.tipo&&ppssAno(x)===ppssAno(p)&&ppssTxt(x.descricao)===t&&(!igual||x.numero===p.numero);});
+      if(r){par.set(p,r);usados[r.id]=true;}
+    });});
     function acha(p){
+      if(par.has(p))return par.get(p);
       var doMeio=base.filter(function(r){return r.navio===p.navio&&r.tipo===p.tipo&&ppssAno(r)===ppssAno(p)&&!usados[r.id];}),cand=doMeio.filter(function(r){return ppssNumNorm(r.numero,p.ano)===p.numero;});
       // mesmo Nº normalizado: prefere quem já tem a grafia lida da planilha (evita casar com órfão de numeração antiga)
       var r=cand.find(function(x){return U(x.omps)===U(p.omps)&&String(x.numero)===p.numeroOrig;})||cand.find(function(x){return U(x.omps)===U(p.omps);});
@@ -15568,19 +15627,21 @@ function openPpssKpiDrawer(navio,metric,tipo,rows){
           // concluído aqui, mas a planilha ainda não sabe: não reabre sem alguém marcar
           if(!ppssAberto(row)&&ppssAberto(p)){it.sel=false;it.info="⚠ aqui está "+row.situacao+"; a planilha voltaria para "+(p.situacao||"sem situação")+". "+it.info;}
           // número de ano fechado com outra descrição: pode ser a planilha do ano novo com o nome do ano velho
-          if(ppssAno(row)<CUR_YEAR&&ppssTxt(row.descricao)&&ppssTxt(p.descricao)&&ppssTxt(row.descricao)!==ppssTxt(p.descricao)){it.sel=false;outra++;it.info="⚠ em "+ppssAno(row)+" este número é “"+row.descricao.slice(0,60)+"”; na planilha, “"+p.descricao.slice(0,60)+"”. "+it.info;}
+          // e número dado na renovação com outra descrição: pode ser outro pedido
+          if((row.renovaDe||ppssAno(row)<CUR_YEAR)&&ppssTxt(row.descricao)&&ppssTxt(p.descricao)&&ppssTxt(row.descricao)!==ppssTxt(p.descricao)){it.sel=false;if(ppssAno(row)<CUR_YEAR)outra++;else trocado++;it.info="⚠ em "+ppssAno(row)+" este número é “"+row.descricao.slice(0,60)+"”; na planilha, “"+p.descricao.slice(0,60)+"”. "+it.info;}
         }
         else it.kind="emdia";
       }
       impPpssItens.push(it);
     });
     if(outra)impPpssAvisos.push((outra>1?outra+" pedidos de ano fechado mudariam de descrição e vieram desmarcados":"1 pedido de ano fechado mudaria de descrição e veio desmarcado")+". Se a planilha for do ano novo, ponha o ano no nome do arquivo e leia de novo");
+    if(trocado)impPpssAvisos.push((trocado>1?trocado+" números dados na renovação são de outro pedido na planilha e vieram desmarcados":"1 número dado na renovação é de outro pedido na planilha e veio desmarcado")+". Se for o mesmo pedido com outro texto, marque; se não, corrija o número em Renovar PPSS, Renovados, e leia de novo");
     // pedidos do artefato que sumiram da planilha — SÓ para abas cobertas pelos arquivos lidos, no ano da planilha, e
-    // nunca o renovado que ainda espera número
+    // nunca o que ainda espera número; o renovado aqui pode só não ter chegado à planilha
     ppssRows.forEach(function(r){
       if(!covered[r.navio+"|"+r.tipo+"|"+ppssAno(r)]||!r.numero)return;
       if(usados[r.id])return;
-      impPpssItens.push({kind:"remover",rowId:r.id,navio:r.navio,tipo:r.tipo,numero:String(r.numero),situacao:r.situacao||"",sel:false,info:(r.descricao||"").slice(0,70)});
+      impPpssItens.push({kind:"remover",rowId:r.id,navio:r.navio,tipo:r.tipo,numero:String(r.numero),situacao:r.situacao||"",sel:false,info:(r.renovaDe?"renovado aqui; a planilha pode ser anterior à renovação. ":"")+(r.descricao||"").slice(0,70)});
     });
   }
   var PPSS_IMP_K={
@@ -22334,7 +22395,7 @@ window.aaMq.regras.agenda=agMqCamada;
     D.mot.forEach(function(m){add("horas",m.meio+": motor "+m.nome,m.falta>0?"faltam "+Math.round(m.falta)+" h para a revisão":"revisão ultrapassada",function(){ir("horas",m.meio);});});
     var ps={};for(var y=2026;y<CUR_YEAR;y++)(await arr(arqKey("aa_ppss_v1",y))).forEach(function(r){if(!(r.ano>y))ps[r.id]=r;}); // os dos anos fechados
     D.ppss.forEach(function(r){ps[r.id]=r;});
-    Object.keys(ps).map(function(k){return ps[k];}).forEach(function(r){add("ppss",r.descricao||"Pedido "+r.numero,[r.navio,"pedido "+(r.numero||"s/n"),r.omps,r.ds?"DS "+r.ds:"",r.situacao].filter(Boolean).join(" · "),function(){ir("ppss",[r.numero,r.navio].filter(Boolean).join(" ")||r.descricao);},[r.msgOmpsOrc,r.orcamento].join(" "));});
+    Object.keys(ps).map(function(k){return ps[k];}).forEach(function(r){add("ppss",r.descricao||"Pedido "+r.numero,[r.navio,"pedido "+(r.numero||"s/n"),r.omps,r.ds?"DS "+r.ds:"",r.situacao].filter(Boolean).join(" · "),function(){ir("ppss",[r.numero,r.navio].filter(Boolean).join(" ")||r.descricao);},[r.msgOmpsOrc,r.orcamento,r.renovNav,r.renovCp].join(" "));});
     D.vtr.forEach(function(r){add("garagem",r.modelo||r.placa,[r.placa,r.sit,r.ano].filter(Boolean).join(" · "),function(){ir("garagem",r.placa||r.modelo);},"viatura "+(r.obs||"")+" "+(r.niv||""));});
     D.cond.forEach(function(c){add("garagem","Condutor "+c.nome,c.cnhVenc?"CNH até "+bR(c.cnhVenc):"",function(){ir("garagem","");});});
     D.os.forEach(function(x){add("obras",x.titulo,[x.local,x.resp,x.etapa].filter(Boolean).join(" · "),function(){ir("obras",x.titulo);},[x.obs,x.material].join(" "));});
