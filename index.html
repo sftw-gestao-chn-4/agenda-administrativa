@@ -6356,18 +6356,33 @@ function auditPush(entries){
    A lista viva pertence ao ano gravado em <chave>_ano. Na primeira carga num ano novo ela vai inteira para o
    arquivo do ano que fechou (consulta em "🗂 Anos anteriores" ou, na PPSS, no filtro de ano) e a lista viva fica só com o que `keep`
    mantém. Tudo no servidor: quem abre primeiro grava, os demais recebem pelo sync. Devolve a lista nova,
-   ou null se não havia virada a fazer. */
+   ou null se não havia virada a fazer.
+   Ordem que não perde dado: primeiro o arquivo; só depois de o servidor confirmar, a lista viva encolhe; o marcador do
+   ano sai por último. Se parar no meio (rede, aba fechada), a próxima abertura continua: da lista viva só sai o que
+   está igual no arquivo. */
 function arqKey(key,ano){return key.replace(/_v1$/,"_"+ano+"_v1");}
+// O servidor confirmou o último valor desta chave? Espera o envio em curso por até `ms`.
+async function svsConfirma(k,ms){
+  if(bk!=="supabase")return(await gts(k))!==null;
+  for(var t0=Date.now();flushTimers[k]||flushBusy[k]||flushFailed[k];){
+    if(Date.now()-t0>ms)return false;
+    await new Promise(function(z){setTimeout(z,100);});
+  }
+  return!!docUpdateTimes[k];
+}
 async function rollList(key,rows,keep){
-  var yk=arqKey(key,"ano"),y=+(await gts(yk))||2026; // sem marcador: a lista é de 2026, ano em que esta virada entrou
+  var yk=arqKey(key,"ano"),y=+(await gts(yk))||2026,ak=arqKey(key,y); // sem marcador: a lista é de 2026, ano em que esta virada entrou
   if(y>=CUR_YEAR||clockBad()||!aaPodeGravar(key))return null; // quem só vê não vira o ano
-  await svs(yk,String(CUR_YEAR));
-  if(await gts(arqKey(key,y)))return null; // outra abertura já arquivou (o marcador é que não gravou): regravar poria a lista já reduzida por cima do arquivo
-  if(!rows.length)return null;
-  var kept=rows.filter(keep);
-  await svs(arqKey(key,y),rows);
-  await svs(key,kept);
-  return kept;
+  function grava(k,v){svs(k,v);if(regDe[k])regDe[k].a=true;} // rotina do app, mesmo que a pessoa clique durante a espera
+  if(!rows.length){grava(yk,String(CUR_YEAR));return null;}
+  var cru=await gts(key),fica=rows.filter(keep),novo=!(await gts(ak));
+  if(novo)grava(ak,rows); // se já existe, outra abertura arquivou: regravar poria a lista já reduzida por cima do arquivo
+  if(!(await svsConfirma(ak,15000))||(await gts(key))!==cru)return null; // sem arquivo confirmado, ou com a lista mudada por outro aparelho na espera, nada encolhe agora
+  var arq={};(await gtj(ak)||[]).forEach(function(r){arq[r.id]=JSON.stringify(r);});
+  var kept=rows.filter(function(r){return fica.indexOf(r)>=0||arq[r.id]!==JSON.stringify(r);}),mudou=novo||kept.length<rows.length;
+  if(mudou)grava(key,kept);
+  svsConfirma(key,60000).then(function(ok){if(ok)grava(yk,String(CUR_YEAR));});
+  return mudou?kept:null;
 }
 /* Consulta somente leitura dos anos arquivados de uma lista, com as colunas da tabela viva. */
 async function openArquivo(titulo,key,cols,ano){
