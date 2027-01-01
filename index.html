@@ -2573,6 +2573,7 @@ window.aaMob=function(){return matchMedia("(hover:none) and (pointer:coarse)").m
 </div>
 <div class="stats-card" id="pessoal_disp_cal" style="margin-bottom:14px;flex:none"></div>
 <div id="pessoal_overlap_alert"></div>
+<div id="pessoal_confirmar"></div>
 
 <div class="dt-section-head">
   <div class="dt-title-wrap"><h3 class="dt-table-title">Militares do Departamento</h3><span class="last-edit" id="pessoal_tbl_lastedit"></span></div>
@@ -6373,9 +6374,10 @@ async function svsConfirma(k,ms){
 async function rollList(key,rows,keep){
   var yk=arqKey(key,"ano"),y=+(await gts(yk))||2026,ak=arqKey(key,y); // sem marcador: a lista é de 2026, ano em que esta virada entrou
   if(y>=CUR_YEAR||clockBad()||!aaPodeGravar(key))return null; // quem só vê não vira o ano
-  function grava(k,v){svs(k,v);if(regDe[k])regDe[k].a=true;} // rotina do app, mesmo que a pessoa clique durante a espera
+  var lote=Date.now().toString(36)+Math.random().toString(36).slice(2,10); // código só da virada: o Desfazer da pessoa não a leva junto
+  function grava(k,v){svs(k,v);if(regDe[k])regDe[k]={l:lote,a:true};}
   if(!rows.length){grava(yk,String(CUR_YEAR));return null;}
-  var cru=await gts(key),fica=rows.filter(keep),novo=!(await gts(ak));
+  var cru=await gts(key),fica=rows.filter(keep),novo=!(await gtj(ak)||[]).length; // arquivo vazio = a virada foi desfeita: refaz
   if(novo)grava(ak,rows); // se já existe, outra abertura arquivou: regravar poria a lista já reduzida por cima do arquivo
   if(!(await svsConfirma(ak,15000))||(await gts(key))!==cru)return null; // sem arquivo confirmado, ou com a lista mudada por outro aparelho na espera, nada encolhe agora
   var arq={};(await gtj(ak)||[]).forEach(function(r){arq[r.id]=JSON.stringify(r);});
@@ -20135,7 +20137,6 @@ function pessoalAnosGravados(){
     if(!cd){try{cd=JSON.parse(localStorage.getItem(PESSOAL_CARDS_KEY));}catch(e){}}
     pessoalCards=cd||[];
     pessoalSaveRows();pessoalSaveCols();pessoalSaveCycles();pessoalSaveCards();
-    pessoalCleanupPastPrevisoes();
   }
   async function pessoalLoadFeriasForCurrentCycle(){
     pessoalFerias=await pessoalReadFerias(PESSOAL_FERIAS_KEY);
@@ -20372,16 +20373,24 @@ function pessoalAnosGravados(){
     var prorrUsado=diasUsadosAfastamento(nome,"maternidade_prorrogacao",null)>0;
     return(baseUsado&&!prorrUsado)?"maternidade_prorrogacao":"maternidade";
   }
-  function pessoalCleanupPastPrevisoes(){
-    if(dcFailed||clockBad())return; // relógio errado; ou, sem os dados do servidor a limpeza não seria gravada, e o aviso seria falso
-    var todayStr=dstr(new Date());
-    var before=pessoalFerias.length;
-    pessoalFerias=pessoalFerias.filter(function(f){return !(f.categoria==="ferias"&&f.tipo==="previsao"&&f.fim<todayStr&&pessoalMeuNome(f.militar));});
-    if(pessoalFerias.length!==before){
-      pessoalSaveFerias();
-      pushKV("pessoalPush",PESSOAL_FERIAS_KEY,pessoalFerias);
-      toast((before-pessoalFerias.length)+" previsão(ões) de férias vencida(s) foram removidas automaticamente.","info");
-    }
+  // Previsão que já passou fica na lista até alguém dizer se as férias foram tiradas: o app não apaga nem decide sozinho.
+  function feriasAConfirmar(f){return f.categoria==="ferias"&&f.tipo==="previsao"&&f.fim<dstr(new Date());}
+  function feriasBr(ds){return ds.split("-").reverse().join("/");}
+  function renderFeriasConfirmar(){
+    var box=document.getElementById("pessoal_confirmar");
+    if(!box)return;
+    var l=[];
+    if(aaPodeGravar(PESSOAL_FERIAS_KEY))[pessoalCurCycle].concat(Object.keys(pessoalFeriasOutros)).forEach(function(y){
+      feriasDoCiclo(+y).forEach(function(f){if(feriasAConfirmar(f)&&pessoalMeuNome(f.militar))l.push({y:+y,f:f});});
+    });
+    l.sort(function(a,b){return a.f.fim<b.f.fim?-1:1;});
+    box.innerHTML=l.length?'<div class="ferias-msg info" style="display:block;margin-bottom:14px"><b>'+(l.length===1?"Uma previsão de férias já passou.":l.length+" previsões de férias já passaram.")+'</b> As férias foram tiradas? Abra para responder.'+
+      '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">'+l.map(function(x,i){return '<button type="button" class="nv-editbtn" data-i="'+i+'">'+esc(pessoalMilitarLabelOf(x.f.militar))+' · '+feriasBr(x.f.inicio).slice(0,5)+' a '+feriasBr(x.f.fim)+'</button>';}).join("")+'</div></div>':"";
+    box.querySelectorAll("button").forEach(function(b){b.onclick=function(){var x=l[+b.dataset.i];feriasConfirma(x.y,x.f.militar);};});
+  }
+  async function feriasConfirma(y,militar){
+    if(y!==pessoalCurCycle)await switchPessoalCycle(y);
+    feriasEditTipo="ferias";feriasEditSub="previsao";openFeriasStep3(militar);
   }
   // Disponibilidade/Período consideram só afastamentos REAIS em curso hoje (gozo de férias, destaques,
   // LTS, dispensa, licença). Previsão de férias não conta — é planejamento futuro, não afastamento
@@ -20406,7 +20415,7 @@ function pessoalAnosGravados(){
     var prevEntries=lst.filter(function(f){return f.militar===nome&&f.categoria==="ferias"&&f.tipo==="previsao";});
     return{feriasGozadas:String(gozadas),feriasDisponiveis:String(Math.max(0,FERIAS_TOTAL_DIAS-gozadas)),
       previsaoFerias:prevEntries.map(function(f){
-        return f.inicio.split("-").reverse().join("/")+" a "+f.fim.split("-").reverse().join("/")+" ("+periodDays(f.inicio,f.fim)+"d)";
+        return feriasBr(f.inicio)+" a "+feriasBr(f.fim)+" ("+periodDays(f.inicio,f.fim)+"d)"+(feriasAConfirmar(f)?" · confirmar":"");
       }).join("\n")};
   }
   // O que fica gravado na linha é sempre do ciclo de hoje, qualquer que seja o ano aberto na aba.
@@ -20445,7 +20454,7 @@ function pessoalAnosGravados(){
         var tip=esc(label)+" — "+DL[j];
         if(entry){
           var anoDe=pessoalFerias.indexOf(entry)<0?feriasAnoDe(entry):null; // guardado em outro ano: aparece aqui, sem clique
-          tip+=" · "+esc(catLabel(entry.categoria,entry.tipo))+" ("+entry.inicio.split("-").reverse().join("/")+" a "+entry.fim.split("-").reverse().join("/")+") — "+(anoDe===null?"clique para detalhes":"lançado no ano "+cycleLabel(anoDe)+"; edite por lá");
+          tip+=" · "+esc(catLabel(entry.categoria,entry.tipo))+" ("+entry.inicio.split("-").reverse().join("/")+" a "+entry.fim.split("-").reverse().join("/")+")"+(feriasAConfirmar(entry)?" · confirme se foram tiradas":"")+" — "+(anoDe===null?"clique para detalhes":"lançado no ano "+cycleLabel(anoDe)+"; edite por lá");
           return '<td class="fcell '+st+(anoDe===null?' fclick" role="button" tabindex="0" data-fid="'+entry.id+'"':'"')+' style="--mtint:'+TN[j]+'" title="'+tip+'">'+entryLetter(entry)+'</td>';
         }
         return '<td class="fcell'+(st?" "+st:"")+'" style="--mtint:'+TN[j]+'" title="'+tip+'"></td>';
@@ -20463,8 +20472,8 @@ function pessoalAnosGravados(){
     var gk=entryGroupKey(f),g=groupOf(gk)||{color:"#4a7dc4",label:"Afastamento",letter:"A"};
     var dias=periodDays(f.inicio,f.fim);
     var ini=f.inicio.split("-").reverse().join("/"),fim=f.fim.split("-").reverse().join("/");
-    var hoje=dstr(new Date());
-    var status=hoje<f.inicio?["Previsto","var(--c-blue)"]:(hoje>f.fim?["Concluído","var(--text3)"]:["Em curso","var(--c-teal)"]);
+    var hoje=dstr(new Date()),conf=feriasAConfirmar(f);
+    var status=conf?["A confirmar","var(--c-amber)"]:hoje<f.inicio?["Previsto","var(--c-blue)"]:(hoje>f.fim?["Concluído","var(--text3)"]:["Em curso","var(--c-teal)"]);
     var bg=ensureModal("fdetbg","Período lançado — referência");
     var body=bg.querySelector(".mbody");
     function fld(k,v){return '<div style="border:1px solid var(--border);border-radius:var(--r-md);padding:8px 11px;background:var(--c-50)"><b style="display:block;font-size:var(--fs-label);letter-spacing:.5px;text-transform:uppercase;color:var(--text3);margin-bottom:2px">'+k+'</b><span style="font-size:var(--fs-ui);font-weight:600">'+v+'</span></div>';}
@@ -20483,11 +20492,11 @@ function pessoalAnosGravados(){
         fld("Ano de referência",cycleLabel(pessoalCurCycle))+
       '</div>'+
       '<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px">'+
-        (pessoalMeuNome(f.militar)?'<button type="button" class="nv-editbtn" id="fdet_edit">✎ Editar período</button>':'')+
+        (pessoalMeuNome(f.militar)?'<button type="button" class="nv-editbtn" id="fdet_edit">'+(conf?"Dizer se foram tiradas":"✎ Editar período")+'</button>':'')+
       '</div>';
     if(document.getElementById("fdet_edit"))document.getElementById("fdet_edit").onclick=function(){
       bg.classList.remove("open");
-      openFeriasForm(f.categoria,f.tipo,f);
+      if(conf)feriasConfirma(pessoalCurCycle,f.militar);else openFeriasForm(f.categoria,f.tipo,f);
     };
     bg.classList.add("open");
   }
@@ -20680,7 +20689,7 @@ function pessoalAnosGravados(){
     }
     bg.classList.add("open");
   }
-  function refreshPessoal(){pessoalRecalcVacation();renderPessoalTable();renderFeriasTable();renderPessoalStats();renderFeriasLegend();renderFeriasJump();renderYearTabs();renderPessoalCards();renderPessoalDispCal();renderPessoalOverlapAlert();}
+  function refreshPessoal(){pessoalRecalcVacation();renderFeriasConfirmar();renderPessoalTable();renderFeriasTable();renderPessoalStats();renderFeriasLegend();renderFeriasJump();renderYearTabs();renderPessoalCards();renderPessoalDispCal();renderPessoalOverlapAlert();}
   function cycleLabel(y){return "DEZ/"+String(y).slice(2)+"–NOV/"+String(y+1).slice(2);}
   function renderYearTabs(){
     var box=document.getElementById("pessoal_year_tabs");
@@ -20704,7 +20713,6 @@ function pessoalAnosGravados(){
     rebuildFeriasRange();
     PESSOAL_FERIAS_KEY=cycleFeriasKey(pessoalCurCycle);
     await pessoalLoadFeriasForCurrentCycle();
-    pessoalCleanupPastPrevisoes();
     refreshPessoal();
   }
   async function addPessoalCycle(){
@@ -20906,10 +20914,12 @@ function pessoalAnosGravados(){
     var list=document.getElementById("fe3_list");
     list.innerHTML=entries.map(function(f){
       var dias=periodDays(f.inicio,f.fim);
-      return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--border);border-radius:var(--r-md);padding:9px 12px">'+
-        '<div><b>'+f.inicio.split("-").reverse().join("/")+" a "+f.fim.split("-").reverse().join("/")+'</b><br><span style="font-size:var(--fs-data);color:var(--text3)">'+dias+" dia(s)"+(f.motivo?(" · "+esc(f.motivo)):"")+'</span></div>'+
-        '<span style="display:flex;gap:6px;flex-shrink:0">'+
+      var conf=isPrevisao&&feriasAConfirmar(f);
+      return '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border:1px solid var(--border);border-radius:var(--r-md);padding:9px 12px">'+
+        '<div><b>'+f.inicio.split("-").reverse().join("/")+" a "+f.fim.split("-").reverse().join("/")+'</b><br><span style="font-size:var(--fs-data);color:var(--text3)">'+dias+" dia(s)"+(f.motivo?(" · "+esc(f.motivo)):"")+(conf?"<br>Já passou. Se tirou só uma parte, marque como gozada e corrija as datas em Férias gozadas.":"")+'</span></div>'+
+        '<span style="display:flex;flex-wrap:wrap;gap:6px">'+
           (isPrevisao?'<button type="button" class="brestore" data-gozo="'+f.id+'">✓ Marcar como gozada</button>':'')+
+          (conf?'<button type="button" class="brestore" data-nao="'+f.id+'">✕ Não foram tiradas</button>':'')+
           '<button type="button" class="brestore" data-id="'+f.id+'">Editar</button>'+
         '</span>'+
       '</div>';
@@ -20921,6 +20931,10 @@ function pessoalAnosGravados(){
         if(entry)openFeriasForm(entry.categoria,entry.tipo,entry);
       };
     });
+    list.querySelectorAll("button[data-nao]").forEach(function(b){b.onclick=function(){
+      var f=pessoalFerias.find(function(x){return x.id===b.dataset.nao;});
+      if(f)feriasExclui(f.id,"Estas férias não foram tiradas?",pessoalMilitarLabelOf(f.militar)+", "+feriasBr(f.inicio)+" a "+feriasBr(f.fim)+". A previsão sai da lista e os "+periodDays(f.inicio,f.fim)+" dias voltam a ficar livres.","Não foram");
+    };});
     list.querySelectorAll("button[data-gozo]").forEach(function(b){
       b.onclick=async function(){
         var entry=pessoalFerias.find(function(f){return f.id===b.dataset.gozo;});
@@ -20939,6 +20953,21 @@ function pessoalAnosGravados(){
       };
     });
     document.getElementById("fe3bg").classList.add("open");
+  }
+  async function feriasExclui(id,perg,txt,sim){
+    if(!await aaPergunta(perg,{txt:txt,sim:sim,exc:true}))return;
+    var delIdx=pessoalFerias.findIndex(function(x){return x.id===id;});
+    if(delIdx<0)return;
+    var delObj=pessoalFerias[delIdx];
+    var rowsSnap=JSON.parse(JSON.stringify(pessoalRows));
+    var fKeyAtSave=PESSOAL_FERIAS_KEY;
+    pessoalFerias=pessoalFerias.filter(function(x){return x.id!==id;});
+    pessoalSaveFerias();refreshPessoal();
+    await pushKV("pessoalPush",fKeyAtSave,pessoalFerias);
+    await pushKV("pessoalPush",PESSOAL_KEY,pessoalRows);
+    pushUndo("Excluir período",async function(){pessoalFerias.splice(delIdx,0,delObj);pessoalRows=rowsSnap;pessoalSaveFerias();pessoalSaveRows();await pushKV("pessoalPush",fKeyAtSave,pessoalFerias);await pushKV("pessoalPush",PESSOAL_KEY,pessoalRows);refreshPessoal();});
+    closeMbg("fmbg");closeMbg("fe3bg");
+    toast("🗑 Excluído","ok");
   }
   function openEditTypePicker(){
     var list=document.getElementById("fe1_list");
@@ -20985,21 +21014,7 @@ function pessoalAnosGravados(){
       closeMbg("fmbg");
       toast("✓ Salvo","ok");
     };
-    document.getElementById("f_del").onclick=async function(){
-      if(!feriasFormState.editId)return;
-      if(!await aaPergunta("Excluir este período?",{txt:document.getElementById("f_militar").value,sim:"Excluir",exc:true}))return;
-      var delIdx=pessoalFerias.findIndex(function(x){return x.id===feriasFormState.editId;});
-      var delObj=pessoalFerias[delIdx];
-      var rowsSnap=JSON.parse(JSON.stringify(pessoalRows));
-      var fKeyAtSave=PESSOAL_FERIAS_KEY;
-      pessoalFerias=pessoalFerias.filter(function(x){return x.id!==feriasFormState.editId;});
-      pessoalSaveFerias();refreshPessoal();
-      await pushKV("pessoalPush",fKeyAtSave,pessoalFerias);
-      await pushKV("pessoalPush",PESSOAL_KEY,pessoalRows);
-      pushUndo("Excluir período",async function(){pessoalFerias.splice(delIdx,0,delObj);pessoalRows=rowsSnap;pessoalSaveFerias();pessoalSaveRows();await pushKV("pessoalPush",fKeyAtSave,pessoalFerias);await pushKV("pessoalPush",PESSOAL_KEY,pessoalRows);refreshPessoal();});
-      closeMbg("fmbg");closeMbg("fe3bg");
-      toast("🗑 Excluído","ok");
-    };
+    document.getElementById("f_del").onclick=function(){if(feriasFormState.editId)feriasExclui(feriasFormState.editId,"Excluir este período?",document.getElementById("f_militar").value,"Excluir");};
     document.getElementById("fe1_close").onclick=function(){closeMbg("fe1bg");};
     document.getElementById("fe1bg").onclick=function(e){if(e.target.id==="fe1bg")closeMbg("fe1bg");};
     document.getElementById("fe1s_close").onclick=function(){closeMbg("fe1sbg");};
