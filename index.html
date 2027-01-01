@@ -619,7 +619,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 @media(max-width:520px){.ppss-kpis-row1{grid-template-columns:1fr}.ppss-kpis-row2{grid-template-columns:repeat(2,1fr)}}
 /* PPSS: o ano no topo e, dentro dele, as janelas Em execução, Renovar PPSS e Pedidos */
 #viewPpss [hidden]{display:none!important}
-.pp-top{display:flex;align-items:center;gap:8px 12px;margin-bottom:12px}
+.pp-top{display:flex;align-items:center;gap:8px 12px;margin-bottom:12px;scroll-margin-top:14px}
 .pp-top>*{flex:1;min-width:0}
 .pp-top>.ppa{flex:none}
 #viewPpss .pp-top .gar-seg{--sg-c:var(--c-blue)}
@@ -14862,7 +14862,12 @@ function openPpssKpiDrawer(navio,metric,tipo,rows){
     });
     return o;
   }
-  function ppssCorrInd(r){return r.tipo==="Corrente"&&ppssStatusKey(r)==="rec";} // os que a maquete aponta
+  // Os que a maquete aponta, todos com recurso indicado: as Correntes e, com menos de 3, também as Programadas.
+  // Primeiro o que só falta o satisfeito, depois do maior valor para o menor.
+  function ppssAponta(l){
+    function de(t){return l.filter(function(r){return r.tipo===t&&ppssStatusKey(r)==="rec";}).sort(function(x,y){return ppssPronto(y)-ppssPronto(x)||ppssRecIndVal(y)-ppssRecIndVal(x);});}
+    var c=de("Corrente");return{c:c,p:c.length<3?de("Programada"):[]};
+  }
   function ppssAlvo(peds,links,hoje){
     var c={naoorc:0,orcnaoind:0,falta:0,rec:0,conc:0,canc:0},ab=[],venc=null,perto=null,sat=0,lig=0;
     peds.forEach(function(r){
@@ -14872,9 +14877,9 @@ function openPpssKpiDrawer(navio,metric,tipo,rows){
     });
     var hit=venc||perto,nivel,texto,ls=[],pior=ab.slice().sort(function(a,b){return ppssSituRank(a)-ppssSituRank(b);})[0];
     var res=Object.keys(PPSS_ROT).filter(function(k){return c[k];}).map(function(k){return c[k]+" "+PPSS_ROT[k];}).join(", ");
-    var ci=ab.filter(ppssCorrInd).length,corr=ci?mqPlural(ci,"Corrente","Correntes")+" com recurso indicado":"";
-    var resumo=ab.length+" em aberto: "+res+(corr?" · "+corr:"")+(sat?" · "+sat+" terminado(s) sem satisfeito":"");
-    if(ab.length){ls.push(ab.length+" em aberto");if(corr)ls.push(corr);}
+    var ap=ppssAponta(ab),nc=ap.c.length,np=ap.p.length,apt=[nc?mqPlural(nc,"Corrente","Correntes"):"",np?mqPlural(np,"Programada","Programadas"):""].filter(Boolean).join(" e ");if(apt)apt+=" com recurso indicado";
+    var resumo=ab.length+" em aberto: "+res+(apt?" · "+apt:"")+(sat?" · "+sat+" terminado(s) sem satisfeito":"");
+    if(ab.length){ls.push(ab.length+" em aberto");if(apt)ls.push(apt);}
     // o número da restrição fica só na ficha: etiqueta e barra de Hoje não levam dado da MICONDEF
     if(hit){nivel=venc?"alerta":"atencao";texto="Restrição ligada a pedido "+(venc?"venceu em ":"vence em ")+hit.l.prazoTxt+": o pedido "+ppssRef(hit.r)+" está em “"+(hit.r.situacao||"sem situação")+"”";ls=["restrição ligada "+(venc?"venceu em ":"vence em ")+hit.l.prazoTxt.slice(0,5)].concat(ls);}
     else if(ab.length){nivel="neutro";texto=resumo;}
@@ -14882,7 +14887,7 @@ function openPpssKpiDrawer(navio,metric,tipo,rows){
     else if(c.canc){nivel="neutro";texto=c.canc+" cancelado(s), nenhum em aberto";}
     else{nivel="sem-dado";texto="Nenhum pedido";}
     var barra=Object.keys(PPSS_ROT).map(function(k){return[k,c[k]];});
-    return{nivel:nivel,texto:texto,resumo:ab.length?resumo:texto,conta:ab.length,origem:ab.map(function(r){return r.id;}),vinculos:lig,barra:barra,corrInd:ci,
+    return{nivel:nivel,texto:texto,resumo:ab.length?resumo:texto,conta:ab.length,origem:ab.map(function(r){return r.id;}),vinculos:lig,barra:barra,peso:nc*1e3+np,
       corAba:pior?ppssSituColor(pior):(c.conc?"#5ec8e0":null),prazo:hit?dstr(hit.l.prazo):null,hit:hit,
       etiqueta:{linhas:ls.length?ls:[texto],barra:ab.length?barra:null,alertas:hit?1:0,nota:[lig?"🔗 "+mqPlural(lig,"restrição ligada","restrições ligadas"):"",sat?sat+" terminado(s) sem satisfeito":""].filter(Boolean).join(" · ")}};
   }
@@ -15481,11 +15486,15 @@ function openPpssKpiDrawer(navio,metric,tipo,rows){
     render:function(){renderPpss();}});
   /* MQ-PPSS: ficha e registro */
   function ppssMqNome(id){return id==="om-chn4"?"CHN4":PPSS_EMBARC.find(function(n){return n!=="CHN4"&&mqMeio(n)===id;});}
-  function ppssFocar(nome){ // põe só o filtro do navio e leva à janela que tem pedido dele
-    ppssFiltra(nome);ppssLeva(ppssRows.filter(ppssBate));renderPpss();mqRefiltrar("ppss");
-    var w=document.getElementById({ac:"ppss_p_ac",rn:"ppss_p_rn"}[ppssJan]||"ppss_worklist");if(w)w.scrollIntoView({block:ppssJan==="ped"?"center":"start"});
+  function ppssFocar(nome){ // só o filtro do meio, em Em execução, com todos os dele à vista; sem nenhum lá, na janela que tem pedido dele
+    mqCheia(false);ppssFiltra(nome);
+    var l=ppssRows.filter(ppssBate),e=l.filter(ppssAcompanha).sort(function(x,y){return ppssAno(y)-ppssAno(x);});
+    if(e.length&&!GLOBAL_EDIT_LOCK)ppssJan="";
+    ppssLeva(e.length?e:l);
+    l.forEach(function(r){var k=(ppssJan==="rn"?"rn"+ppssRnF:ppssJan)+"|"+r.navio;ppssAb[k]=true;ppssTudo[k]=1;});
+    renderPpss();mqRefiltrar("ppss");
+    setTimeout(function(){document.querySelector("#viewPpss .pp-top").scrollIntoView({block:"start"});},80); // depois de o painel se repintar com o filtro
   }
-  var ppssMqTudo=""; // meio com a lista inteira aberta na janela da maquete
   function ppssMqFicha(id,d,t){
     var a=ppssCamada(d,t,null).alvos[id],nome=ppssMqNome(id),p=t.hoje.split("-"),hoje=new Date(+p[0],+p[1]-1,+p[2]);
     if(!a||!nome)return{linhas:["Nenhum pedido"]};
@@ -15499,18 +15508,21 @@ function openPpssKpiDrawer(navio,metric,tipo,rows){
       ls.push({html:'<div class="cg"><div class="cg-n"><div><small>Em aberto</small><b>'+ab.length+' <u>'+(ab.length===1?"pedido":"pedidos")+'</u></b></div><div><small>Orçado em aberto</small><b style="font-size:17px;padding-top:4px">'+fmtBRLFull(tot)+'</b></div></div>'+
         '<div class="cg-fu" role="img" aria-label="'+esc(a.resumo)+'">'+a.barra.filter(function(x){return x[1];}).map(function(x){return'<i style="flex:'+x[1]+';background:'+PPSS_LEGENDA.find(function(y){return y[0]===x[0];})[2]+'"></i>';}).join("")+'</div>'+
         '<div class="cg-lg">'+a.barra.map(function(x){return'<span'+(x[1]?'':' class="z"')+'><i style="background:'+PPSS_LEGENDA.find(function(y){return y[0]===x[0];})[2]+'"></i><b>'+x[1]+'</b>'+PPSS_ROT[x[0]]+'</span>';}).join("")+'</div></div>'},{html:mqAvisos(av)});
-      // os Corrente com recurso indicado: primeiro o que só falta o satisfeito, depois do maior valor para o menor
-      var ri=ab.filter(ppssCorrInd).sort(function(x,y){return ppssPronto(y)-ppssPronto(x)||ppssRecIndVal(y)-ppssRecIndVal(x);}),vis=ri.length>8&&ppssMqTudo!==id?ri.slice(0,5):ri;
-      ls.push({secao:"Correntes com recurso indicado"},ri.length?{classe:"cg cg-al",grupo:vis.map(function(r){var dd=ppssDias(r,hoje),v=ppssRecIndVal(r);return{dica:"Abrir o pedido "+ppssRef(r)+": "+(r.descricao||"sem descrição"),
+      var ap=ppssAponta(ab),n=7,ex=ab.filter(ppssAcompanha).length; // até 7 linhas
+      [["Correntes",ap.c],["Programadas",ap.p]].forEach(function(x){
+      var vis=x[1].slice(0,n);n-=vis.length;if(!vis.length)return;
+      ls.push({secao:x[0]+" com recurso indicado"+(vis.length<x[1].length?", "+vis.length+" de "+x[1].length:"")},{classe:"cg cg-al",grupo:vis.map(function(r){var dd=ppssDias(r,hoje),v=ppssRecIndVal(r);return{dica:"Abrir o pedido "+ppssRef(r)+": "+(r.descricao||"sem descrição"),
         html:'<div class="cg-pd" style="--pt:'+ppssSituColor(r)+'"><div class="nm"><b>'+esc(r.descricao||"Sem descrição")+'</b><small>'+esc(ppssRef(r))+'</small><small>'+(ppssPronto(r)?"Terminado, falta o satisfeito":dd===null?"Sem data de mensagem":"Última mensagem "+(dd?"há "+mqPlural(dd,"dia","dias"):"hoje"))+'</small>'+(links[r.id]||[]).map(function(l){return'<small class="li">restrição '+esc(l.cod)+', '+esc(l.prazoTxt)+'</small>';}).join("")+'</div><div class="q"><b style="font-size:15px">'+(v?fmtBRLFull(v):"—")+'</b><small>'+(v?"indicados":"sem valor")+'</small></div></div>',
-        fn:function(){mqNaAba("ppss",function(){ppssFicha(ppssAcha(r.id));});}};})}:{texto:"Nenhum PPSS Corrente com recurso indicado."});
-      if(vis.length<ri.length)ls.push({texto:"Mostrar os outros "+(ri.length-vis.length),fn:function(){ppssMqTudo=id;mqPintaPainel("ppss");}});
+        fn:function(){mqNaAba("ppss",function(){ppssFicha(ppssAcha(r.id));});}};})});
+      });
+      if(n===7)ls.push({secao:"Com recurso indicado"},{texto:"Nenhum PPSS com recurso indicado."});
+      ls.push({html:'<span style="display:block;margin-top:8px;padding:11px;border-radius:13px;background:color-mix(in srgb,var(--c-blue) 13%,transparent);color:var(--ink-blue);text-align:center"><b>Ver mais</b> ('+(ex?ex+" em execução":ab.length+" em aberto")+')</span>',dica:"Abrir a lista deste meio, abaixo da maquete",fn:abre(function(){ppssFocar(nome);})});
     }else ls.push({html:cgEstado(a.nivel==="bom"?"certo":"dia",a.nivel==="bom"?CG_COR.bom:["var(--border2)","var(--text2)"],a.nivel==="sem-dado"?"Nenhum pedido":a.nivel==="bom"?"Tudo concluído":"Nenhum em aberto",a.nivel==="sem-dado"?"":a.texto)});
-    return{titulo:(mqCurto(id)||nome)+" · pedidos de serviço",nivel:a.nivel,linhas:ls,acoes:a.nivel==="sem-dado"?[]:[{rotulo:"Ver na lista",ver:true,fn:abre(function(){ppssFocar(nome);})},
-      {rotulo:"Memória de cálculo",ver:true,fn:abre(function(){openPpssKpiDrawer(nome,"orcado",ppssFlt.tipo||(ab.some(function(r){return r.tipo==="Programada";})?"Programada":"Corrente"),ppssValem(ppssRows).rows);})}]};
+    return{titulo:(mqCurto(id)||nome)+" · pedidos de serviço",nivel:a.nivel,linhas:ls,acoes:a.nivel==="sem-dado"?[]:(ab.length?[]:[{rotulo:"Ver na lista",ver:true,fn:abre(function(){ppssFocar(nome);})}]).concat([
+      {rotulo:"Memória de cálculo",ver:true,fn:abre(function(){openPpssKpiDrawer(nome,"orcado",ppssFlt.tipo||(ab.some(function(r){return r.tipo==="Programada";})?"Programada":"Corrente"),ppssValem(ppssRows).rows);})}])};
   }
   mqRegistrar({aba:"ppss",view:"ppss",antes:".pp-top",rotulo:"Pedidos de serviço",areas:["cais","lanchas"],chaves:[PPSS_KEY,"aa_navios_ships_v1"],camada:ppssCamada,aoTocar:ppssMqFicha,
-    filtro:function(){return ppssFlt.navio||ppssFlt.tipo||ppssFlt.statusKpi||ppssFlt.q?ppssMatch:null;},ordem:function(a){return-(a.corrInd||0);}});
+    filtro:function(){return ppssFlt.navio||ppssFlt.tipo||ppssFlt.statusKpi||ppssFlt.q?ppssMatch:null;},ordem:function(a){return-(a.peso||0);}});
   window.aaMq.regras.ppss={camada:ppssCamada,dias:ppssDias,statusKey:ppssStatusKey};
   /* FIM MQ-PPSS */
   /* ── ABA IMPORTAR — PPSS (planilhas CORRENTE/PROGRAMADA → espelho de aa_ppss_v1) ──
