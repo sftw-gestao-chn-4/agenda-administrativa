@@ -14862,11 +14862,11 @@ function openPpssKpiDrawer(navio,metric,tipo,rows){
     });
     return o;
   }
-  // Os que a maquete aponta, todos com recurso indicado: as Correntes e, com menos de 3, também as Programadas.
+  // Os que a maquete aponta, todos com recurso indicado: as Correntes e, depois delas, as Programadas.
   // Primeiro o que só falta o satisfeito, depois do maior valor para o menor.
   function ppssAponta(l){
     function de(t){return l.filter(function(r){return r.tipo===t&&ppssStatusKey(r)==="rec";}).sort(function(x,y){return ppssPronto(y)-ppssPronto(x)||ppssRecIndVal(y)-ppssRecIndVal(x);});}
-    var c=de("Corrente");return{c:c,p:c.length<3?de("Programada"):[]};
+    return{c:de("Corrente"),p:de("Programada")};
   }
   function ppssAlvo(peds,links,hoje){
     var c={naoorc:0,orcnaoind:0,falta:0,rec:0,conc:0,canc:0},ab=[],venc=null,perto=null,sat=0,lig=0;
